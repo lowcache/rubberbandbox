@@ -128,6 +128,26 @@ most 19. Without the first run the mean is 19.8, and the integer bar is the same
 Transcripts: `~/Storage/rubberbandbox/adaptive/replay-dist-2026-12-04/r00..r10.jsonl` (with
 `.summary`). Recompute with `python scripts/gate_replay.py summarize <those files>`.
 
+## Owner rulings, 2026-12-04 (fourth set): the training-pair converter
+
+`scripts/clerk_pairs.py` writes `~/clerk-train/{train,eval}.jsonl` as `{system, user, assistant}`,
+plus `mix.json` (source and generated flag per pair).
+
+1. **Sources:** the messaging corpora plus the run 1–3 transcripts (decision 3 stands); the pool
+   is 286 events. Run4 and run5 are never a training source: a `--train` transcript holding any
+   pinned gate text is refused, and gate exclusion stays enforced by the pinned hashes. The
+   regression corpus is never opened.
+2. **Answer:** exactly the field JSON the runtime clerk emits; no provenance labels (the door
+   stamps those).
+3. **mail_triage:** out of scope.
+4. **Input:** the converter wraps the text in the runtime clerk's `<message>` tags, so training
+   input matches runtime.
+
+Split 90/10, stratified by (source file, need), grouped by text so a repeated text never sits on
+both sides. The converter writes nothing until all 286 events carry complete, verified gold.
+
+`python scripts/clerk_pairs.py --train RUN1 RUN2 RUN3`
+
 ## Label census
 
 | | Corpus | Runs 1–3 | Total |
