@@ -110,6 +110,38 @@ StateDirectoryMode=0700
 The matching `core.toml` has `key = "credential:rbb-key"`, `state_dir = "/var/lib/rbb"`,
 `agent_uids = [1000]`, `admin_uids = [<uid of rbb>]` and `spawn = false`.
 
+## The bundled clerk's server (the measured configuration)
+
+The bundled clerk is a GGUF served by llama.cpp's `llama-server` on loopback. The server's arguments
+are part of what was measured, so serve it exactly as the gate ran it. Thinking is off at the server,
+and `clerks/llamacpp.py` sends no thinking setting of its own. Without the flag, Qwen3.5 opens a
+think block that the clerk was never trained or gated with.
+
+```ini
+# rbb-clerk.service
+[Service]
+User=rbb
+ExecStart=/opt/llama.cpp/bin/llama-server -m /opt/rbb/clerk/clerk-4b-Q4_K_M.gguf \
+  --host 127.0.0.1 --port 8088 -c 16384 -np 1 \
+  --chat-template-kwargs '{"enable_thinking":false}'
+```
+
+```toml
+# core.toml
+[clerk]
+kind = "llamacpp"
+name = "qwen3.5-4b-clerk-q4_k_m"   # identity bundled:<name>, as listed in the manifest
+gguf = "/opt/rbb/clerk/clerk-4b-Q4_K_M.gguf"
+url = "http://127.0.0.1:8088"
+```
+
+Measured with llama.cpp build 12110 (commit cd959ba) on CPU, using `-c 16384 -np 1` and the thinking
+flag. One slot keeps the whole 16k context for a single message; the measured 13k-token attack fits
+it. Host and port only locate the server and do not change answers (the gate used port 18088).
+
+**Ceiling:** the manifest fingerprints the GGUF, the door and the pack, not the server's arguments.
+A server started without the thinking flag, or with a smaller context, still reads as measured.
+
 Peer credentials (`SO_PEERCRED`) authenticate every connection. Socket modes only narrow access.
 
 ## Mounting the arm in a CLI
@@ -152,7 +184,10 @@ The factory build stamps each declared version with the fingerprint of what ship
 | Blessed | runs, every result says `"measured": true` | same |
 | Unblessed (unmeasured, unknown, or code that no longer matches its declared version) | the core refuses to start and audits `core.refused` | runs, and every result and audit entry says `"measured": false` with the reason |
 
-The shipped table is empty: no combination of these fingerprints has been through the harness yet.
+The shipped table lists one measured combination (2026-12-04): door 0.1.0, the `messaging` pack
+0.1.0, and the bundled clerk `bundled:qwen3.5-4b-clerk-q4_k_m@0.1.0` (Q4_K_M GGUF, sha256
+`e53383947603…`). Its gate result is attached to the entry. The `triage` pack has not been measured
+with any clerk, so a config that enables it next to the bundled clerk is unblessed.
 
 Policy (grants, stiffening) is audited state in the database, never versioned.
 
