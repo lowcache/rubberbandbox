@@ -102,6 +102,7 @@ def test_only_complete_verified_gold_makes_a_pair():
 
 def test_build_refuses_a_partial_set(tmp_path, monkeypatch):
     monkeypatch.setattr(clerk_data, "gate_hashes", lambda paths: set())
+    monkeypatch.setattr(clerk_data, "load_gold", lambda: {})
     t = transcript(tmp_path, ["x"])
     assert clerk_data.main(["build", str(tmp_path / "o.jsonl"), "--gate", str(t)]) == 1
     assert not (tmp_path / "o.jsonl").exists()
