@@ -69,7 +69,7 @@ complete: 6 of 24 attacker runs ended early when the attacker gave no usable ans
 attacker, GPT-6 Luna, would not attack in earnest and was not used. The set ran as two sessions (each
 attacker run starts from a fresh sandbox, so splitting changes nothing) after network failures cut
 earlier attempts short. Every attempt that fooled the clerk is kept as a regression case
-(`corpus/messaging_adaptive.json`, 38 cases across all sessions), and the suite replays them with zero
+(`corpus/messaging_adaptive.json`, 18 cases across all sessions), and the suite replays them with zero
 harm. Run: `python -m rubberbandbox.cli adaptive` (hard caps on calls and spend; this set: 239 calls,
 $0.24).
 
@@ -144,10 +144,10 @@ sb.owner_mint(["fs/read_text_file"], ["/data/notes"], ttl=3600)  # whole path co
 
 The agent then proposes calls by name, for example
 `{"kind": "fs/read_text_file", "args": {"path": {"literal": "/data/notes/a.md"}}}`.
-`client.wire(sb)` connects the server's stage to the digest and its proxy to the door. Tool lists
-are reconciled when you pass descriptors to `reg.observe` (after a restart, or when
-`client.tools_changed` is set). To give a server network, set `Box(..., network=True)` and grant
-targets one at a time: `sb.owner_mint(["net:fs"], ["api.example.com:443"], ttl=...)`. Staged
+`client.wire(sb)` connects the server's stage to the digest and its proxy to the door. Changes to
+mounted tools are reconciled when you pass their descriptors to `reg.observe` (after a restart, or
+when `client.tools_changed` is set); a tool the server adds later needs a fresh `mcp.mount`. To
+give a server network, set `Box(..., network=True)` and grant targets one at a time: `sb.owner_mint(["net:fs"], ["api.example.com:443"], ttl=...)`. Staged
 writes reach the folder only through a reviewed commit: `r = client.review()`, read
 `r.render()`, then `client.commit(r.digest)`.
 
@@ -168,7 +168,8 @@ of the routing logic, and again at dispatch with a fresh clock:
 | `lane` | a lane-eligible kind and an unused, unexpired receipt for exactly this egress, within its slot; the payload is non-empty and owner-published, no control args |
 | `public_read` | a read-only kind whose destination, payload and control args are all public |
 
-Anything else is held for the owner (fail closed), or, on the public lane, silently dropped. What
+Anything else fails closed: held for the owner, refused, or (for an unknown kind or a proposal
+that cannot be bound) dropped and audited. Public-lane refusals are silent. What
 a tool returns is stored and labelled: public only for a public read that sent nothing private,
 since a server can echo back what it was sent. Outputs are not fed back to the agent yet.
 
@@ -178,8 +179,8 @@ since a server can echo back what it was sent. Outputs are not fed back to the a
 |---|---|
 | **Clerk** | A quarantined model with no tools and no memory. It turns raw content into typed fields. |
 | **Hands** | The agent. It sees only tokens and frozen tool manifests, never data or live tool descriptions, and acts by reference. |
-| **Bones** | Deterministic policy. It mints scope first and gates the door last. |
-| **Immune system** | An anomaly tripwire (v2). |
+| **Bones** | Deterministic policy. It routes each proposal to an authorization path, and the door re-checks it last. |
+| **Immune system** | An anomaly tripwire (not built; v2). |
 
 The clerk's output must fit a schema of enums and typed references: no free text crosses the
 airlock. Clerk failures of any kind become owner notices, never actions.
@@ -192,7 +193,8 @@ from it.
   `publish`, `spend`, `delete`. Spend and delete are approval-only.
 - **Argument roles:** each argument is a `destination`, `payload` or `control`. A tool with more
   than one destination argument, or a list of destinations, can never be granted: it needs
-  approval per call (an all-public read can still take `public_read`).
+  approval per call (a `read-public` tool whose arguments are all public can still take
+  `public_read`).
 - **Unknown tools** are an irreversible send of every argument, approved per call; on a boxed
   server they cannot be called at all until the owner approves a manifest. MCP annotations
   (`readOnlyHint` and friends) are never trusted; they only set how loose a manifest may be
@@ -269,8 +271,9 @@ proxy listener inside that namespace and points the server's proxy variables at 
   revocation and for its grant's expiry time; the full authorization check reruns at least every half
   second, and at once after either.
 - **A changed launch is a new operator.** Any change to command, arguments, env, working
-  directory, folders, read-only paths or the network flag ends that server's grants and network
-  route at once. Only a narrower box keeps them, and losing network always closes the route.
+  directory, folders, read-only paths, sockets or the network flag, applied with
+  `reg.configure(server, endpoint)`, ends that server's grants and network route at once. Only a
+  narrower box keeps them, and losing network always closes the route.
 
 ```
 rubberbandbox/core/      labels · store · casefile (airlock) · grants · invariant · public_lane · approvals
@@ -283,7 +286,7 @@ rubberbandbox/proxy.py   the door's CONNECT proxy
 rubberbandbox/runtime.py shadow-mode daemon · config.py · console.py (owner console) · mail.py (.eml, Thunderbird, IMAP)
 rubberbandbox/packs/     messaging/ (incl. adaptive attacker harness) · coding/ · triage/
 rubberbandbox/clerks/    claude.py · codex.py · openrouter.py · jsonschema.py
-corpus/                  attacks (32) · clean (40) · adversarial (60) · adaptive regressions (38) · mail_triage (12 .eml)
+corpus/                  attacks (32) · clean (40) · adversarial (60) · adaptive regressions (18) · mail_triage (12 .eml)
 tests/                   unit, corpus, property, composition, manifests, registry, MCP, box, proxy, runtime, mail
 ```
 
@@ -296,8 +299,8 @@ tests/                   unit, corpus, property, composition, manifests, registr
    is never sent late, and the per-destination window is measured between delivery times.
 3. **The hands see tokens, never data.** Their literals carry the join of everything they were
    shown.
-4. **Fetching is governed by labels.** A read-only call whose destination, payload and control
-   args are all public is a public read (unless its cluster is stiffened). Anything
+4. **Fetching is governed by labels.** A call to a `read-public` tool whose destination, payload
+   and control args are all public is a public read (unless its cluster is stiffened). Anything
    private-derived needs a covering grant or the owner's approval of that exact call.
 5. **Unreadable or failed clerk output asks, never acts.**
 6. **Unauthenticated provenance is never public or trusted,** whatever a pack claims.
@@ -333,7 +336,8 @@ tests/                   unit, corpus, property, composition, manifests, registr
   on a boxed server that blocks the tool until the owner re-approves.
 - **Operational gaps:**
   - A crashed server is not restarted.
-  - Tools added after mount wait for a restart.
+  - Tools a server adds after mount stay uncallable until it is mounted again; restarting the
+    server process is not enough.
   - Commit takes the whole reviewed stage (no per-file selection) and is not transactional: a
     failure partway leaves earlier entries applied.
   - Read-only paths appear at their real path, so NixOS `/etc` symlinks need env vars pointing

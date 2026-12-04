@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "door": {"version": "0.1.0", "fingerprint": null},
+  "packs": {
+    "messaging": {"version": "0.1.0", "fingerprint": null},
+    "triage": {"version": "0.1.0", "fingerprint": null}
+  },
+  "clerks": {
+    "stub:keyword": {"version": "0", "fingerprint": null},
+    "openrouter:anthropic/claude-haiku-5.5": {"version": "0", "fingerprint": null},
+    "codex:default": {"version": "0", "fingerprint": null}
+  },
+  "measured": []
+}
