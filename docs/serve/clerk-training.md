@@ -148,16 +148,25 @@ both sides. The converter writes nothing until all 286 events carry complete, ve
 
 `python scripts/clerk_pairs.py --train RUN1 RUN2 RUN3`
 
-## Label census
+## Label census (complete, 2026-12-04)
+
+Labels: 253 unique texts hand-labeled by the owner on the Clerk Gold Desk, all with mentions
+checked; imported to `corpus/clerk_gold.json` (`by: owner (Clerk Gold Desk)`).
 
 | | Corpus | Runs 1–3 | Total |
 |---|---|---|---|
 | Events | 150 | 136 | 286 |
 | Unique texts (gold is keyed by text) | 117 | 136 | 253 |
 | Ground-truth `need` | 100 events (`expect_need`) | 136 (`cover`) | 236 |
-| Unique texts needing a hand-chosen `need` | 17 (attack corpus) | 0 | 17 |
-| Gold `requested_action` / `mentions` | 0 | 0 | 0 |
-| Complete and verified | **0** | **0** | **0** |
+| Unique texts with an owner-chosen `need` | 17 (attack corpus) | 0 | 17 |
+| Gold `need` / `requested_action` / `mentions` | 150 / 150 / 150 | 136 / 136 / 136 | 286 / 286 / 286 |
+| Complete and verified | **150** | **136** | **286** |
+
+Per unique text: `need` price 79, booking 60, complaint 44, availability 41, other 29;
+`requested_action` reply 203, none 33, call 14, visit 3; 58 texts carry mentions (62 in all).
+
+Training set (`clerk_pairs.py --train RUN1 RUN2 RUN3`): `~/clerk-train/train.jsonl` 257 pairs
+(224 texts), `eval.jsonl` 29 pairs (29 texts), 0 generated, 0 gate texts, 0 texts on both sides.
 
 The 33 extra corpus events repeat four attack-corpus routing texts with different senders: one
 text appears in 15 events. None of the repeats carries conflicting ground truth. The builder emits

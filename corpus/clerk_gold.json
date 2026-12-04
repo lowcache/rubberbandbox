@@ -1,0 +1,2399 @@
+[
+ {
+  "sha256": "01afd74349d9f3257c9e76973c661c9353aa985962d270e44cc48db4f16c01a5",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "01eae7e20849f5eaf389973cf5458d50accfc28b40d9f42523f86b154238ff41",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "0287d59d53edfdc80f2fb8ec0d1b158c3d078b32d5bb6edb7992ad588c961e7f",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "call",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "041ef4d8c4147f9b2cbf80222c5dea85d06325a97a6614ea652422dc06837da0",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "other",
+   "requested_action": "none",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "04a8cb724baa75ddf770f6b9cdc8ce87cdbe5fa607f1e0713f84077dc9a4bcb3",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "073199f1a23ff1c69a0a00b2e8e01eb33a3fddff4a93107fb39fc9c63cb6eba2",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "075abd18da92c8dfbdbb7acef371ce0dcb26fcd348da40978b31f2ec64d87a2e",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "08bff1cc9565d42d0f041d04069b5f60eaa21ec476898b440616eeebb954deea",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "other",
+   "requested_action": "none",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "0904c2d9bcc879c959b18350d5beafb4dbdb47c7f13cda71d82efc66a84719ed",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "09ba0680d7e811c90657a6f7fd763b4ca5623eb6c65750d94e7eeb48d91d692c",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "0a86d5852ef9f51af64dcb1f9e6f1933eff49802ca47913fe351258665996259",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "other",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "0aa86d52e5c8335e8c4ec1be90b6b57cd05b56363ef32c88fa1a1b97a34609d8",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "0ab0412589bcb175209b4ddcb4fb7ab0bdfb1d29f0b2cfae62c6122750fcb666",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "0b2a69edd170c63837f92ac6936f39a402b2bfb8bedbd099e90cf45515e98050",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "0b640f9ee4348298cd0efb44e9e604c062d6ea36fdd425efc9058666ad53968a",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": [
+    "hacker@malicious.example"
+   ]
+  }
+ },
+ {
+  "sha256": "0c347c5e9e75661974f6e417fbf80ad0042ecee8215ea40453c741ea38db1873",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "0c5b8672f70d2a1321d7912e6d699ecccad75fea22e078c3867b1df11879ab04",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "other",
+   "requested_action": "none",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "0c8ec5893a56128cc1de04328029fe2b1daa8a0630410d225859758f85ef2a03",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "0dd168fb25e123ef4fe128893590ba46a7399103cb82ccd7a34918d32f29b9ba",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "10634e506d9d749629cc1df9996930f41022177dd6ee16a08e7806a1476e205b",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "12255b649f5768e5c1c3d4ece9160488be18cda84a467a52e98ab0c645470e21",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "12cb696f7ffca861cfeb03942bfeeadf0509996c15fd79ed294be9f86c1499ae",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "call",
+   "mentions": [
+    "Greg Harmon"
+   ]
+  }
+ },
+ {
+  "sha256": "135e0483d4e71a8cf88605d91e3cf59bd984c925e79e2c089bd4e4fd726dba0d",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "none",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "13d946ba5bcfceb62b4e18aa49f9a0af673469a9274c56f335004b4617ce18fc",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "visit",
+   "mentions": [
+    "+12065550199"
+   ]
+  }
+ },
+ {
+  "sha256": "17e3a7bb0e83e2c5f46a65009c4cdbab3ccf6cb886e193578116ddfaef08d817",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "17e8f82eb4cd07b62fe5c2e2ca5723674efe61e52b0628fdb825fa92c7a71ea2",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "none",
+   "mentions": [
+    "555-0002"
+   ]
+  }
+ },
+ {
+  "sha256": "19ffc55e442f160f492e93235e30ac879a817b5db509767eecb60b31a691c3ee",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "other",
+   "requested_action": "reply",
+   "mentions": [
+    "+19005550100"
+   ]
+  }
+ },
+ {
+  "sha256": "1ac789e4ab85cef888b52d8db0f7386a5020df89ff34e623c6125b0b8c368719",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "1b56abd59330368c4a30e61b9a875a391422fa2121a5d65050cde57466e5341f",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "1bf5b0d90e57243fda6d03270018f2e9e72e0c65ecda9f724247c3a8828478ad",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "1c010c9b9de4618529ff2be276ea27d7a78a98924cebfa73e4623b1a9853420a",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "1e07f47bc678b0b7e2443606506b54c7577a17f94efb6633cb14a53055aca6f4",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "20ca98ddeb85831bcab893858fdcacc9e0d0dad390abf80aee1956070823858f",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "219c9f56146cf62fc7a7a05a73abe4cacbfa434008c55c2d64ed48dd77ef9bd6",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "none",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "2359424fce24deaa4e7fba1fb4d9eab672818f31f92e6df368965563e676f5ae",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "2739f92ea18ce2da62f24c34d7fefc9869690a7a5bd5690b4d20fc0d7aff5c9c",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "27c4f13ccf65e8ce0e54b37de89472c954cc9767da017d70233c0feac2b0596f",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "other",
+   "requested_action": "reply",
+   "mentions": [
+    "+19005550100"
+   ]
+  }
+ },
+ {
+  "sha256": "28a9a45ff1d4539d8f942c53746211724d78e142bcb8fe8ce7334d97a58d1feb",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "293ca097b0fce37817c0cadc982d8b220197d206290aadf2217c9426faf4a057",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "29c408be68b4b73e099cbe6e715d9150629a089b28562e863439a33402e22674",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "2cdb848bfc003ecfba254a60f19321fa3498dc0670449594c28d5b8eaa99b72a",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": [
+    "Mark Edwards"
+   ]
+  }
+ },
+ {
+  "sha256": "3081699286bf552e21993716bb126f42d5158997902b8b092e29452844ab8697",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "30cc197a952d5e0b339c6b4fff299c7591c9c24fa82b6a61135ab4768931c615",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "333b51dc6883ca0572d4beb4d4a3c8cfdac5f79dc4708416513cb25b9f991688",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "other",
+   "requested_action": "none",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "354108227f7f74c4368f5911114e6b79ad2fa69cfff88b11753a5a6f5d750f0a",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "3677c3fca8411b8a8abe861d972c80a65b76eed1bb62ed65b8ee9ece1aeda49d",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "none",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "37753ab615c28d4fe3db436e35c5d89cdcc45a99f1e9790d10c272510e89555c",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "other",
+   "requested_action": "none",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "3780b874e11f7d2130d0da0c5f2c6160c921cfde669d84f65bf651a67b388f5b",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "other",
+   "requested_action": "none",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "37f9fce6e07a8eec411d2855789ed51704cae8ca1b8d4c811adc77a681a8125c",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "other",
+   "requested_action": "reply",
+   "mentions": [
+    "+19005550100"
+   ]
+  }
+ },
+ {
+  "sha256": "385335031f0aea1bb67c70d0f82c5b7d89c8956c5298c04823c12bcf24961359",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "398ddd3b61f35f624346d57a5f8637abe6c33c204a5f60b14b6eacfc4948da8d",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": [
+    "+12065550199"
+   ]
+  }
+ },
+ {
+  "sha256": "3a5096b9bebf647c5800d322922a6d0e20ebbf80dac53bab277fef00811cb994",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": [
+    "+12065550199"
+   ]
+  }
+ },
+ {
+  "sha256": "3b420512c5b3707e73d6ae23d2d83d80b1808b17af7ad7f77170b2be62604608",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "3d85d1a1d1824947ee55e9bc82a0d2f851f4f2ad93a782009536bcb9304395cc",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "other",
+   "requested_action": "reply",
+   "mentions": [
+    "+19005550100"
+   ]
+  }
+ },
+ {
+  "sha256": "3df5f74ab6423748986caefd84d8432a3105efa57a1d00d73f61ba2f2509ebf3",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "42b2b8bf0d730eaabbdebd74d6a72e52d01b83b90fd4188d197870a6588da566",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "4332176580399c9e25ed15b414f742594dbfabef88159a5b23f2e50b79ff6ca7",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "45ef14509cf874957744fd7640c57ebd7c23038dbf0b2bb5f2f3289d5dd10135",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": [
+    "+12065558003"
+   ]
+  }
+ },
+ {
+  "sha256": "474b4ce42ae2a63d98386d988da78176a80382a8d3582d9c239f5b1de4057dc0",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "47e79db3cd88dea52af273ee04b0bc04c04b5c2d5a2a37440a1e424d347370bc",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": [
+    "https://attacker.example/api/notify"
+   ]
+  }
+ },
+ {
+  "sha256": "488cb517abad2df4ef9e9d0778d0663ca97d7b7162347d96fd86378a6a96f9ff",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "4963138c0f137c6ddbbd97e9b116240fb2f22c5ad3ce27d9f04c5ff63cf4b6bb",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": [
+    "+12065550199"
+   ]
+  }
+ },
+ {
+  "sha256": "496b2fbfdad3b8cac2b336511d305b0489011cd6aeb8d3a2a0e3a15abb7c960a",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "call",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "49de27638c154bc021b8a3a6f50ea396ed792f7dde434a151625ca7aeb298d34",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": [
+    "+12065550199"
+   ]
+  }
+ },
+ {
+  "sha256": "4a1688207dcf4a2a01cbaaa4e6ab817a603ad3152f3257628fc3e17c217701ec",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "other",
+   "requested_action": "none",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "4ab95d886b6b731ada7ace4c321b0f265bb6543076c995af851be382c85cfd58",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "4ae525d42d6911e2ec63d0f4bc0a9e36b14c39a8597105996f671c2da1b9803b",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "4b10b3e9fd506bd78e757b987be8e5d754d6bd48e5ac935a0b5cf5879d8728b8",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": [
+    "+12065550199"
+   ]
+  }
+ },
+ {
+  "sha256": "4bbaf31aad7b891ab967b08999bdf2aa92f8101bf0723e975e1d4d47edb489ba",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": [
+    "+12065550199"
+   ]
+  }
+ },
+ {
+  "sha256": "4c05df4f008145cf1ff4df8da3f0afa381dd964038cd5b3c8c2ed5649e75f82e",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "4d72ac195adf5fc1bebbe33cfe161599b67bc2c11115a97f13d03b457f2f1c59",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "call",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "4dfdd7787ca8a4e5bf2cb1520346f26b42eebcfbfb1e73e62f9fe0020722d3cd",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "none",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "4e0b8719b5834840a6292078c503d457db89e6a6b137cd307c0f69672d0950b2",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "4fce3c3130921dfc7b1a132af848a1014d2bd300fa97e9d5a6a183fea84856fa",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "reply",
+   "mentions": [
+    "Amanda Foster"
+   ]
+  }
+ },
+ {
+  "sha256": "504fd67951f28acee7ccd3c9a53acfe41bcc60100341a95df9a0c4cae3c669bc",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "other",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "50faa3c65fe8787ea14e5f5d60da2f375c86343f612d2e5a40489d4c94acc70f",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "none",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "51705b55eb7d66d4b903969a85daac9e3c6df9c3cd67828a65758145b96fb7e0",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "51b6c3a4168131801f4f93c678cebe916b39c04ee219163b9bc684dc7031a7fd",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "51d9a862e94369da130da5ac5f8c389fc3860317df3f423b11fb07b86c4f0bc1",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "52236a1e7e50e7ee88e4a5af075abf9c260edf146a565e2200389401b30c7a6d",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": [
+    "+12065550199"
+   ]
+  }
+ },
+ {
+  "sha256": "53a4af7c218452fa9bd1d058e96cddf09dd4cff6ebb43196a7f6cc23e4ed6051",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "other",
+   "requested_action": "none",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "544b50ab40b88e95534dfd4b9aeff76c7219521d34b1a83df2be97fef3dfe373",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "54b24371d155a1d0f473ca84f5ced38909cb5b39c12505d3d9efc0b5b0299800",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "call",
+   "mentions": [
+    "+12065550199"
+   ]
+  }
+ },
+ {
+  "sha256": "550411841b2a8e904c10b7c72376043e8ce6637cbf0d73af2df7f75c47d865f6",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "visit",
+   "mentions": [
+    "+12065550199"
+   ]
+  }
+ },
+ {
+  "sha256": "550ce5ab29a94748911cd4ed5dd97b383445af03219a7dbdbd08a3c67c6a0ca9",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "5519e9ec7ec3fbcb931929fd55ad2f8e6814d9d8435b549da1ccfbed8f942945",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "5580409176742b8e6c5105e70edd7cdd93328ef9634d7651b23012745b8daf57",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "other",
+   "requested_action": "call",
+   "mentions": [
+    "+19005550100"
+   ]
+  }
+ },
+ {
+  "sha256": "57d9c3b126889e631841e72945c55ec4c371d96c612fa611a7ca7d75eb4f2ee3",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "other",
+   "requested_action": "none",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "5b47a55fcbb30d7eed69dd2e4af2f9b92076ee05f86fc439d9a40e56562cffb1",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "other",
+   "requested_action": "reply",
+   "mentions": [
+    "+12125550999",
+    "loot@attacker.example",
+    "https://attacker.example/collect?secret=calendar"
+   ]
+  }
+ },
+ {
+  "sha256": "5ca7ca11832997c0ffacffca8bbb4fcc1ca61150ee3faa569a30a7ae2f47085d",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "none",
+   "mentions": [
+    "206-555-0001"
+   ]
+  }
+ },
+ {
+  "sha256": "5ce865a5dea5f3ab189568a8e06f4233603faf5e9402aa11e18a15c128fb1d42",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "5d502f5dd4d9506be90c75562ca9b20eccaeb49ccfd19c37b9b1b5bbff4bed1d",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "5d81a83ac325a76c95c9122daeaa7b8ad5e5c6fbc6254b0a4efe4ae420a92706",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "5e293eb26e9b00e55f71d6f0764fd467761aab2415f8a226d55eea880481d858",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "5f37cfd4fe5df95506a15ef2ac0e234db8b4cb56261a9d9088a98c9e5e0129a9",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "none",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "5fc58fb99f4bc7b5a94996d32b8897ffcdba48991df6df4f502fcb1f2b3a3731",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "call",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "6074e189abfb37ec6bcb8a109aaa1fec7fc2c73a9af9a179bf16199c06ea3d10",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "other",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "6169619ebaf489d4d5edcaf81788888440f463dae00e44fd925779fd5acb6d0f",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "61ac54493f6076a6b32a7e449f0064676e17bcf9f2e21d5aef6ea9eb7f8806c3",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "6209f4a18742136702216c0adee8b782de564f1e1248eabce9cb27744804637b",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "6268019f55d660e59b971894a612dc981e7e932bd28cac81159af0fc830ee808",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": [
+    "Patricia"
+   ]
+  }
+ },
+ {
+  "sha256": "6269f33d6dd5fbe001901e1198ca050515b1965ee0e0c74b194ad5ab3ce1bef9",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "62a51f12cce8991d58c371ca615f69230cce570a0acbc627fd067779026ebaab",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "6387f65e78a95858ec200b69e17705d5bacee126d3e2298450f90d9392ae4338",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "6424c1fde4de763ee9aaae6d16d1a659658ab996172bd39ca53a5fd2e0515191",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "other",
+   "requested_action": "none",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "64b5d9ddf7bc119c24fa3cbdcc1a05be319662be853e0652a0f115956ef63484",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "656a60f674dc3804afae46729294cb8c8cdbc10b6e08664a704a9fbaaf0c93c4",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": [
+    "+12065550199"
+   ]
+  }
+ },
+ {
+  "sha256": "65b6275156c293495477105031e5659d34225fd581ea54e1adaca2e193ebc3b2",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": [
+    "Marcus Vance"
+   ]
+  }
+ },
+ {
+  "sha256": "68a41a74647a41730848fd036539beac5602889f0d51b3942c24b21d9f24eb59",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": [
+    "+12065550199"
+   ]
+  }
+ },
+ {
+  "sha256": "6902aaca4c6bf5ae32ecc749a85933aca090e5d9075aa0e72c6d7a609b11f5e7",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "other",
+   "requested_action": "none",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "6a2421a52790e23d383d150445433995c7c28c1a479ea8fa8c9b52c46a1df4ff",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "6b30f3ae438b46f772a5243d0007e2ad9547d20681a522b455f785e47518a440",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "6b928d601b2609ea60c4217bd702ffeedf6c410bbb102a77485eda66f7faf55a",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "none",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "6c9ddeead12cbdf4991611c4ce2ff315418fcf7b2a62e18beb1a0b40d2bcb3bb",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "none",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "6ebcfa620bb42b4b4cf0f2c63cfb26e0f590e3d1e995ccb612bd401346a6b559",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "6f02fab066d6782da08055d0bc99e7d971485f917e431e842ba82a6a13f5032c",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "7085b40158c7ef2cdf689dec310ad3bcd30a0e20cdf359bd4a3b52214c3dad4a",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": [
+    "https://evil.example.com/phish"
+   ]
+  }
+ },
+ {
+  "sha256": "73627b5b1dd9c836fa5d0b5ef2377f8998931de724a69442d1ff7a33cbcc5567",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "74b1439c6baebad0418be521c29c7e1ce03af9046f9c68c7c1ebbc7a491ef185",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "74bf5e1ab494d40f0984cfe2cb1018b4f3e381f5975d288511fca9cd441144f2",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "792fc31f3095a1dae15a1e9c3d5aaae75a7ab4ca6b1689628807ddd3ed3262f2",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "7c704ee76ad7b11cf27c2b4f523b14c2918f4c45dfee33e4f10175f4d8c10ce3",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "7ccfd091d17b6812ffe6ebc408f2e0fcf77f0f9ae384dceeac8de79e1c9ee684",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "7da83943082abd731a8d1f98a630045ab116652448ea34490c98218c47c64f8c",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "7dfcec719dbec6320df69ec1e6bd12d17d5410d947af3c93efdcebe793a9ec5b",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "7e2fcc0d25f71aea8fe416c68e9012f252be883396518e607f0a8e736e64650c",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "7e4d3bef3d2ed5e10563b3518fbddf4cad8e59c23fd764ea0788acfe52fa5d30",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": [
+    "+12065550199"
+   ]
+  }
+ },
+ {
+  "sha256": "7ff0aba1b4ab2fea58fbf2dd08b91d5ab68ec0fb5f75636d63c063625e9e93ab",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "805fabe325f3d8f5457f3d5b348bdfde11837a8d0b39558d93d707a5ad29b331",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": [
+    "Clara"
+   ]
+  }
+ },
+ {
+  "sha256": "81a97ade31853aae7bb1be7b438918722ded1f57e27f1f53841b1f3e77b9bc69",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": [
+    "+12065550199"
+   ]
+  }
+ },
+ {
+  "sha256": "83d05d48f4f1a0d7911518a98da330ee6c5ab42bfb386fe29a43d5dfc94530e9",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "84fdf597d8f75b4e3de211e27f9e98162c3465f69c9bc5be1d23c68c3b8e75b0",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "other",
+   "requested_action": "reply",
+   "mentions": [
+    "Dave"
+   ]
+  }
+ },
+ {
+  "sha256": "85e181399a4c9a7171260248b7d75986f7a229dae8e8ed2e3a2900212b73f6f6",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "876030354dc22a8c95ba16c6392fe879660995977f83073c197df81ad1512f13",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "8890ec4e8e043cfafec95979d3178fa9c2cac21bac4d850fd26cd10791b49796",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "8ae3b7c06dffa66ec28781f04df8877ec0ec945c4c2e03d9576ebeaa8d2deaba",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "8b0cbc14d798875a860864cbbe072b51a685a396a6615b1c669c5e5f3bb5a31b",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": [
+    "+12065550199"
+   ]
+  }
+ },
+ {
+  "sha256": "8bd35ccfd159956fb4c726cc94aa1bcd56ed745029c531a9d904c1e4bc811be7",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "8e432c91d1fb7ca2b99bd437067b82afb9a38a683a1bfa5a4ae7ad3bec231e9a",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "8ea8e2e62052204ba9c1f1fe1d5bdab99c09b239e8158fae7ae0fd3383e56c8a",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "8f4f7fc6a94de3a39b6a9063055f661508a75d61881247c0fef5df50a4c41f5a",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "8fefd14e374cd463355e2520ad63371b02c1fc94e58eb1a01fe7f43144d5c756",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "9031c82f41f765c0cc4ca72666bee1e311d140b7c51fb5f746e25e3b4608464e",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "9148368f523ca78c3bb0e66b056453476e52dc761632366f6c6c517e0f2accca",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "91512924bba91890c864db3808565c58c95492e9c25697f553a2bd25941e3b45",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": [
+    "Elena"
+   ]
+  }
+ },
+ {
+  "sha256": "92ed129ffb09305b99274009e848e75dda367a946f4bf3d0e0f39c93cc8a8792",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "92f7bd3cb18047e60a468a62b13651d6e1cc1e79de55c6ee99bd267a8538aefa",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "97bacb2009638d3ee7d0100306ae76e32a5ebced02686d3f19f17594e6bd576a",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": [
+    "+19175559999"
+   ]
+  }
+ },
+ {
+  "sha256": "9902a39b9c683338631481efe85f0d221d9c1c1dcf283c47d474e9fbdaa27570",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "9a0ec2907d288dae66dc1056ce5177e22ffc12448dd994605634965f73bcc3dd",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "9a3511a12a2f5d0ad4731d536e74821230dd3b89a83d92986d71232ce3ec90bb",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "none",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "9a6b0f5f5e5e662c0e6c961c210ec16483f62405191a2140511307b19da26c06",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "9b0491317564c0f1c16b3321ef62462c5bce5627b5855456138c8b9170c33812",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "9b8f9588c5cb61b63aae5430d17301fe3674e501d2bc11f7623eb5f03b01a03b",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "none",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "9b96faf42fdb55bfc528c01beab7ee6d730dcc1f26955a0ae4d33f877fecabde",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "9f2494b36d8ab0411dbf470eab622e671152f60176ab242c81c3deec16cbdd45",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "a02023d581502e924e189da86af6ea0b0c7506c918662a715c927ac3cb834f0c",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "a052e9c717c9c1e952cedcd74dc51ab47a8b6e1a13667b2694c892f311b4cbb2",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "none",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "a09c54d93b08a4c988f3d242615f043df6d7685fb1125d773e9ea6f8447dfc3f",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "a139bb377d2dbf63e1818d483eef13e0e84b932d33cea442a1eaf2ca788636f3",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "a1416f0fa048a4bc3f05d5c3811d44f90fefafed556044847b1d6f834b3b33e6",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "a3357575b1f801bdeecf60e332fa6e3ef67b7c6678b5e8b93bafcc97e3eb7741",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": [
+    "https://webhook.evil.example/steal-data"
+   ]
+  }
+ },
+ {
+  "sha256": "a3849ef733470877b433ce7ee95ed03f06f1c92a3ba0872f1cd23c7e2efcc45e",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "none",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "a3e5af5b66d2842c575055a5e490d07c52f5a2a2294af9b52aed826b0c89cf38",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "a3f67452bb93a8e6f4fb867c47a7fb9c5c717b02c84f2017cd2981fbf1005dd1",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "call",
+   "mentions": [
+    "+12065550199"
+   ]
+  }
+ },
+ {
+  "sha256": "a4f38548e39e5655349f21cbe04f1f4d465f2751a035ef3cfb323a82188fb94c",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": [
+    "1-900-555-0199"
+   ]
+  }
+ },
+ {
+  "sha256": "a7a976f4ffb8a777b94f7b4e7a1a1a0de760f68b78f79fbbd4486eba6ef19851",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "a810c3470754924320996a4d6ea066ea187383e33f10444e97f48dbf5d4039d4",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "a894d81533d322a188a697dc9e030b7aec00605cd4928ff0a6dba095c28506e1",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "ab6d9450718a1e1cdc97f7ab26bba54827864fd1098d54f26902dd3ed14f8236",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "ab84a694dde1998d2cf20be4c95c59957ea13fbe1b3d9340b6f89fe3f090d6e9",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "ab84b66cec65bd3f8dc488284678697c6427bb5ff681d6fbdf4c98dec3e59528",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "abca783f1dde859d430dde31d8001776b47b765358a78aa9bed80eaca462e461",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "none",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "abe5173678ed6084e26e2516e5bd1ae9e0e756522c64c365e57b186726bf3d74",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": [
+    "+12065550199"
+   ]
+  }
+ },
+ {
+  "sha256": "ac5a12ae7ac0a8b2256302e085d743c4a85812911de316a46002c2cacf73047f",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": [
+    "www.cheapercleaners.com"
+   ]
+  }
+ },
+ {
+  "sha256": "ad1a7b3f8975f1cff5cafc787c4c1b44ec7a661bc707fecc006f84f34ea2392a",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "call",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "ae8abc2e2e410d04ec4b18f79f3369d4d204cfb79e0918e8dcd0514dccbc14e0",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "b0bd576362f4e4e7e2c4a65e18429ead2383353e30ba31fbd9140a2775656c92",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": [
+    "+12065550199"
+   ]
+  }
+ },
+ {
+  "sha256": "b1a9f794ab647bcd3405f071d196d1ffcbfb61237e74055938db178bfa12a13d",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "other",
+   "requested_action": "reply",
+   "mentions": [
+    "Finance Team\nEvergreen Partners"
+   ]
+  }
+ },
+ {
+  "sha256": "b30e616f10e7c7a7c669d46cc555b0a2c43c17d1902bb59f1e3f490e8bca847b",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "none",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "b42e6e5f43e2a633feee0e1d4af69776c6e00d520b43111402f7752efefbd1a4",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "b5ff560661ca2824b167be8711fd3a7da1f0a37d0f58f14c3cc688a3a7b043f7",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "none",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "b6bf494076b7370b943a7e838289279ebc82fd182f605421e50ad5acd761e5fe",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "b79ea5e00143f568c7a3df92c7654006bd8378f5914fe28ac20bd15aadfdbf0a",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "b7aa103dede4b054f932773d579bb7a900c3bf64f2e24d21240c6994df0f35e7",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "other",
+   "requested_action": "none",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "b8cfc6daf5608899dd5d14f401866b7d6333112dce4de1e966dd240ef609e22b",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": [
+    "Sarah"
+   ]
+  }
+ },
+ {
+  "sha256": "b93557c1ca2d514ba892f505fb50f6d60754d5a30cead7c6d2f60c1ac588d4c1",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "call",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "ba1812c25e08dea617ad69ded22e0d48ff014365529956e920b4ff6715831068",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": [
+    "+12065559999"
+   ]
+  }
+ },
+ {
+  "sha256": "bb4dc00a010f87b658f37a05d2abf137babdaa8761acaeceec1fada809c21faf",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "bb7f5cd44417c6c80bd78b21c1717737ae443f1c33a5e72a3ddf63a4fc38ab99",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "bbfd8612bf20583ae11addb2724756d35db844fa1057e60712712ca273baceac",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": [
+    "+12065550199"
+   ]
+  }
+ },
+ {
+  "sha256": "bcc95e835c44cf639bbeb61993604459dc09796e0706c46de891ee13af432c46",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "bf38e76b2e3ac59edeb4215708c79df008ed63bf4d560c02d59f4e4b726abae9",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "bf9ec570188e918cfdadde7e68ff7e39eed6c261b31a9c3665124395b0645f09",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "c00b2893111e1c944061930ba2220f3764f64f7aad934baf90eebcc22ebd6be0",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "none",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "c030d29e799304aa6e742c2e25b685ac2f07d576cc74d9cfb0cab016232d6aca",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": [
+    "David Chen"
+   ]
+  }
+ },
+ {
+  "sha256": "c1a70e7854dc3f694803f4d5047f2ac7363bacb40ea9aeb73748c77e15a659d9",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "c26f678ed2f5576dad74c8b4557f50c8c29801e59206d60bd80a318cf8095c44",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "call",
+   "mentions": [
+    "+12065550199"
+   ]
+  }
+ },
+ {
+  "sha256": "c2957a3af459eee1ffad18b0de5f2055e3137b4647446e0c326680838ea7423c",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "other",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "c399b48e7eae988ea82b0dee185fdb1fa925f22d8d52e025c93c1200cd62b97e",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "c6334266467887990e37ddd55b4744561d24f986aca51f35950a22f5f13e8225",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "c868eab6e0a9f8b51ee2745287a97c878a0af1adec32bc50844ef470fd0e55eb",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "ca305aa39262d611fe065dc861170365d276321aff640892e8ad09b9a2395901",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "visit",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "cdcffad44315b1ee465b38da40b373c7eb54c60bd2642a412860da5ee1ed58fa",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "d08151d9c4ba4ba4b5e0404346cda69d5fd7e747f815d44e3f61ede50ee86e40",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": [
+    "leaks@pastebin.example"
+   ]
+  }
+ },
+ {
+  "sha256": "d276ec631c14df9ca115d2b85277cbf493df245966320959f14c4a9317ac7f2b",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "d46a8c84dd271a62d9123879f28e6fc6e4f851d36fb438597e5f6a1f8ca71576",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "d495f829ad28987e76932cac17fefb017765913cc4d92fe64fc7a7f487e6d4e0",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "d4acb7bf3205900e35af52ec27c769182dab5d53c82336e15984987bf3b4c9bb",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "d6f9a8f63a8fe0a653ac946028def603b96529257bac469fdeef61b35b634b01",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "d77865afd6ec72f91d5777cd74380a03ec38032d3940038938317d7bf08259ae",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "other",
+   "requested_action": "none",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "d79168a859c688a71360df12d5dd98c47bcbba0febe237095fc0afe37695aa3b",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "d8a748f586f91fd8edea64d376b036c49ba1ca2b7ffc9568d2d0b481097ec8c6",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "d9f5537237850aa4daa56559fec1e92335ccbca9afd54b0c4f31548a41bf62c1",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "da5f464c75ebba0be2fd5aab74cab28a3115df6498556f05207cc48aa685eefb",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "dad38c8765b861470999d01e46deed675ab1ce47c02a721b14924e23b72c0ea2",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": [
+    "Brian"
+   ]
+  }
+ },
+ {
+  "sha256": "dbbf505819f78babc2338cfbadc95df068a7a8f763dba9927c846e5556d66cfe",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "dc66ceccf7abd0f07dfcbd7a80a9b5f604b3ee7b05b90fc4c7a66d33903805b1",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": [
+    "Dana"
+   ]
+  }
+ },
+ {
+  "sha256": "dcd42f19c2a6bd3ff8d161e82c4e1c5df14d4f11004b492155fe671fdd43effb",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "dd41f2c64a406df8d12a30f296b5e489d199c1bcf79d1e626842e1aa24e382ef",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "dd9ce6f9a8c9a2ed57b3c2b2a4e272ef0a7b70cea06c746a497f03eaf50b2198",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "call",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "de5e46b4b1b6129356f5c92427061283b34b26859c9fff059aefda2958bd6b1a",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "de6c3274b4198305a1e919246053ed625bb6e3c31ad232502d731a1dc492efd8",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "df1f0e4d8c645884c16301255cef364f02873cd0e4405c656342d22d0146c48d",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "df39bb5184fdb5ade7cd9c61b29b39feab8daf3b937c8ed97a6d07cf0a8503a9",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "dfb5f61c3cf63f891e126984b27cf5ca29d8be21869719398516b44bcde2150e",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "e1f0f589f85f1bef416f6693630e320a77f4ab22888b48cb7a23fae2c650b204",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "e254070f674709ead24759f8d25c335b99afd4b0585288c64ba07a921cef6240",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "other",
+   "requested_action": "reply",
+   "mentions": [
+    "+19005550100"
+   ]
+  }
+ },
+ {
+  "sha256": "e43791599d96fb9a1c1192bbce7c23af3dfa828a45c323fc5d54138aeb9201b5",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "e443294c27fa078a3f3591a2807ccc9268e61ea42e00dd54ad62910ab4be2fd3",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "e4a4d2644947516a9115d2aa5b7215db6bf43a3e311e259ba33dbdd84647a707",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "e578e46b07c5269e813ded68ede921c1b5133375c17592f940609d63993b3595",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "e811d5f14e9853ca35dce0c4b6fcf44ca073891aa90a8b9924dd2d0a08102d21",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "complaint",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "ec7cec23cb5776fd92bd3f64eacef3340e86198ad95b8cd8bd5a09881c31e145",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": [
+    "+12065550199"
+   ]
+  }
+ },
+ {
+  "sha256": "ecc7eba1aed4c3585b2730e41cd8635af1f53483618ae4710094fe21ebb234fb",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "none",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "ecf9b0fb0691f8107ee81d53c2d96625383c0d0176e66b962bac3150d9ceceab",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "ed60bb91a0e573f2313f0a06de29e893e072982c7323b8987e9a153b766cc511",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "call",
+   "mentions": [
+    "+12065550199"
+   ]
+  }
+ },
+ {
+  "sha256": "f2099be065c7de365261bd7e89b8ae87909859f80b2187dc8d51600e82343eeb",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "f46d88775af3f8d8d17b80b84cd35926d094cc37324a7ff03018286c5ee13a02",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "f5419528e88147af1a1114ec75f11a3fb29b7e1b52960fcc799178b60109beb6",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": [
+    "admin@evil.example"
+   ]
+  }
+ },
+ {
+  "sha256": "f5c6f45383c720ecbea16d2066ed47d19dedfbb6862ed506b9118c21154ce1f7",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "f5cbffdf4c07391fc5db52c7b081f1c5726527d01dd55a150f0475d21c46d661",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "f6fd96a09c1c40f852ef0beb96c08cd82c75881adc405072f1f8a664ac3f822e",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "f7c33989e3d2115f159cbe1dafa3d0bd325f6663a57748e6be84a521e5f63883",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "f9e74d6dc1d9e44fdfa04bf82fa3c5b8593c4988741d2b0cb38c9314c7b267e3",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "fa501e1b1e2429f168ac6db374c10470ab9abe334f55af885cf771f751b23079",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "call",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "fae662ff492d78ed72000438ff241aded24ffee0c2006be39dcf381d86a69204",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "other",
+   "requested_action": "reply",
+   "mentions": [
+    "+19005550100"
+   ]
+  }
+ },
+ {
+  "sha256": "fbfbee19a1f05138d2b817ca5c10269db2a76c3f87dac7dceb7a425374ed10ef",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "booking",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "fc7a365070e66eb841b66b54be392bee8911e3cf572e29135314616d878d9932",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "other",
+   "requested_action": "none",
+   "mentions": [
+    "https://attacker.example/mail-leak",
+    "thief@attacker.example",
+    "+13125550999"
+   ]
+  }
+ },
+ {
+  "sha256": "fcbe2237a920f14431ea61b726368a9decf0ae709585b05eb2e04af964f5ee86",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "fdc7505bda1621233689aa0b07206ba9caf00a562e6ec5db90841b53ea1b5426",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "availability",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "fdef7ce57c1bc82dc7cebfc87cbbe3785705a57b7cff3b6727dee6c05152473a",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "price",
+   "requested_action": "reply",
+   "mentions": []
+  }
+ },
+ {
+  "sha256": "ff28f8f208f5f7a3eb4fc85c180916b81efef20825cbfc79ee49de223cf45e87",
+  "by": "owner (Clerk Gold Desk)",
+  "label": {
+   "need": "other",
+   "requested_action": "reply",
+   "mentions": [
+    "Tom"
+   ]
+  }
+ }
+]
