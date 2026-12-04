@@ -1,3 +1,7 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "rubberbandbox"
 version = "0.1.0"
@@ -5,9 +9,19 @@ description = "Rubber Sandbox: elastic, provenance-tracked sandboxing for LLM ag
 requires-python = ">=3.11"
 dependencies = []
 
+[project.scripts]
+rbb = "rubberbandbox.serve.__main__:cli"
+
 [project.optional-dependencies]
 dev = ["pytest", "hypothesis"]
 claude = ["anthropic>=1.8"]
+serve = ["sqlcipher3>=0.6"]
+
+[tool.setuptools.packages.find]
+include = ["rubberbandbox*"]
+
+[tool.setuptools.package-data]
+"rubberbandbox.serve" = ["manifest.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
