@@ -254,7 +254,8 @@ def test_a_guide_change_moves_the_pack_fingerprint():
 
 def test_the_shipped_manifest_blesses_nothing_unmeasured():
     m = versions.load(ROOT / "rubberbandbox/serve/manifest.json")
-    assert m["measured"] == []  # only harness-run combinations may be listed
+    for entry in m["measured"]:  # only harness-run combinations may be listed, each with its record
+        assert entry["harness"] and entry["gate"]["transcripts"] and entry["fingerprints_at_measurement"]
 
 
 # ---------------- the door ----------------
@@ -403,8 +404,8 @@ def test_an_unlisted_peer_uid_gets_nothing(home):
     assert wait_for_socket(c.cfg.admin_socket, 5)
     try:
         assert rpc(c.cfg.admin_socket, "grants") is None
-    except ConnectionResetError:
-        pass  # closed without a reply: the same refusal
+    except (ConnectionResetError, BrokenPipeError):
+        pass  # closed without a reply (before or after our write): the same refusal
     c.log.flush()
     assert any(e.kind == "socket.refused" for e in c.log.read_events())
     c.stop()
