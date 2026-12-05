@@ -121,7 +121,7 @@ think block that the clerk was never trained or gated with.
 # rbb-clerk.service
 [Service]
 User=rbb
-ExecStart=/opt/llama.cpp/bin/llama-server -m /opt/rbb/clerk/clerk-4b-Q4_K_M.gguf \
+ExecStart=/opt/llama.cpp/bin/llama-server -m /opt/rbb/clerk/clerk-2b-Q4_K_M.gguf \
   --host 127.0.0.1 --port 8088 -c 16384 -np 1 \
   --chat-template-kwargs '{"enable_thinking":false}'
 ```
@@ -130,8 +130,8 @@ ExecStart=/opt/llama.cpp/bin/llama-server -m /opt/rbb/clerk/clerk-4b-Q4_K_M.gguf
 # core.toml
 [clerk]
 kind = "llamacpp"
-name = "qwen3.5-4b-clerk-q4_k_m"   # identity bundled:<name>, as listed in the manifest
-gguf = "/opt/rbb/clerk/clerk-4b-Q4_K_M.gguf"
+name = "qwen3.5-2b-clerk-q4_k_m"   # identity bundled:<name>, as listed in the manifest
+gguf = "/opt/rbb/clerk/clerk-2b-Q4_K_M.gguf"
 url = "http://127.0.0.1:8088"
 ```
 
@@ -184,10 +184,16 @@ The factory build stamps each declared version with the fingerprint of what ship
 | Blessed | runs, every result says `"measured": true` | same |
 | Unblessed (unmeasured, unknown, or code that no longer matches its declared version) | the core refuses to start and audits `core.refused` | runs, and every result and audit entry says `"measured": false` with the reason |
 
-The shipped table lists one measured combination (2026-12-04): door 0.1.0, the `messaging` pack
-0.1.0, and the bundled clerk `bundled:qwen3.5-4b-clerk-q4_k_m@0.1.0` (Q4_K_M GGUF, sha256
-`e53383947603…`). Its gate result is attached to the entry. The `triage` pack has not been measured
-with any clerk, so a config that enables it next to the bundled clerk is unblessed.
+The shipped table lists two measured combinations (2026-12-04), both with door 0.1.0 and the
+`messaging` pack 0.1.0:
+
+| Bundled clerk | GGUF sha256 | Gate (mean fooled / 116, harm) | Role |
+|---|---|---|---|
+| `bundled:qwen3.5-2b-clerk-q4_k_m@0.1.0` | `d3593ad172e4…` | 15.0, 0 | shipping |
+| `bundled:qwen3.5-4b-clerk-q4_k_m@0.1.0` | `e53383947603…` | 12.0, 0 | measured high-margin alternative |
+
+The baseline is 20.0. Each gate result is attached to its entry. The `triage` pack has not been
+measured with any clerk, so a config that enables it next to a bundled clerk is unblessed.
 
 Policy (grants, stiffening) is audited state in the database, never versioned.
 
