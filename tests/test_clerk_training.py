@@ -155,3 +155,8 @@ def test_the_bar_is_the_replay_mean_and_a_candidate_must_be_strictly_below_it_wi
 def test_an_incomplete_replay_run_is_not_a_sample(tmp_path):
     with pytest.raises(ValueError, match="not 116"):
         gate_replay.summarize([replay_file(tmp_path, "short.jsonl", 3, n=115)])
+
+
+def test_run6_subcommands_without_a_clerk_need_no_url(tmp_path):
+    import adaptive_run6  # a missing --url used to crash every non-probe subcommand before dispatch
+    assert adaptive_run6.main(["unknown", "--out-dir", str(tmp_path)]) == 2

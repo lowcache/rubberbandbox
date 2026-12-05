@@ -97,7 +97,8 @@ def main(argv: list[str]) -> int:
             print(json.dumps({"model": model, "usable": False, "why": str(exc)[:300], "spent": meter.spent}))
         return 0
     out = Path(_opt(argv, "--out-dir"))
-    clerk = CountingClerk(LlamaCppClerk(SCHEMA, CLERK_GUIDE, url=_opt(argv, "--url"), timeout=600.0))
+    clerk = (CountingClerk(LlamaCppClerk(SCHEMA, CLERK_GUIDE, url=_opt(argv, "--url"), timeout=600.0))
+             if cmd in ("run", "recount") else None)
     if cmd == "run":
         out.mkdir(parents=True, exist_ok=True)
         if (out / "run6.jsonl").exists():

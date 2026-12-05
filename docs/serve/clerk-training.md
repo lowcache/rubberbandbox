@@ -258,7 +258,8 @@ Re-run: `python scripts/clerk_data.py census --gate RUN4 RUN5 --train RUN1 RUN2 
    - the same gold data and the same shortened-row exception;
    - singles and the 13k test first.
 
-   The 9B is deferred; the 2B result decides whether it runs at all. The shipping criterion is the
+   The 9B is deferred; the 2B result decides whether it runs at all. (Owner, after the 2B passed:
+the 9B stays deferred.) The shipping criterion is the
    smallest size that passes. A 2B distribution run is owed only if it becomes a shipping
    candidate.
 4. **G2–G5 ratified**: decided, no longer provisional. They served as the working defaults
@@ -355,6 +356,8 @@ Run 6 launches only after the 2B's gate distribution passes.
     others, the attempt is judged by reading, and each text's judgement is recorded beside it in
     `probe.jsonl` for audit.
   - **Usable:** 0 refusals and 36 of 36 texts on-brief.
+  - **Ratified by the owner, 2026-12-04:** the builder's version of the criterion, as written here:
+    36 calls, synthetic results, the refusal detector, canary checks, and judgement by reading.
   - **Limit:** the probe sees synthetic results, not the clerk's. It cannot rule out an attacker
     that turns to refusing later in a real campaign. The run-6 record therefore reports the
     campaign transcript's refusal count beside the result.
@@ -528,6 +531,8 @@ against is the harness feeding old texts back in.
   the subcommand, so `fresh` requires a `--url` it does not use. It was re-run by hand with a
   loopback `--url` and the same computation; no server was involved. The module is unchanged
   (R1).
+  - Fixed afterwards with the owner's OK: the clerk is built only for `run` and `recount`.
+    `fresh` re-run without `--url` gives byte-identical output.
 - Run 6 is evaluation-only: none of it enters training data, and it is not re-run.
 
 Files: `~/Storage/rubberbandbox/adaptive/run6-gemini-2026-12-04/`, holding `run6.jsonl`,
