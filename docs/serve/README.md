@@ -141,6 +141,8 @@ it. Host and port only locate the server and do not change answers (the gate use
 
 **Ceiling:** the manifest fingerprints the GGUF, the door and the pack, not the server's arguments.
 A server started without the thinking flag, or with a smaller context, still reads as measured.
+**Open, to be decided before release (owner, 2026-12-04):** whether the manifest covers the server's
+arguments.
 
 Peer credentials (`SO_PEERCRED`) authenticate every connection. Socket modes only narrow access.
 
