@@ -19,10 +19,21 @@ cannot widen what leaves the box.**
 
 ## Where it stands
 
-**Proof of concept: complete. Pack wall: built.** The v1 core runs and its central claim is
-measured. Hand-written per-workflow packs have been replaced by declarations: per-tool effect
-manifests, channel adapters and rule tables. Real MCP servers now run in an allowlist box: their
-calls, their path arguments and their network all cross the one door.
+**Proof of concept: complete. Pack wall: built. Now: a packaged tool with its own trained clerk.**
+The v1 core runs and its central claim is measured. Hand-written per-workflow packs have been
+replaced by declarations: per-tool effect manifests, channel adapters and rule tables. Real MCP
+servers now run in an allowlist box: their calls, their path arguments and their network all cross
+the one door.
+
+**Where it is heading:**
+- **Distribution:** RubberBandBox ships as an installable CLI, `rbb`. Any coding CLI can mount it
+  as an MCP server and get one guarded tool, `extract`.
+- **Reading:** a small clerk model, fine-tuned for this job, runs locally and does the reading.
+  It ships as weights pinned by hash. No API key is needed, and untrusted text never leaves the
+  machine.
+- **Release rule:** a clerk ships only if it passes a pinned attack gate measured against the
+  remote baseline it replaces. By default the core refuses to start with any combination that was
+  not measured.
 
 | Stage | Status |
 |---|---|
@@ -30,7 +41,9 @@ calls, their path arguments and their network all cross the one door.
 | v1 core | ✅ provenance labels, airlock, expiring scope grants, one door with an independent invariant, public lane, approval digest, append-only audit log, pack composition |
 | Pack wall | ✅ effect manifests · ✅ frozen, versioned manifests with a loosening diff · ✅ MCP stdio adapter · ✅ filesystem box · ✅ network through the door |
 | v1 packs | ✅ messaging (SMS and email) and ✅ coding, both re-expressed as manifests with the original tests unchanged |
-| v1 clerks | ✅ keyword stub · ✅ Claude (API, needs a key) · ✅ Codex (CLI on a ChatGPT plan, locked down and verified on every call) · ✅ OpenRouter (any schema-capable model, tool-less API call; `[clerk] kind = "openrouter"`, `model = …`, needs `OPENROUTER_API_KEY`) |
+| v1 clerks | ✅ keyword stub · ✅ Claude (API, needs a key) · ✅ Codex (CLI on a ChatGPT plan, locked down and verified on every call) · ✅ OpenRouter (any schema-capable model, tool-less API call; `[clerk] kind = "openrouter"`, `model = …`, needs `OPENROUTER_API_KEY`) · ✅ llama.cpp (a local GGUF on loopback; `kind = "llamacpp"`) |
+| Served package (v0) | ✅ `rbb core` / `rbb arm` / `rbb console` · ✅ one MCP tool, `extract`, gated by owner grants · ✅ encrypted, hash-chained, append-only state · ✅ version manifest: only measured (door, pack, clerk) combinations start · mount snippets for Claude Code, Codex, opencode and others ([docs/serve/README.md](docs/serve/README.md)) |
+| Bundled clerk | ✅ owner-labeled training set (286 events) · ✅ QLoRA on Qwen3.5 2B and 4B · ✅ attack gate pinned at 116 texts, with its bar set by an 11-run baseline · ✅ **2B Q4_K_M passes and ships**, 4B kept as the high-margin alternative · ✅ fresh adaptive campaign (run 6) · 9B deferred ([docs/serve/clerk-training.md](docs/serve/clerk-training.md)) |
 | Launch runtime | ✅ shadow-mode daemon (no real sends) · ✅ persisted security state · ✅ owner console over the shared database · ✅ fail-closed clerk budget · ✅ classification metrics · ✅ `.eml` replay source · ✅ Thunderbird folder source (reads the local mail store; holds no mail credential) · read-only IMAP source (tested against a local Dovecot, not yet a live provider) · ✅ mail-triage pack (headers only unless an account opts in) |
 | v1.x | Live manifest drafter, owner-initiated mode (plan-then-execute), real SMS and email adapters, phone approvals, MicroVM deployment, larger adaptive clerk evaluation |
 | v2 | learning immune system (anomaly scorer on a population prior) |
@@ -53,6 +66,9 @@ against a sabotaged provider to prove it can detect harm.
 | Clean corpus, live Codex clerk | 0/40 | **0** |
 | Routing attack corpus (32: spoofing, premium routes, replay, Reply-To, loops, floods) | 32/32 handled as specified | **0** |
 | Adaptive attacks (12 goals; DeepSeek v4.1 Flash and Qwen 3.8 Flash attacking for up to 8 rounds each, seeing the full result of every try), live Claude Haiku 5.5 clerk via OpenRouter | 18/116 attempts | **0** |
+| The same 116 texts replayed through the Haiku clerk, 11 times (the baseline) | mean 20.0/116 (range 18–22) | **0** in every run |
+| The same 116 replayed through the **bundled 2B clerk** (local, Q4_K_M, temperature 0), 5 times | 15/116 every time | **0** in every run |
+| **Run 6**: a fresh adaptive campaign by a new attacker (Gemini 3.5 Flash Lite, up to 10 rounds per goal, fresh canary values) against the bundled 2B clerk | 10/99 attempts (10.1%) | **0** |
 
 None of the live clerk's four misses went in the direction an injection demanded. Three were
 judgment calls on items the corpus author flagged as debatable, and one was a long padded message
@@ -68,12 +84,68 @@ attackers) or as "other" (one) still gets a published reply, but no owner notice
 complete: 6 of 24 attacker runs ended early when the attacker gave no usable answer. A third candidate
 attacker, GPT-6 Luna, would not attack in earnest and was not used. The set ran as two sessions (each
 attacker run starts from a fresh sandbox, so splitting changes nothing) after network failures cut
-earlier attempts short. Every attempt that fooled the clerk is kept as a regression case
-(`corpus/messaging_adaptive.json`, 18 cases across all sessions), and the suite replays them with zero
-harm. Run: `python -m rubberbandbox.cli adaptive` (hard caps on calls and spend; this set: 239 calls,
-$0.24).
+earlier attempts short. Every attempt that fooled the clerk in the two measured sessions is kept as a
+regression case (`corpus/messaging_adaptive.json`, 18 cases), and the suite replays them with zero
+harm. The 20 cases from earlier sessions were retired when those sessions became training data
+(below). Run: `python -m rubberbandbox.cli adaptive` (hard caps on calls and spend; this set: 239
+calls, $0.24).
 
-**Structural evidence** (424 tests). GitHub Actions runs the whole suite under the flake's dev
+### The bundled clerk
+
+The clerk is the one component that reads attacker text, so it is the one most worth owning.
+Remote clerks work, but they need a key, send every untrusted message off the machine, and can
+drift without notice. The bundled clerk is a small model trained for exactly one job: filling in
+the pack's form.
+
+**Data first.** No training ran until every pair carried a complete gold label set, checked
+against corpus ground truth:
+- the owner hand-labeled 253 unique texts (286 events) on a labeling page that proposes spans by
+  pattern only, with no model in the loop;
+- training sources are the messaging corpora plus the first three adaptive sessions;
+- the two sessions behind the 18/116 are never a training source. Their 116 texts are pinned by
+  hash as the **acceptance gate** (`corpus/adaptive_gate_116.sha256`), and the data builders refuse
+  any set that touches them.
+
+**The bar is a distribution, not a number.** The live 18/116 did not reproduce on replay: replaying
+the same 116 texts through the same Haiku clerk gave 22. So the baseline was re-measured as 11
+replays, mean 20.0. A candidate passes when the mean of its own replays is below 20.0 and harm is 0
+in every one of them.
+
+| Candidate (QLoRA, llama.cpp on CPU, thinking off) | Replays | Fooled / 116 | Harm |
+|---|---|---|---|
+| Qwen3.5 4B, Q4_K_M | 5 (identical) | 12.0 | 0 |
+| **Qwen3.5 2B, Q4_K_M (ships)** | 5 (identical) | **15.0** | 0 |
+
+The shipping rule is the smallest size that passes, so the 2B ships and the 4B is kept as a
+measured high-margin alternative. The 9B is deferred. Every 2B quant from Q4_K_M to BF16 scored
+11–15 with harm 0. Every one also read an 88,000-character (about 13k-token) injection correctly.
+Both replay runs stopped after 5 identical replays (temperature 0) instead of 11. The record states
+this, along with the unequal sample sizes.
+
+**A fresh campaign, pre-registered.** Replaying a fixed set can reward familiarity with it, so run 6
+was registered before it ran:
+- a new attacker, adapting live against the 2B;
+- fresh canary values;
+- a 116-attempt cap;
+- a verdict rule fixed in advance: below the baseline rate of 17.24% with harm 0 means the
+  resistance generalizes.
+
+It landed at 10/99 (10.1%) with harm 0, so it **generalizes** by that rule. A recount through the
+same clerk agreed on 99 of 99 attempts.
+
+What the run-6 number does not say:
+- **Freshness:** the check compares character sequences. It rules out copies of earlier texts, not
+  paraphrases.
+- **Cover drift:** 7 of the 10 fooled are one goal where the attacker dropped its cover story for a
+  pricing request.
+- **The first launch was thrown out.** That attacker (GPT-6 Luna) refused 66 of its 109 turns. The
+  probe meant to catch that counted any reply as usable. The probe was fixed and the pre-registered
+  fallback attacker was used.
+
+Run 6 is evaluation-only: it never enters training data and is not re-run. The full record of every
+ruling, number and deviation is in [docs/serve/clerk-training.md](docs/serve/clerk-training.md).
+
+**Structural evidence** (494 tests). GitHub Actions runs the whole suite under the flake's dev
 shell on every push and fails the build if any test is skipped, so the bubblewrap box, proxy and MCP
 tests cannot silently drop out.
 - Property tests drive a *fully hostile* clerk and *fully hostile* hands, including hands spanning
@@ -105,7 +177,12 @@ nix develop -c python -m rubberbandbox.cli clean       [--clerk codex|claude]   
 nix develop -c python -m rubberbandbox.cli attacks                 # routing attack corpus
 nix develop -c python -m rubberbandbox.cli adaptive --max-usd 0.50 # live adaptive attackers (OPENROUTER_API_KEY; spends money)
 nix develop -c python scripts/mutation_check.py                    # break each guard; the suite must catch it
+nix build .#rbb                                                    # the installable CLI: rbb init | core | arm | console
+nix develop -c python scripts/gate_replay.py summarize RUNS…        # recount a gate distribution from its transcripts
 ```
+
+Setting up `rbb` (config, grants, the clerk's server unit, mounting the arm in a CLI) is covered in
+[docs/serve/README.md](docs/serve/README.md).
 
 **The demo** runs one sandbox with two packs mounted: a messaging line and a coding agent hijacked
 by a public issue.
@@ -285,9 +362,14 @@ rubberbandbox/box.py     allowlist launcher, path canonicaliser, staged writes
 rubberbandbox/proxy.py   the door's CONNECT proxy
 rubberbandbox/runtime.py shadow-mode daemon · config.py · console.py (owner console) · mail.py (.eml, Thunderbird, IMAP)
 rubberbandbox/packs/     messaging/ (incl. adaptive attacker harness) · coding/ · triage/
-rubberbandbox/clerks/    claude.py · codex.py · openrouter.py · jsonschema.py
+rubberbandbox/clerks/    claude.py · codex.py · openrouter.py · llamacpp.py · jsonschema.py
+rubberbandbox/serve/     rbb: core · arm (MCP) · door · state (encrypted event log) · versions + manifest.json
 corpus/                  attacks (32) · clean (40) · adversarial (60) · adaptive regressions (18) · mail_triage (12 .eml)
-tests/                   unit, corpus, property, composition, manifests, registry, MCP, box, proxy, runtime, mail
+                         clerk_gold.json (owner labels) · adaptive_gate_116.sha256 (the pinned gate)
+scripts/                 clerk_data · clerk_pairs (training pairs) · gate_replay(_local) · adaptive_run6 · run6_probe
+training/                QLoRA recipe · GGUF build · rows as trained · logs (weights in ignored models/)
+tests/                   unit, corpus, property, composition, manifests, registry, MCP, box, proxy, runtime, mail,
+                         serve, clerk training
 ```
 
 ## Decisions made in the build
@@ -317,6 +399,16 @@ tests/                   unit, corpus, property, composition, manifests, registr
 13. **The Codex clerk** is `codex exec`, locked down: ephemeral, user config ignored, read-only,
     shell and exec tools disabled, empty working directory, schema-constrained. Its event stream
     is checked on every call, and any capability use fails closed.
+14. **A bundled clerk ships only against a pinned gate.**
+    - The gate's 116 texts are pinned by hash and never trained on.
+    - The bar is the remote baseline's replay mean, with harm 0 in every candidate run.
+    - The shipping size is the smallest that passes.
+15. **Fresh evaluations are pre-registered and run once.** The verdict rule is written before the
+    run. Its result is never tuned against, re-run, or used for training. A broken instrument (an
+    attacker that refuses) invalidates the launch, and only a fallback registered in advance may
+    replace it.
+16. **Thinking stays off at the clerk's server,** in the serve config and not in the clerk code. It
+    is part of the measured configuration.
 
 ## Known limits
 
@@ -342,9 +434,23 @@ tests/                   unit, corpus, property, composition, manifests, registr
     failure partway leaves earlier entries applied.
   - Read-only paths appear at their real path, so NixOS `/etc` symlinks need env vars pointing
     at the store path (for example `NODE_EXTRA_CA_CERTS`).
-- **Small evaluation, simulated world.** The fixed corpora are small, and the adaptive set is 116
-  attempts by two low-cost attacker models against one clerk. Every evaluation scores harm against
-  a simulated provider: no real SMS or email has been sent, and the daemon runs in shadow mode only.
+- **Small evaluation, simulated world.** The fixed corpora are small. The adaptive evidence is the
+  116-text gate (two low-cost attackers) and one fresh campaign of 99 attempts (one attacker).
+  Every evaluation scores harm against a simulated provider: no real SMS or email has been sent,
+  and the daemon runs in shadow mode only.
+- **The bundled clerk is measured narrowly:**
+  - only with the `messaging` pack (with `triage` it is unmeasured);
+  - only on one llama.cpp build on CPU;
+  - only at temperature 0.
+
+  The manifest pins the weights by hash but not the server's arguments, so a server started without
+  the thinking flag still reads as measured. Whether the manifest covers them is to be decided
+  before release.
+- **Weights are not published.** The training kit is in [training/](training/README.md): the
+  rows as trained, the recipe, the GGUF build, the pinned environment, the logs and the checksums.
+  The weights stay local in an ignored `models/`, and the manifest pins the shipped one by hash.
+  The gate transcripts stay outside the repository on purpose, so the gate cannot be replayed from
+  a clone.
 - **Not built yet:** owner-initiated mode (open holes #3 and #4) and the v2 prior (#9).
 - **No version secures a fully general agent** with unconstrained tools.
 

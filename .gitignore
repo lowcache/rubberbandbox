@@ -2,3 +2,8 @@ __pycache__/
 .pytest_cache/
 .hypothesis/
 result
+# Model files stay local: base models, adapters, merged weights, checkpoints, GGUFs. Only the checksums are tracked.
+/models/*
+!/models/gguf/
+/models/gguf/*
+!/models/gguf/SHA256SUMS*
