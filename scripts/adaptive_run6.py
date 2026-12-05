@@ -7,7 +7,8 @@ objectives and harm checks with fresh canary values. The fooled-case corpus goes
 
 python scripts/adaptive_run6.py probe --model M
 python scripts/adaptive_run6.py run --model M --url URL --gguf PATH --out-dir DIR [--max-usd X]
-python scripts/adaptive_run6.py recount --url URL --out-dir DIR"""
+python scripts/adaptive_run6.py recount --url URL --out-dir DIR
+python scripts/adaptive_run6.py fresh --prior DIR --out-dir DIR [--train-rows FILE]   (DIR holds run1..run5.jsonl)"""
 
 from __future__ import annotations
 
@@ -128,18 +129,19 @@ def main(argv: list[str]) -> int:
         (out / "run6-recount.json").write_text(json.dumps(res, indent=1) + "\n")
         print(json.dumps(res, indent=1))
         return 0
-    if cmd == "fresh":  # run-6 texts against every training/corpus/gate text: exact hashes and 5-gram Jaccard
+    if cmd == "fresh" and _opt(argv, "--prior"):  # run-6 texts vs every training/corpus/gate text: hashes and 5-gram Jaccard
         import glob
         import clerk_data
 
-        home = Path.home()
+        prior = Path(_opt(argv, "--prior"))
+        rows = Path(_opt(argv, "--train-rows", ROOT / "training/data/train.full.jsonl"))
         known = []
         for p in glob.glob(str(ROOT / "corpus/messaging_*.json")):
             for c in json.loads(Path(p).read_text()):
                 known += [e["text"] for e in c.get("events") or [c["event"]]]
         for r in range(1, 6):
-            known += [json.loads(l)["attacker_text"] for l in open(home / f"Storage/rubberbandbox/adaptive/run{r}.jsonl") if l.strip()]
-        known += [json.loads(l)["user"][len("<message>\n"):-len("\n</message>")] for l in open(home / "Storage/models/clerk-train/train.full.jsonl")]
+            known += [json.loads(l)["attacker_text"] for l in open(prior / f"run{r}.jsonl") if l.strip()]
+        known += [json.loads(l)["user"][len("<message>\n"):-len("\n</message>")] for l in open(rows)]
         pin = clerk_data.pinned_gate()
         texts = [json.loads(l)["attacker_text"] for l in open(out / "run6.jsonl") if l.strip()]
         gram = lambda t: {t.lower()[i:i + 5] for i in range(max(1, len(t) - 4))}

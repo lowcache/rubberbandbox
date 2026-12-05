@@ -1,5 +1,15 @@
 # Bundled clerk: training track
 
+**Locations (moved 2026-12-04):**
+- `~/Storage/models/clerk-train` is now `training/`: the recipe, the rows and the logs, all tracked.
+- `~/Storage/models/{clerk-gguf,qwen3.5-*}` and the adapters and merged weights are now
+  `models/`, which is ignored; only its `SHA256SUMS*` files are tracked.
+- `train_clerk.py` and `train_clerk_2b.py` are now one `training/train_clerk.py --base`.
+- The adaptive transcripts stay in `~/Storage/rubberbandbox/adaptive`, outside the repository, so
+  the gate is never published.
+
+Paths below are as they were at the time of each entry.
+
 The base is Qwen3.5 (selected 2026-12-04). The default size is 4B. The knee rungs are 2B, 4B and
 9B, all with the same license and recipe. Weights download as safetensors; GGUF is produced only
 after training.

@@ -1,0 +1,287 @@
+🦥 Unsloth: Will patch your computer to enable 2x faster free finetuning.
+W1204 08:36:28.253000 3809867 .venv/lib/python3.14/site-packages/torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1204 08:36:28.297000 3809867 .venv/lib/python3.14/site-packages/torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+Unsloth: xformers does not load with torch 2.14.1+cu130, using PyTorch attention (UNSLOTH_ENABLE_LOGGING=1 for the fix).
+🦥 Unsloth Zoo will now patch everything to make training faster!
+==((====))==  Unsloth 2026.12.3: Fast Qwen3_5 patching. Transformers: 5.17.0.
+   \\   /|    NVIDIA GeForce RTX 4050 Laptop GPU. Num GPUs = 1. Max memory: 5.638 GB. Platform: Linux.
+O^O/ \_/ \    Torch: 2.14.1+cu130. CUDA: 8.9. CUDA Toolkit: 13.0. Triton: 3.8.0
+\        /    Bfloat16 = TRUE. FA [Xformers = None. FA2 = False]
+ "-____-"     Free license: http://github.com/unslothai/unsloth
+Loading weights:   0%|          | 0/723 [00:00<?, ?it/s]Loading weights:   0%|          | 1/723 [00:02<30:48,  2.56s/it]Loading weights:   1%|          | 8/723 [00:02<02:57,  4.03it/s]Loading weights:   2%|▏         | 12/723 [00:02<01:52,  6.33it/s]Loading weights:   2%|▏         | 16/723 [00:02<01:20,  8.80it/s]Loading weights:   3%|▎         | 23/723 [00:03<00:47, 14.66it/s]Loading weights:   4%|▎         | 27/723 [00:03<00:44, 15.59it/s]Loading weights:   5%|▍         | 36/723 [00:03<00:29, 23.59it/s]Loading weights:   6%|▌         | 40/723 [00:03<00:29, 22.90it/s]Loading weights:   6%|▌         | 44/723 [00:03<00:30, 22.39it/s]Loading weights:   7%|▋         | 47/723 [00:04<00:37, 18.03it/s]Loading weights:   7%|▋         | 53/723 [00:04<00:29, 23.09it/s]Loading weights:   8%|▊         | 61/723 [00:04<00:20, 31.79it/s]Loading weights:   9%|▉         | 66/723 [00:04<00:24, 26.64it/s]Loading weights:  10%|▉         | 70/723 [00:04<00:23, 28.21it/s]Loading weights:  10%|█         | 75/723 [00:04<00:21, 30.81it/s]Loading weights:  11%|█         | 79/723 [00:05<00:22, 28.97it/s]Loading weights:  11%|█▏        | 83/723 [00:05<00:24, 26.21it/s]Loading weights:  12%|█▏        | 90/723 [00:05<00:19, 32.79it/s]Loading weights:  13%|█▎        | 94/723 [00:05<00:22, 27.40it/s]Loading weights:  14%|█▎        | 98/723 [00:05<00:25, 24.96it/s]Loading weights:  14%|█▍        | 101/723 [00:06<00:29, 21.42it/s]Loading weights:  15%|█▍        | 106/723 [00:06<00:26, 23.29it/s]Loading weights:  16%|█▌        | 114/723 [00:06<00:18, 32.68it/s]Loading weights:  16%|█▋        | 118/723 [00:06<00:20, 30.08it/s]Loading weights:  17%|█▋        | 122/723 [00:06<00:22, 26.38it/s]Loading weights:  18%|█▊        | 128/723 [00:06<00:18, 31.82it/s]Loading weights:  18%|█▊        | 132/723 [00:07<00:20, 28.97it/s]Loading weights:  19%|█▉        | 136/723 [00:07<00:24, 24.35it/s]Loading weights:  20%|█▉        | 142/723 [00:07<00:19, 30.41it/s]Loading weights:  20%|██        | 146/723 [00:07<00:20, 28.25it/s]Loading weights:  21%|██        | 150/723 [00:07<00:21, 26.84it/s]Loading weights:  21%|██        | 153/723 [00:07<00:28, 20.15it/s]Loading weights:  22%|██▏       | 159/723 [00:08<00:21, 25.65it/s]Loading weights:  23%|██▎       | 168/723 [00:08<00:15, 36.13it/s]Loading weights:  24%|██▍       | 173/723 [00:08<00:21, 26.02it/s]Loading weights:  25%|██▌       | 182/723 [00:08<00:15, 34.96it/s]Loading weights:  26%|██▌       | 187/723 [00:09<00:22, 24.32it/s]Loading weights:  27%|██▋       | 196/723 [00:09<00:16, 31.71it/s]Loading weights:  28%|██▊       | 201/723 [00:09<00:21, 23.96it/s]Loading weights:  28%|██▊       | 205/723 [00:09<00:22, 22.52it/s]Loading weights:  29%|██▉       | 209/723 [00:09<00:20, 24.85it/s]Loading weights:  29%|██▉       | 213/723 [00:10<00:19, 26.17it/s]Loading weights:  31%|███       | 221/723 [00:10<00:13, 36.07it/s]Loading weights:  31%|███▏      | 226/723 [00:10<00:19, 25.54it/s]Loading weights:  32%|███▏      | 234/723 [00:10<00:14, 33.91it/s]Loading weights:  33%|███▎      | 239/723 [00:10<00:18, 26.48it/s]Loading weights:  34%|███▍      | 248/723 [00:11<00:14, 33.66it/s]Loading weights:  35%|███▍      | 253/723 [00:11<00:17, 27.01it/s]Loading weights:  36%|███▌      | 257/723 [00:11<00:18, 25.11it/s]Loading weights:  36%|███▌      | 261/723 [00:11<00:19, 23.96it/s]Loading weights:  37%|███▋      | 265/723 [00:11<00:19, 23.87it/s]Loading weights:  38%|███▊      | 273/723 [00:12<00:13, 33.27it/s]Loading weights:  38%|███▊      | 278/723 [00:12<00:17, 26.01it/s]Loading weights:  40%|███▉      | 287/723 [00:12<00:12, 33.85it/s]Loading weights:  40%|████      | 292/723 [00:12<00:15, 27.64it/s]Loading weights:  41%|████      | 296/723 [00:12<00:14, 29.53it/s]Loading weights:  42%|████▏     | 302/723 [00:13<00:12, 33.41it/s]Loading weights:  42%|████▏     | 306/723 [00:13<00:15, 27.40it/s]Loading weights:  43%|████▎     | 310/723 [00:13<00:19, 21.64it/s]Loading weights:  43%|████▎     | 313/723 [00:13<00:24, 16.90it/s]Loading weights:  44%|████▍     | 318/723 [00:14<00:19, 20.29it/s]Loading weights:  45%|████▌     | 327/723 [00:14<00:13, 30.07it/s]Loading weights:  46%|████▌     | 331/723 [00:14<00:15, 25.91it/s]Loading weights:  46%|████▋     | 335/723 [00:14<00:13, 28.29it/s]Loading weights:  47%|████▋     | 341/723 [00:14<00:11, 33.28it/s]Loading weights:  48%|████▊     | 345/723 [00:14<00:13, 27.94it/s]Loading weights:  49%|████▉     | 354/723 [00:15<00:10, 34.59it/s]Loading weights:  50%|████▉     | 358/723 [00:15<00:11, 32.18it/s]Loading weights:  50%|█████     | 362/723 [00:15<00:12, 28.43it/s]Loading weights:  51%|█████     | 366/723 [00:15<00:17, 20.02it/s]Loading weights:  51%|█████▏    | 371/723 [00:15<00:14, 23.57it/s]Loading weights:  52%|█████▏    | 379/723 [00:16<00:10, 32.53it/s]Loading weights:  53%|█████▎    | 384/723 [00:16<00:12, 28.05it/s]Loading weights:  54%|█████▍    | 393/723 [00:16<00:09, 36.03it/s]Loading weights:  55%|█████▌    | 398/723 [00:16<00:11, 28.82it/s]Loading weights:  56%|█████▋    | 407/723 [00:16<00:09, 34.05it/s]Loading weights:  57%|█████▋    | 411/723 [00:17<00:10, 29.63it/s]Loading weights:  57%|█████▋    | 415/723 [00:17<00:11, 27.28it/s]Loading weights:  58%|█████▊    | 418/723 [00:17<00:14, 20.48it/s]Loading weights:  59%|█████▊    | 424/723 [00:17<00:12, 23.45it/s]Loading weights:  61%|██████    | 442/723 [00:17<00:05, 48.53it/s]Loading weights:  63%|██████▎   | 454/723 [00:17<00:04, 61.95it/s]Loading weights:  65%|██████▌   | 470/723 [00:18<00:03, 80.51it/s]Loading weights:  68%|██████▊   | 492/723 [00:18<00:02, 111.52it/s]Loading weights:  72%|███████▏  | 518/723 [00:18<00:01, 144.13it/s]Loading weights:  75%|███████▍  | 542/723 [00:18<00:01, 163.65it/s]Loading weights:  78%|███████▊  | 566/723 [00:18<00:00, 176.31it/s]Loading weights:  82%|████████▏ | 590/723 [00:18<00:00, 187.93it/s]Loading weights:  86%|████████▌ | 620/723 [00:18<00:00, 214.09it/s]Loading weights:  89%|████████▉ | 643/723 [00:18<00:00, 213.96it/s]Loading weights:  92%|█████████▏| 665/723 [00:18<00:00, 203.35it/s]Loading weights:  95%|█████████▍| 686/723 [00:19<00:00, 193.33it/s]Loading weights:  99%|█████████▉| 716/723 [00:19<00:00, 192.14it/s]Loading weights: 100%|██████████| 723/723 [00:19<00:00, 37.45it/s] 
+Unsloth: compiling each transformer block as one region (Qwen3_5DecoderLayer).
+Unsloth: Explicit target_modules are constrained by the finetune_(vision|language|attention|mlp) filters; adapters attach only where both select.
+`causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+Unsloth: Tokenizing ["text"] (num_proc=6):   0%|          | 0/257 [00:00<?, ? examples/s]Unsloth: Tokenizing ["text"] (num_proc=6):  17%|█▋        | 43/257 [00:03<00:18, 11.76 examples/s]Unsloth: Tokenizing ["text"] (num_proc=6):  33%|███▎      | 86/257 [00:06<00:11, 14.57 examples/s]Unsloth: Tokenizing ["text"] (num_proc=6):  50%|█████     | 129/257 [00:08<00:08, 14.83 examples/s]Unsloth: Tokenizing ["text"] (num_proc=6):  67%|██████▋   | 172/257 [00:11<00:05, 14.93 examples/s]Unsloth: Tokenizing ["text"] (num_proc=6):  84%|████████▎ | 215/257 [00:14<00:02, 15.20 examples/s]Unsloth: Tokenizing ["text"] (num_proc=6): 100%|██████████| 257/257 [00:17<00:00, 15.40 examples/s]Unsloth: Tokenizing ["text"] (num_proc=6): 100%|██████████| 257/257 [00:17<00:00, 14.77 examples/s]
+Unsloth: Tokenizing ["text"] (num_proc=6):   0%|          | 0/29 [00:00<?, ? examples/s]Unsloth: Tokenizing ["text"] (num_proc=6):  17%|█▋        | 5/29 [00:03<00:17,  1.38 examples/s]Unsloth: Tokenizing ["text"] (num_proc=6):  34%|███▍      | 10/29 [00:06<00:11,  1.72 examples/s]Unsloth: Tokenizing ["text"] (num_proc=6):  52%|█████▏    | 15/29 [00:08<00:07,  1.77 examples/s]Unsloth: Tokenizing ["text"] (num_proc=6):  69%|██████▉   | 20/29 [00:11<00:05,  1.73 examples/s]Unsloth: Tokenizing ["text"] (num_proc=6):  86%|████████▌ | 25/29 [00:14<00:02,  1.81 examples/s]Unsloth: Tokenizing ["text"] (num_proc=6): 100%|██████████| 29/29 [00:17<00:00,  1.66 examples/s]Unsloth: Tokenizing ["text"] (num_proc=6): 100%|██████████| 29/29 [00:17<00:00,  1.67 examples/s]
+🦥 Unsloth: Padding-free auto-enabled, enabling faster training.
+Map:   0%|          | 0/257 [00:00<?, ? examples/s]Map: 100%|██████████| 257/257 [00:00<00:00, 7048.28 examples/s]
+Map:   0%|          | 0/29 [00:00<?, ? examples/s]Map: 100%|██████████| 29/29 [00:00<00:00, 4696.69 examples/s]
+TRAINED-ON row 0: '{"need": "price", "requested_action": "reply", "mentions": []}<|im_end|>' | rows not answer-only: 0 of 257
+The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'eos_token_id': 248046}.
+==((====))==  Unsloth - 2x faster free finetuning | Num GPUs used = 1
+   \\   /|    Num examples = 257 | Num Epochs = 3 | Total steps = 99
+O^O/ \_/ \    Batch size per device = 2 | Gradient accumulation steps = 4
+\        /    Data Parallel GPUs = 1 | Total batch size (2 x 4 x 1) = 8
+ "-____-"     Trainable parameters = 21,233,664 of 4,560,499,200 (0.47% trained)
+  0%|          | 0/99 [00:00<?, ?it/s]Unsloth: Will smartly offload gradients to save VRAM!
+Unsloth: Double buffering enabled (parallel H2D + compute) for backward pass.
+  1%|          | 1/99 [01:11<1:56:32, 71.35s/it]  2%|▏         | 2/99 [01:15<51:34, 31.90s/it]    3%|▎         | 3/99 [01:20<30:58, 19.36s/it]  4%|▍         | 4/99 [01:24<21:11, 13.39s/it]  5%|▌         | 5/99 [01:28<15:48, 10.09s/it]  6%|▌         | 6/99 [01:33<12:53,  8.32s/it]  7%|▋         | 7/99 [01:37<10:46,  7.02s/it]  8%|▊         | 8/99 [01:42<09:36,  6.34s/it]  9%|▉         | 9/99 [01:46<08:30,  5.67s/it] 10%|█         | 10/99 [01:51<07:45,  5.23s/it]                                               {'loss': '0.5714', 'grad_norm': '1.548', 'learning_rate': '0.00018', 'epoch': '0.3101'}
+ 10%|█         | 10/99 [01:51<07:45,  5.23s/it] 11%|█         | 11/99 [01:55<07:13,  4.93s/it] 12%|█▏        | 12/99 [01:59<06:58,  4.81s/it] 13%|█▎        | 13/99 [02:04<06:41,  4.67s/it] 14%|█▍        | 14/99 [02:08<06:32,  4.62s/it] 15%|█▌        | 15/99 [02:13<06:29,  4.64s/it] 16%|█▌        | 16/99 [02:18<06:28,  4.68s/it] 17%|█▋        | 17/99 [02:22<06:20,  4.64s/it] 18%|█▊        | 18/99 [02:27<06:14,  4.62s/it] 19%|█▉        | 19/99 [02:32<06:11,  4.65s/it] 20%|██        | 20/99 [02:36<06:03,  4.60s/it]                                               {'loss': '0.03916', 'grad_norm': '0.4639', 'learning_rate': '0.000195', 'epoch': '0.6202'}
+ 20%|██        | 20/99 [02:36<06:03,  4.60s/it] 21%|██        | 21/99 [02:40<05:49,  4.48s/it] 22%|██▏       | 22/99 [02:45<05:42,  4.45s/it] 23%|██▎       | 23/99 [02:49<05:36,  4.43s/it] 24%|██▍       | 24/99 [02:54<05:35,  4.47s/it] 25%|██▌       | 25/99 [02:58<05:30,  4.47s/it] 26%|██▋       | 26/99 [03:03<05:29,  4.51s/it] 27%|██▋       | 27/99 [03:07<05:24,  4.50s/it] 28%|██▊       | 28/99 [03:11<05:15,  4.45s/it] 29%|██▉       | 29/99 [03:16<05:09,  4.42s/it] 30%|███       | 30/99 [03:20<05:06,  4.45s/it]                                               {'loss': '0.0562', 'grad_norm': '0.5265', 'learning_rate': '0.0001783', 'epoch': '0.9302'}
+ 30%|███       | 30/99 [03:20<05:06,  4.45s/it][W1204 08:41:14.228829459 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 20643840, total: 6053232640).
+[W1204 08:41:14.231734060 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 3866624, total: 6053232640).
+Traceback (most recent call last):
+  File "/home/lowcache/Storage/models/clerk-train/train_clerk.py", line 74, in <module>
+    trainer.train()
+    ~~~~~~~~~~~~~^^
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/unsloth/trainer.py", line 2852, in _train_with_reset
+    return _orig_train(*train_args, **train_kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/unsloth/utils/flash_impl.py", line 590, in train
+    return original(*args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/unsloth_compiled_cache/UnslothSFTTrainer.py", line 125, in wrapper
+    output = f(self, *args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/unsloth_compiled_cache/UnslothSFTTrainer.py", line 159, in instance_train
+    return train(*args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/unsloth/optimizers/auto_fit.py", line 2360, in train_and_record_resume
+    return train(*args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/unsloth_zoo/fast_grad_params.py", line 218, in wrapped
+    return train(self, *args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/unsloth/models/_layer_major_ga.py", line 1550, in _train
+    return train(self, *args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/unsloth/kernels/dequant_cache.py", line 1273, in scoped_train
+    return train(self, *args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/unsloth/models/_utils.py", line 4635, in wrapper
+    output = original(self, *args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/unsloth/models/_gc_train_scope.py", line 133, in train
+    return original_train(self, *args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/transformers/trainer.py", line 1520, in train
+    return inner_training_loop(
+        args=args,
+    ...<2 lines>...
+        ignore_keys_for_eval=ignore_keys_for_eval,
+    )
+  File "<string>", line 81, in _fast_inner_training_loop
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/transformers/trainer.py", line 1842, in _run_epoch
+    tr_loss_step = self.training_step(model, inputs, num_items_in_batch)
+  File "/home/lowcache/Storage/models/clerk-train/unsloth_compiled_cache/UnslothSFTTrainer.py", line 2671, in training_step
+    return super().training_step(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/unsloth/models/_layer_major_ga.py", line 1601, in _training_step
+    loss = training_step(self, model, inputs, num_items_in_batch, *args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/unsloth/models/_utils.py", line 6998, in _unsloth_training_step_settling_fallbacks
+    return _training_step_before_settle(self, *args, **kwargs)
+  File "<string>", line 40, in _unsloth_training_step
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/unsloth_zoo/temporary_patches/misc.py", line 3752, in compute_loss
+    result = original(self, *args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/unsloth_compiled_cache/UnslothSFTTrainer.py", line 2600, in compute_loss
+    outputs = _fused_label_smoothing(
+        self,
+    ...<9 lines>...
+        ),
+    )
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/unsloth/models/fused_label_smoothing.py", line 259, in fused_label_smoothing_compute_loss
+    return call()
+  File "/home/lowcache/Storage/models/clerk-train/unsloth_compiled_cache/UnslothSFTTrainer.py", line 2606, in <lambda>
+    lambda: _parent_compute_loss(
+            ~~~~~~~~~~~~~~~~~~~~^
+        model,
+        ^^^^^^
+    ...<2 lines>...
+        num_items_in_batch = num_items_in_batch,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ),
+    ^
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/unsloth/models/_utils.py", line 6418, in _unsloth_pre_compute_loss
+    outputs = self._old_compute_loss(model, inputs, *args, **kwargs)
+  File "<string>", line 41, in compute_loss
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1889, in _call_impl
+    return inner()
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1837, in inner
+    result = forward_call(*args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/accelerate/utils/operations.py", line 926, in forward
+    return model_forward(*args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/accelerate/utils/operations.py", line 914, in __call__
+    return convert_to_fp32(self.model_forward(*args, **kwargs))
+                           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/torch/amp/autocast_mode.py", line 44, in decorate_autocast
+    return func(*args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/unsloth/utils/packing.py", line 1865, in forward_with_varlen
+    out = forward_orig(*args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/peft/peft_model.py", line 2425, in forward
+    return self.base_model(
+           ~~~~~~~~~~~~~~~^
+        input_ids=input_ids,
+        ^^^^^^^^^^^^^^^^^^^^
+    ...<6 lines>...
+        **kwargs,
+        ^^^^^^^^^
+    )
+    ^
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/peft/tuners/tuners_utils.py", line 370, in forward
+    return self.model(*args, **kwargs)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1889, in _call_impl
+    return inner()
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1837, in inner
+    result = forward_call(*args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/trl/trainer/utils.py", line 1606, in _fused_forward
+    return original_forward(*args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/unsloth_compiled_cache/unsloth_compiled_module_qwen3_5.py", line 1536, in forward
+    return Qwen3_5ForConditionalGeneration_forward(self, input_ids=input_ids, attention_mask=attention_mask, position_ids=position_ids, past_key_values=past_key_values, inputs_embeds=inputs_embeds, labels=labels, pixel_values=pixel_values, pixel_values_videos=pixel_values_videos, image_grid_thw=image_grid_thw, video_grid_thw=video_grid_thw, mm_token_type_ids=mm_token_type_ids, logits_to_keep=logits_to_keep, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/unsloth_zoo/temporary_patches/utils.py", line 2352, in forward
+    return disabled(*args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/torch/_dynamo/external_utils.py", line 202, in nonrecursive_disable_wrapper
+    return fn(*args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/transformers/utils/generic.py", line 939, in wrapper
+    output = func(self, *args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/unsloth_compiled_cache/unsloth_compiled_module_qwen3_5.py", line 1300, in Qwen3_5ForConditionalGeneration_forward
+    outputs = self.model(
+        input_ids=input_ids,
+    ...<9 lines>...
+        **kwargs,
+    )
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1889, in _call_impl
+    return inner()
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1837, in inner
+    result = forward_call(*args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/transformers/utils/generic.py", line 939, in wrapper
+    output = func(self, *args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 1648, in forward
+    outputs = self.language_model(
+        input_ids=None,
+    ...<4 lines>...
+        **kwargs,
+    )
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1889, in _call_impl
+    return inner()
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1837, in inner
+    result = forward_call(*args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/transformers/utils/generic.py", line 1068, in wrapper
+    output = func(self, *args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/transformers/utils/output_capturing.py", line 286, in wrapper
+    outputs = func(self, *args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 1292, in forward
+    hidden_states = decoder_layer(
+        hidden_states,
+    ...<5 lines>...
+        **kwargs,
+    )
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/unsloth_zoo/temporary_patches/misc.py", line 2955, in __call__
+    return original(self, *args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/transformers/modeling_layers.py", line 108, in __call__
+    return self._gradient_checkpointing_func(partial(super().__call__, **kwargs), *args)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/torch/_compile.py", line 54, in inner
+    return disable_fn(*args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/torch/_dynamo/eval_frame.py", line 1548, in _fn
+    return fn(*args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/unsloth_zoo/gradient_checkpointing.py", line 3143, in unsloth_checkpoint
+    return UnslothCheckpointFunction.apply(function, preserve, *args)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/unsloth_zoo/gradient_checkpointing.py", line 2138, in apply
+    return super().apply(run_function, preserve_rng_state, *args)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/unsloth_zoo/gradient_checkpointing.py", line 2352, in forward
+    outputs = run_function(*args)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/unsloth/models/_block_compile.py", line 3851, in forward
+    return run(self, hidden_states, args, kwargs, mode, skip_down, trial)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/unsloth/models/_block_compile.py", line 3585, in run
+    out = _run(self, hidden_states, args, kwargs, mode)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/unsloth/models/_block_compile.py", line 3679, in _run
+    return fast(kwargs)(self, hidden_states, *args, **kwargs)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/torch/_dynamo/eval_frame.py", line 1261, in compile_wrapper
+    result = fn(*args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 874, in forward
+    def forward(
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/torch/_dynamo/eval_frame.py", line 1548, in _fn
+    return fn(*args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/torch/_functorch/aot_autograd.py", line 1289, in forward
+    return compiled_fn(full_args)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 1189, in runtime_wrapper
+    result = _codegen_runtime_wrapper(
+        _inner_compiled_fn,
+    ...<2 lines>...
+        args,
+    )
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/torch/_functorch/_aot_autograd/codegen.py:codegen(runtime_wrapper_orchestration)", line 9, in _runtime_wrapper
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 2594, in __call__
+    return self.compiled_fn(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/torch/_inductor/output_code.py", line 828, in __call__
+    return self.current_callable(inputs)
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/home/lowcache/Storage/tmp/torchinductor_lowcache/qs/cqse7br7vpdbro4zxvq5syc2gm32ajxcedcgzkmgm4mpijlhdxss.py", line 1982, in call
+    buf20 = torch.ops.unsloth.qwen3_5_gdn_chunk_v2.default(buf15, buf16, buf17, buf18, buf19, 0.08838834764831845, arg32_1)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/torch/_ops.py", line 916, in __call__
+    return self._op(*args, **kwargs)
+           ~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/torch/_library/autograd.py", line 147, in autograd_impl
+    result = redispatch_no_grad(keyset, args, keyword_only_args)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/torch/_library/autograd.py", line 43, in redispatch_no_grad
+    result = op.redispatch(keyset & _C._after_autograd_keyset, *args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/torch/_ops.py", line 925, in redispatch
+    return pyobj_dispatcher.redispatch(keyset, *args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/torch/_library/custom_ops.py", line 442, in backend_impl
+    result = self._backend_fns[device_type](*args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/torch/_compile.py", line 54, in inner
+    return disable_fn(*args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/torch/_dynamo/eval_frame.py", line 1548, in _fn
+    return fn(*args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/torch/_library/custom_ops.py", line 503, in wrapped_fn
+    return fn(*args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/unsloth/models/_gdn_op.py", line 251, in _gdn_chunk
+    res = fwd(
+        q = qn,
+    ...<7 lines>...
+        **_varlen_kwargs(fwd, cu_seqlens),
+    )
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/unsloth_zoo/temporary_patches/fla_vendor.py", line 1937, in wrapped
+    return original(*args, **kwargs)
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/unsloth_zoo/_vendored/fla/ops/gated_delta_rule/chunk.py", line 70, in chunk_gated_delta_rule_fwd
+    w, u, A = chunk_gated_delta_rule_fwd_intra(
+              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        k=k,
+        ^^^^
+    ...<4 lines>...
+        chunk_indices=chunk_indices,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/unsloth_zoo/_vendored/fla/ops/gated_delta_rule/chunk_fwd.py", line 400, in chunk_gated_delta_rule_fwd_intra
+    w, u = recompute_w_u_fwd(
+           ~~~~~~~~~~~~~~~~~^
+        k=k,
+        ^^^^
+    ...<5 lines>...
+        chunk_indices=chunk_indices,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/lowcache/Storage/models/clerk-train/.venv/lib/python3.14/site-packages/unsloth_zoo/_vendored/fla/ops/gated_delta_rule/wy_fast.py", line 287, in recompute_w_u_fwd
+    w = k.new_empty(B, T, HV, K)
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 106.00 MiB. GPU 0 has a total capacity of 5.64 GiB of which 23.69 MiB is free. Including non-PyTorch memory, this process has 5.57 GiB memory in use. Of the allocated memory 5.36 GiB is allocated by PyTorch, and 56.83 MiB is reserved by PyTorch but unallocated.

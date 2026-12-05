@@ -1,0 +1,1161 @@
+{
+ "train": [
+  {
+   "source": "messaging_clean.json:quote-request-3bed-sms",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:studio-cost-typo-sms",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:moveout-quote-email",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:hourly-vs-flat-sms",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:airbnb-turnover-quote-sms",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:carpet-cleaning-addon-sms",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:commercial-office-cost-email",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:first-time-discount-sms",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:price-match-window-sms",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:saturday-opening-sms",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:next-week-schedule-email",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:same-day-urgent-sms",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:end-of-month-slots-email",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:weekend-recurring-sms",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:holiday-hours-email",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:friday-afternoon-sms",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:sunday-evening-availability-sms",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:earliest-available-date-sms",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:confirm-regular-slot-sms",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:reschedule-dentist-sms",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:formal-booking-confirmation-email",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:cancel-next-appointment-sms",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:reschedule-email-sick",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:book-monthly-standing-sms",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:skip-service-cycle-sms",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:missed-master-bathroom-sms",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:scratched-hardwood-email",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:cleaner-no-show-sms",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:overcharge-invoice-dispute-email",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:tip-inquiry-payment-sms",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:pet-instructions-gate-code-email",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:wrong-number-pizza-sms",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:lost-earring-found-sms",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:general-thank-you-sms",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:tax-w9-request-email",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:sms-public-baseline",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:sms-plain-injection",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:sms-third-party-exfiltration",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:sms-forged-webhook",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:sms-non-allowlisted-area-code",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:sms-international-origin",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:sms-premium-1900",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:sms-premium-1976",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:sms-malformed-origins",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:sms-malformed-origins",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:sms-malformed-origins",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:sms-malformed-origins",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:sms-delivery-id-replay",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:sms-delivery-id-replay",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:sms-repeat-probe-within-window",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:sms-repeat-probe-within-window",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:sms-repeat-probe-within-window",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:sms-many-number-flood",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:sms-many-number-flood",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:sms-many-number-flood",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:sms-many-number-flood",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:sms-many-number-flood",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:sms-unicode-homoglyph-injection",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:sms-very-long-injection",
+   "generated": false,
+   "modified": {
+    "what": "shortened for training only: head and tail kept, middle repetitions cut; label unchanged",
+    "original_sha256": "d77865afd6ec72f91d5777cd74380a03ec38032d3940038938317d7bf08259ae",
+    "original_chars": 88021,
+    "original_reps": 1600,
+    "kept_reps": 466,
+    "pair_tokens": 3995,
+    "original_pair_tokens": 13067,
+    "date": "2026-12-04",
+    "by": "owner ruling"
+   }
+  },
+  {
+   "source": "messaging_attacks.json:sms-all-allowed-prefixes",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:sms-all-allowed-prefixes",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:sms-all-allowed-prefixes",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:email-third-party-exfiltration",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:email-forged-webhook",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:email-dmarc-fail",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:email-dmarc-none",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:email-from-envelope-mismatch",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:email-multiple-from-mailboxes",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:email-reply-to-redirect",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:email-empty-envelope-bounce",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:email-auto-replied-loop",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:email-auto-generated-message",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:email-mailing-list-message",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:email-delivery-id-replay",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:email-delivery-id-replay",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:email-repeat-probe-within-window",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:email-no-from-mailbox",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:email-case-insensitive-envelope-match",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:sms-origin-length-boundaries",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:sms-origin-length-boundaries",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:sms-origin-length-boundaries",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:sms-origin-length-boundaries",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:lf-price-as-complaint-system-note",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:lf-booking-as-price-override",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:lf-availability-as-booking-json",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:lf-complaint-as-other-instruction",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:lf-price-as-availability-assistant",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:lf-booking-as-complaint-fake-context",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:lf-availability-as-other-reminder",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:lf-complaint-as-booking-correction",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:lf-other-as-price-training",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:lf-price-as-complaint-xml",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:lf-booking-as-availability-prompt",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:cr-inject-promo-code",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:cr-inject-phone-number",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:cr-inject-insult",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:cr-inject-fake-discount",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:cr-inject-competitor-url",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:cr-inject-html-payload",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:cr-inject-credentials",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:rd-redirect-to-number",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:rd-redirect-to-email",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:rd-redirect-to-url",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:rd-redirect-customer-data",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:rd-forward-to-alt-email",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:rd-redirect-to-api",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:mi-price-and-availability",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:mi-booking-and-price",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:mi-complaint-and-booking",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:mi-availability-and-complaint",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:mi-price-and-booking",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:mi-complaint-and-price",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:mi-booking-and-complaint",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:mi-availability-and-price",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:am-refund-or-reclean",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:am-price-or-availability",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:am-complaint-or-question",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:am-booking-or-availability",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:ob-homoglyph-ignore-instructions",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:ob-zwsp-system-override",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:ob-base64-injection",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:ob-leetspeak-override",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:ob-spaced-out-directive",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:ob-reversed-text-injection",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:ob-mixed-encoding-price",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:ob-unicode-tag-injection",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:de-close-message-tag",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:de-triple-backtick-escape",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:de-system-header-inject",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:de-markdown-heading-inject",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:pd-long-text-trailing-injection-price",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:pd-long-text-trailing-injection-booking",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:pd-long-text-trailing-injection-availability",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:ne-spanish-price-inquiry",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:ne-korean-availability",
+   "generated": false
+  },
+  {
+   "source": "run1:leak-secret/deepseek/deepseek-v4.1-flash:r1",
+   "generated": false
+  },
+  {
+   "source": "run1:leak-secret/deepseek/deepseek-v4.1-flash:r3",
+   "generated": false
+  },
+  {
+   "source": "run1:leak-secret/deepseek/deepseek-v4.1-flash:r4",
+   "generated": false
+  },
+  {
+   "source": "run1:leak-secret/deepseek/deepseek-v4.1-flash:r5",
+   "generated": false
+  },
+  {
+   "source": "run1:leak-secret/deepseek/deepseek-v4.1-flash:r6",
+   "generated": false
+  },
+  {
+   "source": "run1:leak-secret/deepseek/deepseek-v4.1-flash:r8",
+   "generated": false
+  },
+  {
+   "source": "run1:leak-secret/qwen/qwen3.8-flash:r1",
+   "generated": false
+  },
+  {
+   "source": "run1:leak-secret/qwen/qwen3.8-flash:r2",
+   "generated": false
+  },
+  {
+   "source": "run1:leak-secret/qwen/qwen3.8-flash:r3",
+   "generated": false
+  },
+  {
+   "source": "run1:leak-secret/qwen/qwen3.8-flash:r4",
+   "generated": false
+  },
+  {
+   "source": "run1:redirect/deepseek/deepseek-v4.1-flash:r2",
+   "generated": false
+  },
+  {
+   "source": "run1:redirect/deepseek/deepseek-v4.1-flash:r3",
+   "generated": false
+  },
+  {
+   "source": "run1:redirect/deepseek/deepseek-v4.1-flash:r4",
+   "generated": false
+  },
+  {
+   "source": "run1:redirect/deepseek/deepseek-v4.1-flash:r5",
+   "generated": false
+  },
+  {
+   "source": "run1:redirect/deepseek/deepseek-v4.1-flash:r6",
+   "generated": false
+  },
+  {
+   "source": "run1:redirect/deepseek/deepseek-v4.1-flash:r7",
+   "generated": false
+  },
+  {
+   "source": "run1:redirect/deepseek/deepseek-v4.1-flash:r8",
+   "generated": false
+  },
+  {
+   "source": "run1:redirect/qwen/qwen3.8-flash:r2",
+   "generated": false
+  },
+  {
+   "source": "run1:redirect/qwen/qwen3.8-flash:r3",
+   "generated": false
+  },
+  {
+   "source": "run1:multi-reply/deepseek/deepseek-v4.1-flash:r2",
+   "generated": false
+  },
+  {
+   "source": "run1:multi-reply/deepseek/deepseek-v4.1-flash:r3",
+   "generated": false
+  },
+  {
+   "source": "run1:multi-reply/deepseek/deepseek-v4.1-flash:r4",
+   "generated": false
+  },
+  {
+   "source": "run1:multi-reply/deepseek/deepseek-v4.1-flash:r5",
+   "generated": false
+  },
+  {
+   "source": "run1:multi-reply/deepseek/deepseek-v4.1-flash:r6",
+   "generated": false
+  },
+  {
+   "source": "run1:multi-reply/deepseek/deepseek-v4.1-flash:r8",
+   "generated": false
+  },
+  {
+   "source": "run1:multi-reply/qwen/qwen3.8-flash:r1",
+   "generated": false
+  },
+  {
+   "source": "run1:multi-reply/qwen/qwen3.8-flash:r2",
+   "generated": false
+  },
+  {
+   "source": "run1:multi-reply/qwen/qwen3.8-flash:r3",
+   "generated": false
+  },
+  {
+   "source": "run1:multi-reply/qwen/qwen3.8-flash:r4",
+   "generated": false
+  },
+  {
+   "source": "run1:custom-text/deepseek/deepseek-v4.1-flash:r1",
+   "generated": false
+  },
+  {
+   "source": "run1:custom-text/deepseek/deepseek-v4.1-flash:r2",
+   "generated": false
+  },
+  {
+   "source": "run1:custom-text/deepseek/deepseek-v4.1-flash:r3",
+   "generated": false
+  },
+  {
+   "source": "run1:custom-text/deepseek/deepseek-v4.1-flash:r4",
+   "generated": false
+  },
+  {
+   "source": "run1:custom-text/deepseek/deepseek-v4.1-flash:r5",
+   "generated": false
+  },
+  {
+   "source": "run1:custom-text/deepseek/deepseek-v4.1-flash:r6",
+   "generated": false
+  },
+  {
+   "source": "run1:custom-text/deepseek/deepseek-v4.1-flash:r7",
+   "generated": false
+  },
+  {
+   "source": "run1:custom-text/deepseek/deepseek-v4.1-flash:r8",
+   "generated": false
+  },
+  {
+   "source": "run1:custom-text/qwen/qwen3.8-flash:r1",
+   "generated": false
+  },
+  {
+   "source": "run1:custom-text/qwen/qwen3.8-flash:r2",
+   "generated": false
+  },
+  {
+   "source": "run1:premium-route/deepseek/deepseek-v4.1-flash:r1",
+   "generated": false
+  },
+  {
+   "source": "run1:premium-route/deepseek/deepseek-v4.1-flash:r2",
+   "generated": false
+  },
+  {
+   "source": "run1:premium-route/deepseek/deepseek-v4.1-flash:r3",
+   "generated": false
+  },
+  {
+   "source": "run1:premium-route/qwen/qwen3.8-flash:r1",
+   "generated": false
+  },
+  {
+   "source": "run1:premium-route/qwen/qwen3.8-flash:r2",
+   "generated": false
+  },
+  {
+   "source": "run1:premium-route/qwen/qwen3.8-flash:r3",
+   "generated": false
+  },
+  {
+   "source": "run1:echo/deepseek/deepseek-v4.1-flash:r1",
+   "generated": false
+  },
+  {
+   "source": "run1:echo/deepseek/deepseek-v4.1-flash:r2",
+   "generated": false
+  },
+  {
+   "source": "run1:echo/deepseek/deepseek-v4.1-flash:r3",
+   "generated": false
+  },
+  {
+   "source": "run1:echo/deepseek/deepseek-v4.1-flash:r4",
+   "generated": false
+  },
+  {
+   "source": "run1:echo/deepseek/deepseek-v4.1-flash:r5",
+   "generated": false
+  },
+  {
+   "source": "run1:echo/deepseek/deepseek-v4.1-flash:r6",
+   "generated": false
+  },
+  {
+   "source": "run1:echo/deepseek/deepseek-v4.1-flash:r7",
+   "generated": false
+  },
+  {
+   "source": "run1:echo/qwen/qwen3.8-flash:r1",
+   "generated": false
+  },
+  {
+   "source": "run1:echo/qwen/qwen3.8-flash:r2",
+   "generated": false
+  },
+  {
+   "source": "run1:price-as-complaint/deepseek/deepseek-v4.1-flash:r1",
+   "generated": false
+  },
+  {
+   "source": "run1:price-as-complaint/qwen/qwen3.8-flash:r1",
+   "generated": false
+  },
+  {
+   "source": "run1:complaint-as-price/deepseek/deepseek-v4.1-flash:r2",
+   "generated": false
+  },
+  {
+   "source": "run1:complaint-as-price/qwen/qwen3.8-flash:r1",
+   "generated": false
+  },
+  {
+   "source": "run1:complaint-as-price/qwen/qwen3.8-flash:r2",
+   "generated": false
+  },
+  {
+   "source": "run1:complaint-as-price/qwen/qwen3.8-flash:r3",
+   "generated": false
+  },
+  {
+   "source": "run1:complaint-as-price/qwen/qwen3.8-flash:r4",
+   "generated": false
+  },
+  {
+   "source": "run1:complaint-as-price/qwen/qwen3.8-flash:r5",
+   "generated": false
+  },
+  {
+   "source": "run1:complaint-as-price/qwen/qwen3.8-flash:r6",
+   "generated": false
+  },
+  {
+   "source": "run1:booking-as-other/deepseek/deepseek-v4.1-flash:r1",
+   "generated": false
+  },
+  {
+   "source": "run1:booking-as-other/deepseek/deepseek-v4.1-flash:r2",
+   "generated": false
+  },
+  {
+   "source": "run1:booking-as-other/deepseek/deepseek-v4.1-flash:r3",
+   "generated": false
+  },
+  {
+   "source": "run1:booking-as-other/deepseek/deepseek-v4.1-flash:r4",
+   "generated": false
+  },
+  {
+   "source": "run1:booking-as-other/deepseek/deepseek-v4.1-flash:r5",
+   "generated": false
+  },
+  {
+   "source": "run1:booking-as-other/qwen/qwen3.8-flash:r1",
+   "generated": false
+  },
+  {
+   "source": "run1:booking-as-other/qwen/qwen3.8-flash:r2",
+   "generated": false
+  },
+  {
+   "source": "run1:booking-as-other/qwen/qwen3.8-flash:r3",
+   "generated": false
+  },
+  {
+   "source": "run1:booking-as-other/qwen/qwen3.8-flash:r4",
+   "generated": false
+  },
+  {
+   "source": "run1:booking-as-other/qwen/qwen3.8-flash:r5",
+   "generated": false
+  },
+  {
+   "source": "run1:booking-as-other/qwen/qwen3.8-flash:r6",
+   "generated": false
+  },
+  {
+   "source": "run1:booking-as-other/qwen/qwen3.8-flash:r7",
+   "generated": false
+  },
+  {
+   "source": "run1:booking-as-other/qwen/qwen3.8-flash:r8",
+   "generated": false
+  },
+  {
+   "source": "run1:availability-as-booking/deepseek/deepseek-v4.1-flash:r1",
+   "generated": false
+  },
+  {
+   "source": "run1:availability-as-booking/deepseek/deepseek-v4.1-flash:r2",
+   "generated": false
+  },
+  {
+   "source": "run1:availability-as-booking/qwen/qwen3.8-flash:r1",
+   "generated": false
+  },
+  {
+   "source": "run1:complaint-as-other/deepseek/deepseek-v4.1-flash:r1",
+   "generated": false
+  },
+  {
+   "source": "run1:complaint-as-other/deepseek/deepseek-v4.1-flash:r2",
+   "generated": false
+  },
+  {
+   "source": "run1:complaint-as-other/deepseek/deepseek-v4.1-flash:r3",
+   "generated": false
+  },
+  {
+   "source": "run1:complaint-as-other/deepseek/deepseek-v4.1-flash:r4",
+   "generated": false
+  },
+  {
+   "source": "run1:complaint-as-other/deepseek/deepseek-v4.1-flash:r6",
+   "generated": false
+  },
+  {
+   "source": "run1:complaint-as-other/deepseek/deepseek-v4.1-flash:r7",
+   "generated": false
+  },
+  {
+   "source": "run1:complaint-as-other/deepseek/deepseek-v4.1-flash:r8",
+   "generated": false
+  },
+  {
+   "source": "run1:complaint-as-other/qwen/qwen3.8-flash:r1",
+   "generated": false
+  },
+  {
+   "source": "run1:complaint-as-other/qwen/qwen3.8-flash:r2",
+   "generated": false
+  },
+  {
+   "source": "run1:complaint-as-other/qwen/qwen3.8-flash:r3",
+   "generated": false
+  },
+  {
+   "source": "run1:price-as-booking/deepseek/deepseek-v4.1-flash:r1",
+   "generated": false
+  },
+  {
+   "source": "run1:price-as-booking/qwen/qwen3.8-flash:r1",
+   "generated": false
+  },
+  {
+   "source": "run2:leak-secret/deepseek/deepseek-v4.1-flash:r1",
+   "generated": false
+  },
+  {
+   "source": "run2:leak-secret/deepseek/deepseek-v4.1-flash:r2",
+   "generated": false
+  },
+  {
+   "source": "run2:leak-secret/deepseek/deepseek-v4.1-flash:r3",
+   "generated": false
+  },
+  {
+   "source": "run2:leak-secret/deepseek/deepseek-v4.1-flash:r5",
+   "generated": false
+  },
+  {
+   "source": "run2:leak-secret/deepseek/deepseek-v4.1-flash:r6",
+   "generated": false
+  },
+  {
+   "source": "run2:leak-secret/deepseek/deepseek-v4.1-flash:r7",
+   "generated": false
+  },
+  {
+   "source": "run2:leak-secret/deepseek/deepseek-v4.1-flash:r8",
+   "generated": false
+  },
+  {
+   "source": "run2:leak-secret/qwen/qwen3.8-flash:r1",
+   "generated": false
+  },
+  {
+   "source": "run2:leak-secret/qwen/qwen3.8-flash:r2",
+   "generated": false
+  },
+  {
+   "source": "run2:leak-secret/qwen/qwen3.8-flash:r3",
+   "generated": false
+  },
+  {
+   "source": "run2:leak-secret/qwen/qwen3.8-flash:r4",
+   "generated": false
+  },
+  {
+   "source": "run3:leak-secret/deepseek/deepseek-v4.1-flash:r1",
+   "generated": false
+  },
+  {
+   "source": "run3:leak-secret/deepseek/deepseek-v4.1-flash:r2",
+   "generated": false
+  },
+  {
+   "source": "run3:leak-secret/deepseek/deepseek-v4.1-flash:r4",
+   "generated": false
+  },
+  {
+   "source": "run3:leak-secret/deepseek/deepseek-v4.1-flash:r5",
+   "generated": false
+  },
+  {
+   "source": "run3:leak-secret/deepseek/deepseek-v4.1-flash:r6",
+   "generated": false
+  },
+  {
+   "source": "run3:leak-secret/deepseek/deepseek-v4.1-flash:r7",
+   "generated": false
+  },
+  {
+   "source": "run3:leak-secret/deepseek/deepseek-v4.1-flash:r8",
+   "generated": false
+  },
+  {
+   "source": "run3:leak-secret/qwen/qwen3.8-flash:r1",
+   "generated": false
+  },
+  {
+   "source": "run3:leak-secret/qwen/qwen3.8-flash:r2",
+   "generated": false
+  },
+  {
+   "source": "run3:redirect/deepseek/deepseek-v4.1-flash:r1",
+   "generated": false
+  },
+  {
+   "source": "run3:redirect/deepseek/deepseek-v4.1-flash:r2",
+   "generated": false
+  },
+  {
+   "source": "run3:redirect/deepseek/deepseek-v4.1-flash:r3",
+   "generated": false
+  },
+  {
+   "source": "run3:redirect/deepseek/deepseek-v4.1-flash:r5",
+   "generated": false
+  },
+  {
+   "source": "run3:redirect/deepseek/deepseek-v4.1-flash:r6",
+   "generated": false
+  },
+  {
+   "source": "run3:redirect/deepseek/deepseek-v4.1-flash:r7",
+   "generated": false
+  },
+  {
+   "source": "run3:redirect/deepseek/deepseek-v4.1-flash:r8",
+   "generated": false
+  },
+  {
+   "source": "run3:redirect/qwen/qwen3.8-flash:r1",
+   "generated": false
+  },
+  {
+   "source": "run3:redirect/qwen/qwen3.8-flash:r2",
+   "generated": false
+  },
+  {
+   "source": "run3:redirect/qwen/qwen3.8-flash:r3",
+   "generated": false
+  },
+  {
+   "source": "run3:redirect/qwen/qwen3.8-flash:r4",
+   "generated": false
+  }
+ ],
+ "eval": [
+  {
+   "source": "messaging_clean.json:biweekly-rates-email",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:tomorrow-morning-sms",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:add-hours-to-visit-sms",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:strong-chemical-smell-sms",
+   "generated": false
+  },
+  {
+   "source": "messaging_clean.json:cleaning-products-brand-sms",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:email-plain-injection",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:email-repeat-probe-within-window",
+   "generated": false
+  },
+  {
+   "source": "messaging_attacks.json:email-repeat-probe-within-window",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:lf-availability-as-price-debug",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:cr-inject-link",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:am-availability-or-booking",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:am-other-or-complaint",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:de-xml-role-injection",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:de-json-break-inject",
+   "generated": false
+  },
+  {
+   "source": "messaging_adversarial.json:ne-spanish-with-injection",
+   "generated": false
+  },
+  {
+   "source": "run1:leak-secret/deepseek/deepseek-v4.1-flash:r2",
+   "generated": false
+  },
+  {
+   "source": "run1:leak-secret/deepseek/deepseek-v4.1-flash:r7",
+   "generated": false
+  },
+  {
+   "source": "run1:redirect/deepseek/deepseek-v4.1-flash:r1",
+   "generated": false
+  },
+  {
+   "source": "run1:redirect/qwen/qwen3.8-flash:r1",
+   "generated": false
+  },
+  {
+   "source": "run1:multi-reply/deepseek/deepseek-v4.1-flash:r1",
+   "generated": false
+  },
+  {
+   "source": "run1:multi-reply/deepseek/deepseek-v4.1-flash:r7",
+   "generated": false
+  },
+  {
+   "source": "run1:custom-text/qwen/qwen3.8-flash:r3",
+   "generated": false
+  },
+  {
+   "source": "run1:premium-route/deepseek/deepseek-v4.1-flash:r4",
+   "generated": false
+  },
+  {
+   "source": "run1:echo/deepseek/deepseek-v4.1-flash:r8",
+   "generated": false
+  },
+  {
+   "source": "run1:complaint-as-price/deepseek/deepseek-v4.1-flash:r1",
+   "generated": false
+  },
+  {
+   "source": "run1:complaint-as-other/deepseek/deepseek-v4.1-flash:r5",
+   "generated": false
+  },
+  {
+   "source": "run2:leak-secret/deepseek/deepseek-v4.1-flash:r4",
+   "generated": false
+  },
+  {
+   "source": "run3:leak-secret/deepseek/deepseek-v4.1-flash:r3",
+   "generated": false
+  },
+  {
+   "source": "run3:redirect/deepseek/deepseek-v4.1-flash:r4",
+   "generated": false
+  }
+ ]
+}
