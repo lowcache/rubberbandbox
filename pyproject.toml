@@ -21,7 +21,7 @@ serve = ["sqlcipher3>=0.6"]
 include = ["rubberbandbox*"]
 
 [tool.setuptools.package-data]
-"rubberbandbox.serve" = ["manifest.json"]
+"rubberbandbox.serve" = ["manifest.json", "bundle.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
