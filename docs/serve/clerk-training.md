@@ -600,7 +600,11 @@ Files: `~/Storage/rubberbandbox/adaptive/run6-gemini-2026-12-04/`, holding `run6
   included: 130 s. The self-extractor needs `bzip2` on the host; the first attempt failed without
   it. This is a container on the build machine's kernel driven by a script, not the clean-room
   criterion.
+- **Clean-cache build (2026-12-07):** `nix build .#clerk-gguf .#rbb` into an empty chroot store
+  fetched `clerk-2b-Q4_K_M.gguf` from release `clerk-0.1.0` (sha256 `d3593ad172e4…`, matching
+  SHA256SUMS-2b and the manifest), substituted llama.cpp at the pinned store path with NAR hash
+  `sha256-YtEsc6eE…`, and stamped door `0b229ab22121…` and the 2B clerk `d3593ad172e4…`, both
+  equal to the fingerprints at measurement.
 - **Open:**
-  - Clean-cache fetch from the release (the release asset was not reachable when tested).
   - Clean-room run on a second machine that has never seen `volnix`, with a model in `opencode`,
     Claude Code and Codex driving the extraction.
