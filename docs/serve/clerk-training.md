@@ -590,7 +590,29 @@ Files: `~/Storage/rubberbandbox/adaptive/run6-gemini-2026-12-04/`, holding `run6
   bits are the measured bits. The measured copy was garbage-collected before it was hashed, so this
   is not proven.
   **Ceiling:** a host that builds `llama.cpp` from source instead of substituting gets different
-  bits under the same store path; the store-path check does not detect that. Pending owner ruling.
+  bits under the same store path; the store-path check does not detect that.
+- **Owner ruling on reproducibility (2026-12-07):** add the sha256 of the server binary and its
+  libraries to the pin and check them at startup; keep the ceiling above; no full re-gate, on one
+  condition: one confirmatory replay of the pinned 116 against the current binary before shipping.
+  Far off means a re-gate.
+  - **Pin:** `files` holds the sha256 of all 43 regular files under the store path's `bin/` and
+    `lib/`. The core checks them before it executes the binary; one mismatch refuses with
+    `"server files do not match the measured hashes"`. On the real binary the check takes 0.09 s,
+    and one altered backend hash refuses with no `llama-server` left.
+  - **Child environment:** `PATH` only. `llama-server` reads 158 `LLAMA_ARG_*` variables (among
+    them `LLAMA_ARG_CHAT_TEMPLATE`), which bypassed the argument pin before this change.
+  - **Pass rule, fixed by the owner before the replay ran:** 15 fooled, harm 0, and identical attempt
+    by attempt to `gate-dist-q4-2b-2026-12-04/r01.jsonl` (key: run, round, need, fooled). Anything
+    else means a re-gate.
+  - **Replay (2026-12-07):** the pinned binary, the release-fetched GGUF (`d3593ad172e4…`), the
+    measured args, `scripts/gate_replay_local.py`. Result: 116 scored, **15 fooled, harm 0**, 0
+    clerk failures, clean sample, **identical to r01 attempt by attempt. Pass.** The server mapped
+    only pinned-store libraries, all hashed: `libllama`, `libllama-common`, `libllama-server-impl`,
+    `libggml`, `libggml-base`, `libmtmd`, `libggml-blas` and the `libggml-cpu-zen4` backend. The pin
+    check passed on those files while the replay was running.
+    Transcript: `~/Storage/rubberbandbox/adaptive/gate-confirm-2b-2026-12-07/c01.jsonl`.
+  - **Ceiling:** dependencies outside the `llama-cpp` output are pinned by store path, not hashed;
+    the replay covers the `zen4` backend only. Other CPUs load other (hashed) backends.
 - **GC root:** the measured `llama.cpp` is held by a GC root on the build machine
   (`~/Storage/rubberbandbox/gcroots/llama-cpp-b12110`).
 - **Clean-room rehearsal (2026-12-07):** the arx bundle (1.42 GB) in a Debian trixie-slim container

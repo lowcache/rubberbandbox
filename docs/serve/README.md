@@ -135,13 +135,16 @@ The manifest's top-level `"servers"` table pins `"llama.cpp@b12110"`: `llama.cpp
 12110, commit `cd959ba`, nixpkgs `d4f25a3e562008648d45bcf2d70bcc7422cad84e`, store path
 `/nix/store/wwckhddihwfcvyicpv33i2r2hadl22x4-llama-cpp-0.9.0`, NAR hash
 `sha256-YtEsc6eEI8H+0YDzekC93lklu8pnAXN9EZ7bBh7d2B4=`, and arguments
-`-c 16384 -np 1 --chat-template-kwargs {"enable_thinking":false}`. One slot keeps the whole 16k
+`-c 16384 -np 1 --chat-template-kwargs {"enable_thinking":false}`, and `files`: the sha256 of every
+regular file under the store path's `bin/` and `lib/` (43 files: `llama-server`, the `libllama*` and
+`libggml*` libraries, the dlopened CPU backends, and the other tools). One slot keeps the whole 16k
 context for a single message; the measured 13k-token attack fits it. Both bundled measured entries
 carry `"server": "llama.cpp@b12110"`; a bundled clerk measured without a server is never blessed.
 
-Before blessing the combination, the core verifies on the running child:
+Before blessing the combination, the core verifies, in this order:
 
 - binary `realpath` inside the pinned store path;
+- every pinned file's sha256, with the binary itself among them, before the binary is executed;
 - `--version` build and commit;
 - `/proc/<pid>/cmdline` equals the launched `argv`;
 - the TCP socket listening on the chosen loopback port belongs to the child;
@@ -150,9 +153,13 @@ Before blessing the combination, the core verifies on the running child:
 Mismatch reasons are fixed strings, for example
 `"server arguments do not match the measured arguments"`,
 `"server build does not match the measured build"`,
-`"server binary is not the measured store path"`, and
+`"server binary is not the measured store path"`,
+`"server files do not match the measured hashes"`, and
 `"clerk does not match its declared version"`. Refusal is audited as `core.refused` and failures as
 `clerk.server.failed`.
+
+The child runs with `PATH` as its only environment variable. `llama-server` reads `LLAMA_ARG_*`
+variables as arguments, and the loader reads `LD_*`; neither reaches it from the core's environment.
 
 The child dies with the core (`PR_SET_PDEATHSIG`, verified with `SIGKILL` of the core on the real
 binary), and a graceful stop kills it too. A crashed child makes `extract` fail closed, then is
@@ -168,7 +175,15 @@ of the pinned derivation produced output that differs from the cache's. The meas
 substituted from `cache.nixos.org` (no local build log existed, and among the configured
 substituters only `cache.nixos.org` holds that path), so by inference the shipped bits are the
 measured bits. The measured copy was garbage-collected before it was hashed, so this is not proven. A host that builds `llama.cpp` from source instead of substituting gets different bits
-under the same store path, and the store-path check does not detect that. Pending owner ruling.
+under the same store path, and the store-path check does not detect that. Owner ruling 2026-12-07:
+the file hashes above detect it, and such a host refuses the bundled clerk. The hashed bits were tied
+to the gate by one confirmatory replay of the pinned 116, with its pass rule fixed before it ran: 15
+fooled, harm 0, identical attempt by attempt to gate replay r01. It passed (see `clerk-training.md`,
+"Shipping the 2B").
+
+**Ceiling:** the hashes cover the `llama-cpp` output only. Its dependencies in other store paths
+(libc, libstdc++, BLAS) are pinned by store path, not by hash. The replay ran on one CPU, which
+loaded the `zen4` backend; a host whose CPU selects another backend runs hashed but unreplayed code.
 
 Peer credentials (`SO_PEERCRED`) authenticate every connection. Socket modes only narrow access.
 
