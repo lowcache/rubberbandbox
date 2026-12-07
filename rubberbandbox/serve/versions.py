@@ -91,7 +91,8 @@ def load(path: str | Path) -> dict:
     return m
 
 
-def check(manifest: dict, *, door_fp: str, pack: str, pack_fp: str, clerk_id: str, clerk_fp: str) -> Declaration:
+def check(manifest: dict, *, door_fp: str, pack: str, pack_fp: str, clerk_id: str, clerk_fp: str,
+          server: dict | None = None) -> Declaration:
     door = manifest.get("door", {})
     pentry = manifest.get("packs", {}).get(pack)
     centry = manifest.get("clerks", {}).get(clerk_id)
@@ -110,6 +111,19 @@ def check(manifest: dict, *, door_fp: str, pack: str, pack_fp: str, clerk_id: st
         return decl("clerk does not match its declared version" if centry else "clerk not in manifest")
     for m in manifest.get("measured", []):
         if (m.get("door"), m.get("pack"), m.get("clerk")) == (dv, pv, cv):
+            ref = m.get("server")
+            if not ref:
+                if centry is not None and centry.get("bundled"):
+                    return decl("bundled clerk measured without a server")
+                return decl("measured")
+            want = manifest.get("servers", {}).get(ref)
+            if server is None:
+                return decl("bundled clerk server not verified")
+            if (want is None or server.get("build") != want.get("build")
+                    or server.get("commit") != want.get("commit")):
+                return decl("server build does not match the measured build")
+            if list(server.get("args") or []) != list(want.get("args") or []):
+                return decl("server arguments do not match the measured arguments")
             return decl("measured")
     return decl("combination not measured")
 

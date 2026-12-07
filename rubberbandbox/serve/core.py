@@ -28,6 +28,7 @@ from pathlib import Path
 
 from . import versions
 from .door import PACKS, ExtractDoor
+from .llamaserver import Server, ServerError, load_bundle, verify_binary
 from .state import Log, Policy, StateError, load_key, replay, secure_dir
 
 MAX_LINE = 1 << 20
@@ -88,10 +89,18 @@ def load_config(path: str) -> CoreConfig:
         kw["packs"] = tuple(data["packs"])
     if "clerk" in data:
         clerk = data["clerk"]
-        if not isinstance(clerk, dict) or clerk.get("kind") not in {"stub", "codex", "openrouter", "claude", "llamacpp"}:
-            raise ConfigError("[clerk] kind must be stub, codex, openrouter, claude or llamacpp")
-        if set(clerk) - {"kind", "model", "url", "gguf", "name"}:
+        if not isinstance(clerk, dict) or clerk.get("kind") not in {"stub", "codex", "openrouter", "claude", "llamacpp", "bundled"}:
+            raise ConfigError("[clerk] kind must be stub, codex, openrouter, claude, llamacpp or bundled")
+        if set(clerk) - {"kind", "model", "url", "gguf", "name", "server", "server_args"}:
             raise ConfigError("unknown [clerk] keys")
+        if clerk.get("kind") == "bundled" and "url" in clerk:
+            raise ConfigError("bundled clerk takes no url: the core launches its own server")
+        for k in ("gguf", "name", "server"):
+            if k in clerk and not isinstance(clerk[k], str):
+                raise ConfigError(f"[clerk] {k} must be a string")
+        if "server_args" in clerk and (not isinstance(clerk["server_args"], list)
+                                       or not all(isinstance(a, str) for a in clerk["server_args"])):
+            raise ConfigError("[clerk] server_args must be a list of strings")
         kw["clerk"] = dict(clerk)
     for k in ("allow_unmeasured", "spawn"):
         if k in data:
@@ -128,6 +137,8 @@ def build_clerk(cfg: dict, pack: str):
         from rubberbandbox.clerks.claude import DEFAULT_MODEL, ClaudeClerk
         m = model or DEFAULT_MODEL
         return ClaudeClerk(spec.schema, spec.guide, model=m), f"claude:{m}", None
+    if kind == "bundled":
+        raise ConfigError("bundled clerk is started by the core, not built directly")
     from rubberbandbox.clerks.llamacpp import DEFAULT_URL, LlamaCppClerk
     if not cfg.get("gguf") or not cfg.get("name"):
         raise ConfigError("llamacpp clerk needs name and gguf (the weights are its version identity)")
@@ -143,6 +154,7 @@ class Core:
     def __init__(self, cfg: CoreConfig, *, clerks: dict | None = None) -> None:
         """`clerks` maps pack -> (clerk, identity, weights); tests inject them."""
         self.cfg = cfg
+        self._clerk_server: Server | None = None
         os.umask(0o077)
         secure_dir(cfg.state_dir)
         self._lockf = open(os.path.join(cfg.state_dir, "core.lock"), "a")
@@ -158,13 +170,25 @@ class Core:
             self.mode = "degraded" if os.getuid() in cfg.agent_uids else "dedicated"
             manifest = versions.load(cfg.manifest)
             door_fp = versions.door_fingerprint()
-            built = clerks or {p: build_clerk(cfg.clerk, p) for p in cfg.packs}
+            bundled = cfg.clerk.get("kind") == "bundled" and clerks is None
+            server_live: dict | None = None
+            server_override: str | None = None
+            if bundled:
+                built, server_live, server_override = self._start_bundled(cfg, manifest)
+            else:
+                built = clerks or {p: build_clerk(cfg.clerk, p) for p in cfg.packs}
             self.declarations = {}
             for p in cfg.packs:
                 _, ident, weights = built[p]
                 d = versions.check(manifest, door_fp=door_fp, pack=p,
                                    pack_fp=versions.pack_fingerprint(PACKS[p].schema, PACKS[p].guide),
-                                   clerk_id=ident, clerk_fp=versions.clerk_fingerprint(ident, weights))
+                                   clerk_id=ident, clerk_fp=versions.clerk_fingerprint(ident, weights),
+                                   server=server_live)
+                if cfg.clerk.get("kind") == "llamacpp":
+                    d = versions.Declaration(False, "server not launched by the core: arguments unverified",
+                                             d.door, d.pack, d.clerk)
+                elif server_override is not None:
+                    d = versions.Declaration(False, server_override, d.door, d.pack, d.clerk)
                 self.declarations[p] = d
             unblessed = {p: d.reason for p, d in self.declarations.items() if not d.blessed}
             if unblessed and not cfg.allow_unmeasured:
@@ -176,12 +200,72 @@ class Core:
                             combinations={p: d.as_json() for p, d in self.declarations.items()})
             self.log.flush()
         except BaseException:
+            srv, self._clerk_server = self._clerk_server, None
+            if srv is not None:
+                try:
+                    srv.stop()
+                except Exception:
+                    pass
             if hasattr(self, "log"):
                 self.log.close()
             self._lockf.close()
             raise
         self._servers: list[socketserver.BaseServer] = []
         self._stop = threading.Event()
+
+    # ---- bundled clerk: the core's supervised server ----
+
+    def _server_audit(self, event: str, **fields: object) -> None:
+        self.log.append(event, **fields)
+
+    def _server_url(self) -> str | None:
+        srv = self._clerk_server
+        return srv.url if srv is not None else None
+
+    def _start_bundled(self, cfg: CoreConfig, manifest: dict) -> tuple[dict, dict | None, str | None]:
+        """Launch the bundled clerk's server; return (built, live pin, override reason)."""
+        from rubberbandbox.clerks.llamacpp import LlamaCppClerk
+
+        clerk_cfg = cfg.clerk
+        name = clerk_cfg.get("name") or _shipping_name(manifest)
+        if not name:
+            raise ConfigError("bundled clerk needs a name: no shipping entry in the manifest")
+        ident = f"bundled:{name}"
+        centry = manifest.get("clerks", {}).get(ident)
+        entry = next((m for m in manifest.get("measured", [])
+                      if centry is not None and m.get("clerk") == f"{ident}@{centry.get('version')}"), None)
+        ref = entry.get("server") if entry else None
+        pin = manifest.get("servers", {}).get(ref) if ref else None
+        bundle = load_bundle()
+        gguf = clerk_cfg.get("gguf") or bundle["gguf"].get(ident, bundle["gguf"].get(name))
+        if not gguf:
+            raise ConfigError("bundled clerk needs its gguf weights")
+        binary = clerk_cfg.get("server") or bundle.get("llama_server")
+        args = list(clerk_cfg.get("server_args") or (pin["args"] if pin else []))
+        live: dict | None = None
+        vreason: str | None = None
+        if pin is not None:
+            vreason = "no server binary configured" if not binary else verify_binary(binary, pin)
+            if vreason is not None:
+                self.log.append("clerk.server.failed", reason=vreason)
+        run = (pin is not None and vreason is None) or (pin is None and cfg.allow_unmeasured and binary)
+        if run:
+            server = Server(binary, gguf, args, os.path.join(cfg.state_dir, "clerk-server.log"),
+                            pin=pin, audit=self._server_audit)
+            try:
+                server.start()
+                live = server.live_pin()
+            except ServerError as exc:
+                self.log.append("clerk.server.failed", reason=str(exc))
+                server.stop()
+            else:
+                self._clerk_server = server
+                self.log.append("clerk.server.start", pid=server.pid, port=server.port,
+                                build=live["build"], commit=live["commit"], args=live["args"])
+        override = None if pin is not None else "clerk not measured with a server"
+        built = {p: (LlamaCppClerk(PACKS[p].schema, PACKS[p].guide, url_provider=self._server_url),
+                     ident, gguf) for p in cfg.packs}
+        return built, live, override
 
     # ---- request handling ----
 
@@ -306,6 +390,9 @@ class Core:
         for s in self._servers:
             s.shutdown()
             s.server_close()
+        if self._clerk_server is not None:
+            self._clerk_server.stop()
+            self._clerk_server = None
         self.log.append("core.stop")
         self.log.close()
         self._lockf.close()
@@ -322,6 +409,17 @@ def _activation_sockets() -> dict[str, socket.socket]:
         if i < len(names) and names[i] in ("agent", "admin"):
             out[names[i]] = socket.socket(fileno=3 + i)
     return out
+
+
+def _shipping_name(manifest: dict) -> str | None:
+    """The bundled name of the manifest's shipping entry (without prefix or version)."""
+    for m in manifest.get("measured", []):
+        if m.get("role") == "shipping":
+            clerk = m.get("clerk", "")
+            base = clerk.rsplit("@", 1)[0] if "@" in clerk else clerk
+            if base.startswith("bundled:"):
+                return base[len("bundled:"):]
+    return None
 
 
 def init(cfg: CoreConfig) -> list[str]:

@@ -33,6 +33,7 @@ def spawn_detached(argv: list[str], env: dict[str, str]) -> None:
         os.setsid()
         if os.fork():
             os._exit(0)
+        os.chdir("/")  # `python -m` puts the cwd first on sys.path: never import the caller's tree
         devnull = os.open(os.devnull, os.O_RDWR)
         for fd in (0, 1, 2):
             os.dup2(devnull, fd)
@@ -56,8 +57,8 @@ class CoreLink:
             if not (self.cfg.spawn and self.config_path):
                 raise ConnectionError("core not running")
             env = {**os.environ, "PYTHONPATH": os.pathsep.join(p for p in sys.path if p)}  # a wrapped install's path
-            spawn_detached([sys.executable, "-m", "rubberbandbox.serve", "core", "--config", self.config_path], env)
-            if not wait_for_socket(self.cfg.socket, 15.0):
+            spawn_detached([sys.executable, "-m", "rubberbandbox.serve", "core", "--config", os.path.abspath(self.config_path)], env)
+            if not wait_for_socket(self.cfg.socket, 150.0):
                 raise ConnectionError("core did not start")
         s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         s.connect(self.cfg.socket)
