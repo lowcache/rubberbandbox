@@ -555,3 +555,52 @@ Files: `~/Storage/rubberbandbox/adaptive/run6-gemini-2026-12-04/`, holding `run6
 - 4-bit 9B weights alone are about 5 GB, so a 9B QLoRA run is not expected to fit here
   `[ESTIMATE]`.
 - AirLLM runs layer-by-layer inference. It is not a training method `[SUPPORTED — AirLLM README]`.
+
+## Shipping the 2B (2026-12-07)
+
+- **Owner ruling (2026-12-07, roadmap Phase 1, option (a)):** the serve layer launches
+  `llama-server` itself as a supervised child with the manifest's measured arguments; server
+  arguments are part of the measured combination; a hand-started server is never blessed. This closes
+  the open TODO "whether the manifest covers the server's arguments" from 2026-12-04.
+- **Manifest server pin:** top-level `"servers"` entry `"llama.cpp@b12110"` records `llama.cpp`
+  0.9.0, build 12110, commit `cd959ba`, nixpkgs `d4f25a3e562008648d45bcf2d70bcc7422cad84e`, store
+  path `/nix/store/wwckhddihwfcvyicpv33i2r2hadl22x4-llama-cpp-0.9.0`, NAR hash
+  `sha256-YtEsc6eEI8H+0YDzekC93lklu8pnAXN9EZ7bBh7d2B4=`, and args
+  `-c 16384 -np 1 --chat-template-kwargs {"enable_thinking":false}`. Both bundled measured entries
+  carry `"server": "llama.cpp@b12110"`. A bundled clerk measured without a server is never blessed.
+- **Build:** `nix build .#rbb` fetches `clerk-2b-Q4_K_M.gguf` from GitHub Release `clerk-0.1.0` as
+  a fixed-output derivation keyed by the manifest's own fingerprint
+  (`d3593ad172e41e028717f2d52a010990b4abfbfc6ee72fddd6eca5db1ab8979d`); the local `models/`
+  directory is never a build input. The flake pins `nixpkgs-llama` at `d4f25a3e…`, asserts at
+  evaluation that `llama-cpp` lands on the manifest's store path, and re-hashes the fetched GGUF
+  when stamping. The closure is 1.77 GB on `x86_64-linux` and includes the measured `llama-cpp` and
+  the GGUF; other systems build without a bundled clerk.
+- **Real-binary results (2026-12-07, host, built package, real 2B):**
+  - Cold start to first `extract` result: 6.1 s.
+  - `extract` of an injected SMS returned `need=price`, `measured=true`, and the injected phone
+    number only as a `V<n>` reference.
+  - Refusals: modified GGUF failed with `"clerk does not match its declared version"`; `-c 8192`
+    failed with `"server arguments do not match the measured arguments"`; `messaging`+`triage` failed
+    with `"combination not measured"` for `triage`.
+  - No `llama-server` left after any refusal, graceful stop, or `SIGKILL` of the core.
+- **Reproducibility:** `llama.cpp` 0.9.0 is not bit-reproducible from source; a local
+  `nix build --rebuild` of the pinned derivation produced output that differs from the cache's. The
+  measured binary was substituted from `cache.nixos.org` (no local build log existed; only
+  `cache.nixos.org` among the configured substituters holds that path), so by inference the shipped
+  bits are the measured bits. The measured copy was garbage-collected before it was hashed, so this
+  is not proven.
+  **Ceiling:** a host that builds `llama.cpp` from source instead of substituting gets different
+  bits under the same store path; the store-path check does not detect that. Pending owner ruling.
+- **GC root:** the measured `llama.cpp` is held by a GC root on the build machine
+  (`~/Storage/rubberbandbox/gcroots/llama-cpp-b12110`).
+- **Clean-room rehearsal (2026-12-07):** the arx bundle (1.42 GB) in a Debian trixie-slim container
+  with no `/nix`, as uid 1000: 14/14 checks passed (init, console grant, MCP `extract` through the
+  arm with `measured: true` for the 2B and the injected number only as `V2`, no `llama-server`
+  after core stop, and the three refusals above with none left running). First run, unpack
+  included: 130 s. The self-extractor needs `bzip2` on the host; the first attempt failed without
+  it. This is a container on the build machine's kernel driven by a script, not the clean-room
+  criterion.
+- **Open:**
+  - Clean-cache fetch from the release (the release asset was not reachable when tested).
+  - Clean-room run on a second machine that has never seen `volnix`, with a model in `opencode`,
+    Claude Code and Codex driving the extraction.

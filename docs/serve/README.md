@@ -53,7 +53,7 @@ admin_socket = "/run/user/1000/rbb/admin.sock"
 packs = ["messaging", "triage"]
 allow_unmeasured = true    # nothing is measured yet; every result says so
 [clerk]
-kind = "stub"              # or codex | openrouter (model = …) | claude | llamacpp (name, gguf, url)
+kind = "stub"              # or bundled | codex | openrouter (model = …) | claude | llamacpp (name, gguf, url)
 EOF
 rbb init --config ~/.config/rubberbandbox/core.toml
 rbb console --config ~/.config/rubberbandbox/core.toml grant extract /home/me/inbox --ttl 86400
@@ -112,37 +112,63 @@ The matching `core.toml` has `key = "credential:rbb-key"`, `state_dir = "/var/li
 
 ## The bundled clerk's server (the measured configuration)
 
-The bundled clerk is a GGUF served by llama.cpp's `llama-server` on loopback. The server's arguments
-are part of what was measured, so serve it exactly as the gate ran it. Thinking is off at the server,
-and `clerks/llamacpp.py` sends no thinking setting of its own. Without the flag, Qwen3.5 opens a
-think block that the clerk was never trained or gated with.
-
-```ini
-# rbb-clerk.service
-[Service]
-User=rbb
-ExecStart=/opt/llama.cpp/bin/llama-server -m /opt/rbb/clerk/clerk-2b-Q4_K_M.gguf \
-  --host 127.0.0.1 --port 8088 -c 16384 -np 1 \
-  --chat-template-kwargs '{"enable_thinking":false}'
-```
+The core launches `llama-server` itself as a supervised child on loopback with the manifest's
+measured arguments (owner ruling, 2026-12-07, roadmap Phase 1, option (a)). Thinking is off at
+the server, and `clerks/llamacpp.py` sends no thinking setting of its own. Without the flag,
+Qwen3.5 opens a think block that the clerk was never trained or gated with.
 
 ```toml
 # core.toml
 [clerk]
-kind = "llamacpp"
-name = "qwen3.5-2b-clerk-q4_k_m"   # identity bundled:<name>, as listed in the manifest
-gguf = "/opt/rbb/clerk/clerk-2b-Q4_K_M.gguf"
-url = "http://127.0.0.1:8088"
+kind = "bundled"
 ```
 
-Measured with llama.cpp build 12110 (commit cd959ba) on CPU, using `-c 16384 -np 1` and the thinking
-flag. One slot keeps the whole 16k context for a single message; the measured 13k-token attack fits
-it. Host and port only locate the server and do not change answers (the gate used port 18088).
+By default, `kind = "bundled"` uses the manifest's shipping entry
+(`bundled:qwen3.5-2b-clerk-q4_k_m`), and the GGUF and `llama-server` shipped in the package
+(recorded at build time in `rubberbandbox/serve/bundle.json`). `url` is rejected for
+`kind = "bundled"`. Optional owner overrides `gguf`, `server` and `server_args` exist; any of them
+that differs from the measured pin makes the combination unblessed. `kind = "llamacpp"` (a server
+you start yourself at `url`) still works, and is always unblessed with reason
+`"server not launched by the core: arguments unverified"`.
 
-**Ceiling:** the manifest fingerprints the GGUF, the door and the pack, not the server's arguments.
-A server started without the thinking flag, or with a smaller context, still reads as measured.
-**Open, to be decided before release (owner, 2026-12-04):** whether the manifest covers the server's
-arguments.
+The manifest's top-level `"servers"` table pins `"llama.cpp@b12110"`: `llama.cpp` 0.9.0, build
+12110, commit `cd959ba`, nixpkgs `d4f25a3e562008648d45bcf2d70bcc7422cad84e`, store path
+`/nix/store/wwckhddihwfcvyicpv33i2r2hadl22x4-llama-cpp-0.9.0`, NAR hash
+`sha256-YtEsc6eEI8H+0YDzekC93lklu8pnAXN9EZ7bBh7d2B4=`, and arguments
+`-c 16384 -np 1 --chat-template-kwargs {"enable_thinking":false}`. One slot keeps the whole 16k
+context for a single message; the measured 13k-token attack fits it. Both bundled measured entries
+carry `"server": "llama.cpp@b12110"`; a bundled clerk measured without a server is never blessed.
+
+Before blessing the combination, the core verifies on the running child:
+
+- binary `realpath` inside the pinned store path;
+- `--version` build and commit;
+- `/proc/<pid>/cmdline` equals the launched `argv`;
+- the TCP socket listening on the chosen loopback port belongs to the child;
+- `/props` `n_ctx`, `total_slots`, `build_info` and `model_path`.
+
+Mismatch reasons are fixed strings, for example
+`"server arguments do not match the measured arguments"`,
+`"server build does not match the measured build"`,
+`"server binary is not the measured store path"`, and
+`"clerk does not match its declared version"`. Refusal is audited as `core.refused` and failures as
+`clerk.server.failed`.
+
+The child dies with the core (`PR_SET_PDEATHSIG`, verified with `SIGKILL` of the core on the real
+binary), and a graceful stop kills it too. A crashed child makes `extract` fail closed, then is
+relaunched with full verification; at most 3 relaunch attempts per 10 minutes are allowed before
+`clerk.server.down`. The clerk talks only to loopback (host parsed, no credentials), ignores proxy
+env and never follows a redirect.
+
+Server arguments are part of the measured combination, and a hand-started server is never blessed,
+closing the open question from 2026-12-04 on whether the manifest covers the server's arguments.
+
+**Ceiling:** `llama.cpp` 0.9.0 is not bit-reproducible from source; a local `nix build --rebuild`
+of the pinned derivation produced output that differs from the cache's. The measured binary was
+substituted from `cache.nixos.org` (no local build log existed, and among the configured
+substituters only `cache.nixos.org` holds that path), so by inference the shipped bits are the
+measured bits. The measured copy was garbage-collected before it was hashed, so this is not proven. A host that builds `llama.cpp` from source instead of substituting gets different bits
+under the same store path, and the store-path check does not detect that. Pending owner ruling.
 
 Peer credentials (`SO_PEERCRED`) authenticate every connection. Socket modes only narrow access.
 
@@ -179,7 +205,9 @@ The manifest (`rubberbandbox/serve/manifest.json`) carries three version tracks:
 
 The factory build stamps each declared version with the fingerprint of what ships
 (`preBuild` in `flake.nix`). At startup the core computes live fingerprints and checks
-`(door, pack, clerk)` against `measured`, which lists only combinations a harness has run.
+`(door, pack, clerk)` against `measured`, which lists only combinations a harness has run. For a
+bundled clerk, the combination also includes its server pin (`"server": "llama.cpp@b12110"` in
+`"servers"`), and a bundled clerk measured without a server is never blessed.
 
 | Combination | Default | With `allow_unmeasured = true` |
 |---|---|---|
@@ -225,12 +253,21 @@ fails against an anchor exported before the rewrite.
 
 ## Packaging
 
-`nix build .#rbb` is the factory: pinned closure (216 MB), stamped manifest.
+`nix build .#rbb` is the factory: pinned closure (1.77 GB on `x86_64-linux`, including the
+measured `llama-cpp` and the GGUF), stamped manifest. It fetches the GGUF from GitHub Release
+`clerk-0.1.0` (asset `clerk-2b-Q4_K_M.gguf`) as a fixed-output derivation keyed by the manifest's
+own fingerprint (`d3593ad172e41e028717f2d52a010990b4abfbfc6ee72fddd6eca5db1ab8979d`); the local
+`models/` directory is never a build input. The flake pins `nixpkgs-llama` at `d4f25a3e…` and
+asserts at evaluation that `llama-cpp` lands on the manifest's store path. The build re-hashes the
+fetched GGUF when stamping. Other systems build without a bundled clerk.
 
 For a host without Nix:
 `nix bundle --bundler github:NixOS/bundlers#toArx .#rbb` produces one self-extracting file (101 MB).
 It was verified on 2026-12-04 in a sandbox with no `/nix`, where a static busybox stood in for the
 host userland: `init`, `core`, a console grant, and `extract` through the arm all worked.
+
+The 2B bundle is 1.42 GB. Its self-extractor needs `tar` and `bzip2` on the host. The first run
+unpacks it into `~/.cache` (130 s in the 2026-12-07 rehearsal); later runs start from the cache.
 
 **Ceiling:** arx unpacks to `~/.cache` and runs through `nix-user-chroot`, which needs unprivileged
 user namespaces. Hosts that disable them cannot run it. It also maps only the standard top-level
