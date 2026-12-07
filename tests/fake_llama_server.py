@@ -17,6 +17,7 @@ form). Env knobs for the failure tests:
 - FAKE_STARTUP_DELAY=S: sleep S seconds before binding.
   FAKE_DELAY_FILE=F: only delay when file F exists (lets the first launch be fast).
 - FAKE_COUNT_DIR: count launches in DIR/n; die at startup when the count exceeds 1.
+- FAKE_ENV_LOG=F: append the inherited env var names (FAKE_* excluded) to F on every run.
 """
 
 import json
@@ -94,6 +95,9 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main(argv):
+    if os.environ.get("FAKE_ENV_LOG"):
+        with open(os.environ["FAKE_ENV_LOG"], "a") as f:
+            f.write(json.dumps(sorted(k for k in os.environ if not k.startswith("FAKE_"))) + "\n")
     if "--version" in argv:
         build = os.environ.get("FAKE_VERSION_BUILD", "12110")
         commit = os.environ.get("FAKE_VERSION_COMMIT", "cd959ba")

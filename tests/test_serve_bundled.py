@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shutil
@@ -48,16 +49,21 @@ def gguf_file(home: Path, name: str = "clerk.gguf", content: bytes = b"fake-gguf
     return str(p)
 
 
+WRAPPER = ("#!/usr/bin/env python3\nimport json, os, runpy, sys\n"
+           "k = os.path.realpath(sys.argv[0]) + '.knobs'\n"
+           "if os.path.exists(k):\n    os.environ.update(json.load(open(k)))\n"
+           f"runpy.run_path({str(FAKE)!r}, run_name='__main__')\n")
+
+
 def make_binary(home: Path, name: str = "llama-server", _dir: str = "srv", **env: str) -> str:
-    """A tiny wrapper script: it sets env knobs, then runs the fake in-process.
+    """A constant wrapper script (so its pinned hash holds); env knobs go in an unhashed sidecar.
 
     In-process (runpy, no exec) keeps the child's argv identical to the launch
     argv, which is what the core's cmdline check verifies.
     """
     path = home / _dir / name
-    sets = "".join(f"os.environ[{k!r}] = {v!r}\n" for k, v in env.items())
-    path.write_text("#!/usr/bin/env python3\nimport os, runpy\n" + sets +
-                    f"runpy.run_path({str(FAKE)!r}, run_name='__main__')\n")
+    path.write_text(WRAPPER)
+    Path(str(path) + ".knobs").write_text(json.dumps(env))
     os.chmod(path, 0o755)
     return str(path)
 
@@ -66,6 +72,7 @@ def make_pin(home: Path, **kw) -> dict:
     """The test pin describes the test binary: its store path is the srv dir."""
     pin = dict(PIN)
     pin["store_path"] = os.path.realpath(home / "srv")
+    pin["files"] = {"llama-server": "sha256:" + hashlib.sha256(WRAPPER.encode()).hexdigest()}
     pin.update(kw)
     return pin
 
@@ -324,14 +331,71 @@ def test_wrong_build_info_does_not_start(home):
 def test_verify_binary(home):
     pin = make_pin(home)
     assert verify_binary(make_binary(home), pin) is None
-    assert verify_binary(make_binary(home, name="bad", FAKE_VERSION_BUILD="99999"),
+    assert verify_binary(make_binary(home, FAKE_VERSION_BUILD="99999"),
                          pin) == "server build does not match the measured build"
-    assert verify_binary(make_binary(home, name="badcommit", FAKE_VERSION_COMMIT="deadbeef"),
+    assert verify_binary(make_binary(home, FAKE_VERSION_COMMIT="deadbeef"),
                          pin) == "server build does not match the measured build"
     assert verify_binary(make_binary(home, name="odd", _dir="docs", FAKE_VERSION_BUILD="99999"),
                          pin) == "server binary is not the measured store path"
     assert verify_binary(make_binary(home), make_pin(home, store_path="")) == \
         "server pin has no store path"
+
+
+# ---------------- file hashes and the child's environment ----------------
+
+def test_file_hashes_gate_the_binary_before_it_runs(home):
+    env_log = str(home / "env.log")
+    binary = make_binary(home, FAKE_ENV_LOG=env_log)
+    lib = home / "srv" / "libllama.so"
+    lib.write_bytes(b"measured library bits")
+    pin = make_pin(home)
+    pin["files"] = dict(pin["files"], **{"libllama.so": "sha256:" + hashlib.sha256(b"measured library bits").hexdigest()})
+    assert verify_binary(binary, pin) is None
+    assert len(Path(env_log).read_text().splitlines()) == 1  # --version ran once
+    lib.write_bytes(b"source-built library bits")
+    assert verify_binary(binary, pin) == "server files do not match the measured hashes"
+    lib.unlink()
+    assert verify_binary(binary, pin) == "server files do not match the measured hashes"
+    Path(binary).write_text(WRAPPER + "# rebuilt\n")
+    assert verify_binary(binary, make_pin(home)) == "server files do not match the measured hashes"
+    assert verify_binary(binary, make_pin(home, files={})) == "server pin has no file hashes"
+    assert verify_binary(binary, make_pin(home, files={"other": "sha256:00"})) == \
+        "server binary is not hashed in the pin"
+    assert len(Path(env_log).read_text().splitlines()) == 1  # no refused binary was executed
+
+
+def test_hash_mismatch_refuses_the_core_with_no_child(home):
+    gguf = gguf_file(home)
+    binary = make_binary(home)
+    mpath = make_manifest(home / "m.json", gguf, home)
+    Path(binary).write_text(WRAPPER + "# rebuilt\n")
+    with pytest.raises(versions.UnblessedError):
+        Core(bundled_cfg(home, mpath, gguf, server=binary, name="test-clerk"))
+    assert core_refused(home)[0].data["packs"] == {"messaging": "bundled clerk server not verified"}
+    log = Log(str(home / "state" / "state.db"), load_key(f"file:{home / 'key' / 'k'}", str(home / "state")))
+    try:
+        failed = [e.data["reason"] for e in log.loaded if e.kind == "clerk.server.failed"]
+    finally:
+        log.close()
+    assert failed == ["server files do not match the measured hashes"]
+    assert live_markers(home) == []
+
+
+def test_the_child_gets_no_llama_or_loader_env(home, monkeypatch):
+    env_log = str(home / "env.log")
+    binary = make_binary(home, FAKE_ENV_LOG=env_log)
+    monkeypatch.setenv("LLAMA_ARG_CHAT_TEMPLATE", "chatml")
+    monkeypatch.setenv("LD_LIBRARY_PATH", "/nonexistent")
+    monkeypatch.setenv("GGML_SCHED_MAX_COPIES", "1")
+    assert verify_binary(binary, make_pin(home)) is None
+    server = Server(binary, gguf_file(home), PIN_ARGS, str(home / "state" / "srv.log"), pin=make_pin(home))
+    try:
+        server.start()
+    finally:
+        server.stop()
+    runs = [json.loads(line) for line in Path(env_log).read_text().splitlines()]
+    assert len(runs) == 2  # --version, then the server; python itself adds LC_CTYPE etc.
+    assert all("PATH" in r and not any(k.startswith(("LLAMA_", "LD_", "GGML_")) for k in r) for r in runs)
 
 
 def test_load_bundle_defaults():

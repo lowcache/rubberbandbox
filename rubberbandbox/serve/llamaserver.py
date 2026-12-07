@@ -1,14 +1,16 @@
 """The bundled clerk's server, launched and supervised by the core.
 
 The core starts llama-server itself with the manifest's measured arguments and
-verifies the actual running child (binary build, exact argv, port ownership,
-live /props) before versions.check may bless the combination. A hand-started
+verifies the pinned file hashes, then the actual running child (binary build,
+exact argv, port ownership, live /props) before versions.check may bless the
+combination. The child gets a fixed environment, so env vars cannot add args. A hand-started
 server is never blessed: its arguments are unverified.
 """
 
 from __future__ import annotations
 
 import ctypes
+import hashlib
 import json
 import os
 import re
@@ -56,15 +58,46 @@ def _parse_build_info(text: object) -> tuple[int | None, str | None]:
     return ((int(m.group(1)), m.group(2)) if m else (None, None))
 
 
+def _child_env() -> dict:
+    """llama-server reads LLAMA_ARG_* (and the loader LD_*) from its environment, past the argv pin."""
+    return {"PATH": os.environ.get("PATH", os.defpath)}
+
+
+def _verify_files(binary: str, root: str, files: object) -> str | None:
+    """Every pinned file under the store path hashes as pinned; the binary itself is one of them."""
+    if not isinstance(files, dict) or not files:
+        return "server pin has no file hashes"
+    if binary[len(root):] not in files:
+        return "server binary is not hashed in the pin"
+    for rel, want in files.items():
+        if not isinstance(rel, str) or not os.path.realpath(root + rel).startswith(root):
+            return "server files do not match the measured hashes"
+        p = os.path.realpath(root + rel)
+        h = hashlib.sha256()
+        try:
+            with open(p, "rb") as f:
+                for chunk in iter(lambda: f.read(1 << 20), b""):
+                    h.update(chunk)
+        except OSError:
+            return "server files do not match the measured hashes"
+        if want != "sha256:" + h.hexdigest():
+            return "server files do not match the measured hashes"
+    return None
+
+
 def verify_binary(path: str, pin: dict) -> str | None:
     """Static check that path is the measured binary. None, else a fixed reason."""
     store = pin.get("store_path")
     if not isinstance(store, str) or not store or store == "/":
         return "server pin has no store path"
-    if os.path.realpath(path) != store and not os.path.realpath(path).startswith(store.rstrip("/") + "/"):
+    real, root = os.path.realpath(path), store.rstrip("/") + "/"
+    if real != store and not real.startswith(root):
         return "server binary is not the measured store path"
+    reason = _verify_files(real, root, pin.get("files"))
+    if reason is not None:  # hashes first: never execute bits the pin does not name
+        return reason
     try:
-        proc = subprocess.run([path, "--version"], stdin=subprocess.DEVNULL,
+        proc = subprocess.run([path, "--version"], stdin=subprocess.DEVNULL, env=_child_env(),
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=10)
     except (OSError, subprocess.TimeoutExpired):
         return "server binary failed to report its version"
@@ -313,7 +346,7 @@ class Server:
             _deathsig(parent)
 
         try:
-            proc = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=self._logf,
+            proc = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=self._logf, env=_child_env(),
                                     stderr=subprocess.STDOUT, preexec_fn=_die_with_parent)
         except OSError as exc:
             raise ServerError("server failed to start") from exc
