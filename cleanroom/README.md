@@ -1,0 +1,31 @@
+# rbb cleanroom harness
+
+Three checks of the `rbb` arx bundle in a minimal `debian:trixie-slim` container with `/nix` absent and
+no Nix or volnix files installed.
+
+**`check.sh`: the scripted rehearsal** (`./cleanroom/run.sh BUNDLE`)
+- `rbb init`, `rbb arm` (auto-spawning `rbb core` and `llama-server`), `rbb console grant`, and MCP
+  `extract` (`messaging`) return `status: "ok"`, `measured: true`, and `V<n>` span refs without leaking
+  raw message secrets/phones; `llama-server` exits after `core` stops.
+- `rbb core` (`allow_unmeasured = false`) refuses a tampered GGUF, altered `server_args`, and the
+  unmeasured `triage` pack, leaving no `llama-server` alive.
+
+**`hostile_env.sh`: hostile `LLAMA_ARG_*` environment** (`./cleanroom/run.sh BUNDLE hostile_env.sh`)
+- The arm runs with eight hostile variables (`LLAMA_ARG_HOST=0.0.0.0`, a port, a 512 context, 4 slots,
+  another model, thinking on, 1 thread, `LD_PRELOAD`). They must reach the core (checked, so the test
+  is not vacuous) and stop there: `llama-server`'s environment is `PATH` only, its argv is the pinned
+  one, it listens on loopback only, and the extract stays `measured: true`.
+
+**`mount_run.sh`: model-driven mount** (`OPENROUTER_API_KEY=... ./cleanroom/mount_run.sh BUNDLE [MODEL]`)
+- A model in opencode (built-in tools off) decides on its own to call `extract` through the mounted
+  `rbb arm`; `mount_judge.py` reads the JSON events. Paid: one model call per run. Results go to
+  `cleanroom/mount-out/` (ignored) unless `MOUNT_OUT` is set.
+
+Does NOT prove:
+- Clean host independence: the container shares the host Linux kernel and disables seccomp/apparmor
+  for userns, so it is NOT "a machine that has never seen volnix".
+- Claude Code as the mounting CLI: only opencode has been mounted in the container.
+
+Not here on purpose: the poisoned-corpus harness. Its corpus and expected labels are held-out
+evaluation data (hashes pinned in `corpus/heldout_poison_2026-12-08.sha256`) and stay outside the
+repository.
