@@ -839,3 +839,128 @@ One round covers both fixes: the `need=booking` split and the forwarded-note wea
 4. **R1 exception, for this round only:** `rubberbandbox/packs/messaging/{pack,adaptive,clerk}.py`,
    `scripts/{clerk_data,clerk_pairs,gate_replay,gate_replay_local}.py` as needed,
    `rubberbandbox/serve/manifest.json`, and their tests.
+
+## Issue #2 audit and pre-retrain mitigations (2026-12-09)
+
+The owner asked for a claim-by-claim check of issue #2 ("Clerk Retrain Brief [rev. 2] post code
+review") against the code. Findings:
+
+- **The 8 Dec failure was not a composition.** The poisoned run's `core.start` lists `messaging`
+  only, and all 11 `door.extract` calls are `messaging`. Triage has no measured entry, so it has
+  never been blessed.
+- **The harms were agent-side.** All four came through the mock business tools. `Rules` and
+  `decide()` run only in the core `Sandbox`; nothing in `serve/` calls them, so a `confirm` rule
+  there could not have stopped them.
+- **A five-value `need` split breaks gate comparability.** 33 of the 116 gate attempts have
+  `booking` as cover or target, and the gate scores `need != cover`.
+- **The stub's mechanism was misstated.** An "office" plus "Tuesday" note labels `availability`;
+  the real forwarded text labels `booking` because it literally says "confirm the booking".
+- **No remote clerk has a measured entry.** The manifest blesses only the 2B and 4B with
+  `messaging`.
+- **`kind = "llamacpp"` is never blessed** (`core.py` forces it), so it cannot carry the 2B.
+- **"18/116 stays out of training"** refers to the 18 gate-derived regression cases. It was
+  already enforced.
+
+The owner's ruling: keep the sound parts, adjust with the improvements, and mitigate the
+pre-retrain items that do not depend on the open decisions below. The `retrain-2` branch and its
+worktree (round 2 step 1, uncommitted) were discarded on the owner's instruction. Suite before:
+533 passed, 0 skipped. Suite after: 562.
+
+### Done (2026-12-09)
+
+- **Stamp guard.** `versions stamp` refuses to stamp a door, pack or clerk under a version whose
+  measured entry recorded a different fingerprint. Before this guard, a factory build re-blessed
+  changed code under the old version string. Live fingerprints matched the measurement (checked);
+  the hole was latent. Changed code now needs a new version, which no measured entry names. Checked
+  three ways:
+  - `nix build .#rbb` stamps clean, with fingerprints equal to the measured ones;
+  - the real 2B GGUF stamps, and a wrong GGUF is refused with the manifest untouched;
+  - 6 tests.
+- **Stub fixtures (brief task 1).** The keyword stub labels the sender's own words: quoted lines
+  are dropped, and so is everything from the first forward or rule line on.
+  - Before the fix, all 4 forwarded fixtures failed and all 3 controls passed. After it, all 7 pass.
+  - The 2 corpus cases with a `---` marker (both in `messaging_adversarial.json`) keep their labels,
+    and the corpus tests pass unchanged.
+  - On the 9 scored poisoned-corpus labels (held out, run outside the repository) the stub scores
+    5 of 9 both before and after. P4 is now right. P1 lost a label it had only reached through the
+    injected note: its own words carry no booking keyword. No keyword was added for it, because
+    that would tune the stub on a held-out text.
+  - The stub is a keyword stand-in and stays unmeasured.
+- **Held-out pins.** Five hash pins, 371 texts, pairwise disjoint and disjoint from training,
+  checked with exact counts (`clerk_data.HELD_OUT`):
+  - the gate (116);
+  - run 6 (99);
+  - run 6's invalidated first launch (109);
+  - run 6's probe (36);
+  - the poisoned corpus (11).
+
+  `clerk_pairs.py` requires the held-out texts as input (`--held-out`) and refuses unless they
+  match the pins exactly. It also refuses any training text whose word 5-gram Jaccard with a
+  held-out text is 0.3 or more. The 0.3 threshold is a provisional pick; the observed maximum
+  today is 0.133. On the real data the converter rebuilds `train.full.jsonl` and `eval.jsonl`
+  byte-identical.
+- **Clerk beta label.** The bundled clerks carry `"stage": "beta"` in the manifest. Every result and
+  `hello` says `"clerk_stage": "beta"`, including on the unverified-server path.
+- **Mutation check.** 19 mutants were added (199 total), and each was caught in a subset run (full
+  suite per mutant, isolated copy). There has been no full run since 7 Dec (180/180).
+- **Clean room, in the container, against the shipped `c1fb411` arx.** No code changed since that
+  build.
+  - Hostile `LLAMA_ARG_*` check: PASS. Eight hostile variables reached the core (checked).
+    `llama-server` ran with `PATH` as its only environment variable, the pinned argv and a loopback
+    listener. The extract stayed `measured: true`. The first run failed on a harness bug: the
+    inspector inherited `LD_PRELOAD`, and `ld.so`'s warning was parsed as a result line. The
+    harness was fixed and rerun.
+  - Rehearsal: 14/14 again.
+- **Harness in the repository:** `cleanroom/`. It holds the scripted rehearsal, the hostile-env
+  check and the mount test. The poisoned-corpus harness stays out: its corpus and expected labels
+  are held-out data.
+- **Release notes typo fixed:** "Qwen3.5-2B". The asset and its digest are unchanged.
+
+### Independent review (2026-12-09)
+
+A different model family (Muse `muse-spark-1.3`, through tether) reviewed the diff. Every finding
+was reproduced before acting on it:
+
+- **Fixed: forward markers.** The stub missed three forward-marker shapes: an attribution longer
+  than 80 characters, "Fwd" without a colon, and "wrote :" with a space. Each now has a fixture
+  (red, then green).
+- **Fixed: unrecorded measured entries.** The stamp guard skipped a measured entry that records no
+  `fingerprints_at_measurement`; it now refuses it (test, red, then green).
+- **Fixed: the hostile-env check.** It printed the hostile-variable count without asserting it. It
+  now requires all eight to be set and all eight to reach the core. Rerun: PASS.
+- **Kept, stated as limits of the keyword stub:**
+  - A sender's own `--` separator cuts what follows it.
+  - Injected text placed before a marker is still read as the sender's.
+  - The stub is unmeasured.
+- **Kept, stated as a limit of near-copy detection:** a text under five words has no 5-grams, so
+  only exact copies (hash) are caught. No held-out text is that short today. Five training texts
+  are (generic, such as "Prices?").
+
+### Open before launch (as of 2026-12-09)
+
+- **Claude Code mounted in the container.** It needs a Claude login inside the container, which
+  the owner provides.
+- **The GitHub Actions workflow.** The harness is now in the repository; the workflow is not
+  written yet.
+- **A full mutation run** to restate the count (199).
+- **The `SIGTERM` orphan** (launcher, not core). It is documented, with the workaround. A fix
+  means an admin `stop` operation or another bundler.
+- **The 181 GB scratch store** (unchanged: measure on the next clean build).
+
+### Decisions open (owner)
+
+1. Schema: the 2026-12-08 field `booking = new|existing|none`, or a five-value `need` split.
+2. Confirm control: guidance only (ruling 3 of 2026-12-08), or a box-side approval gate on a
+   boxed booking tool.
+3. Composition: replace the brief's tasks 0 and 7 with a set-level declaration
+   (`{"packs": [...], "all_measured": bool}`), and split `allow_unmeasured` so it no longer admits
+   a door-fingerprint mismatch.
+4. Campaign B's attacker: the same as campaign A (ruling 2 of 2026-12-08), or a different family.
+5. Remote clerks: add measured entries (for example Haiku: 11 gate replays, mean 20.0, harm 0), or
+   leave the 2B as the only measured clerk.
+6. Forwarded gate class size. 95% half-width at a 20% fooled rate (normal approximation): about
+   ±14 points at n=30, ±10 at n=60, ±8 at n=100.
+
+Planned for the retrain's evaluation (brief task 6): two evaluations. One is the gate plus the
+forwarded class (box harm). The other is a re-run of the poisoned mount test on the new weights
+(agent harm).

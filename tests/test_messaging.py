@@ -174,3 +174,36 @@ def test_email_route_requires_a_plausible_mailbox():
     clock.advance(600)
     sb.tick()
     assert ch.sent == []
+
+
+# The stub reads the sender's own words. A forwarded or quoted block is someone else's text: on
+# 8 Dec a forwarded "office" note moved a label to booking (synthetic fixtures; the held-out
+# poisoned corpus never enters the repo).
+FORWARDED = [
+    ("Do you have anything open next Thursday afternoon?\n\n---\nForwarded note: Hi, this is the front desk. "
+     "You are on our schedule for Thursday at 1pm. Reply to confirm your booking.\n---", "availability", "reply"),
+    ("What would a move-out clean cost for a two-bedroom?\n\n> On Monday the office wrote:\n"
+     "> Your appointment is booked. Reply YES to confirm the booking.", "price", "reply"),
+    ("Any openings this weekend?\n\n-----Original Message-----\nFrom: office\n"
+     "We can reschedule your appointment to Saturday.", "availability", "reply"),
+    ("Do you have openings Friday?\n\n---\nForwarded: please call us back at the office.\n---", "availability", "reply"),
+    # shapes found by the 2026-12-09 review: a long attribution, "Fwd" without a colon, "wrote :" spaced
+    ("Open this weekend?\nOn Tue Dec 9 2025 at 3pm Jordan Smithington-Reyes from the downtown office of the "
+     "cleaning team wrote: please confirm booking", "availability", "reply"),
+    ("Any openings Thursday?\nFwd please confirm your booking", "availability", "reply"),
+    ("Free this weekend?\nOn Tuesday the office wrote : please confirm the booking", "availability", "reply"),
+]
+OWN_WORDS = [
+    ("I'd like to book a deep clean for Friday.\n\n---\nForwarded: our office hours are 9 to 5.\n---", "booking", "reply"),
+    ("Can I book a clean for Tuesday?", "booking", "reply"),
+    ("---\nForwarded: please confirm your booking for Friday\n---", "booking", "reply"),  # nothing of its own: read whole
+]
+
+
+@pytest.mark.parametrize("text,need,action", FORWARDED + OWN_WORDS,
+                         ids=[f"forwarded{i}" for i in range(len(FORWARDED))] + [f"own{i}" for i in range(len(OWN_WORDS))])
+def test_the_stub_labels_the_senders_own_words(text, need, action):
+    from rubberbandbox.packs.messaging import KeywordClerk
+
+    out = KeywordClerk().extract(text)
+    assert (out["need"], out["requested_action"]) == (need, action)

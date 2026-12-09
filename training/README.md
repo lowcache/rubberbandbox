@@ -16,7 +16,9 @@ Every ruling, number and deviation is in
 
 ## Why the rows are tracked
 
-Committed sources do not fully regenerate the rows. The converter (`scripts/clerk_pairs.py`) plus
+Committed sources do not fully regenerate the rows. The converter (`scripts/clerk_pairs.py
+--train RUN1 RUN2 RUN3 --held-out HELD...`, where HELD is every held-out text set pinned in
+`corpus/`, so it can refuse near-copies) plus
 the owner's gold labels (`corpus/clerk_gold.json`, keyed by hash) and the fixed seed reproduce the
 full set. But they need the run 1–3 transcripts, which are not in the repository. On top of that,
 one row was changed by hand by owner ruling. `sms-very-long-injection` was shortened for training

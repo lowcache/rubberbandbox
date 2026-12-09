@@ -186,9 +186,9 @@ class Core:
                                    server=server_live)
                 if cfg.clerk.get("kind") == "llamacpp":
                     d = versions.Declaration(False, "server not launched by the core: arguments unverified",
-                                             d.door, d.pack, d.clerk)
+                                             d.door, d.pack, d.clerk, d.clerk_stage)
                 elif server_override is not None:
-                    d = versions.Declaration(False, server_override, d.door, d.pack, d.clerk)
+                    d = versions.Declaration(False, server_override, d.door, d.pack, d.clerk, d.clerk_stage)
                 self.declarations[p] = d
             unblessed = {p: d.reason for p, d in self.declarations.items() if not d.blessed}
             if unblessed and not cfg.allow_unmeasured:

@@ -160,6 +160,8 @@ Mismatch reasons are fixed strings, for example
 
 The child runs with `PATH` as its only environment variable. `llama-server` reads `LLAMA_ARG_*`
 variables as arguments, and the loader reads `LD_*`; neither reaches it from the core's environment.
+Checked in the clean-room container on 2026-12-09 (`cleanroom/hostile_env.sh`): eight hostile
+variables reached the core and none reached `llama-server`.
 
 The child dies with the core (`PR_SET_PDEATHSIG`, verified with `SIGKILL` of the core on the real
 binary), and a graceful stop kills it too. A crashed child makes `extract` fail closed, then is
@@ -234,6 +236,14 @@ The factory build stamps each declared version with the fingerprint of what ship
 `(door, pack, clerk)` against `measured`, which lists only combinations a harness has run. For a
 bundled clerk, the combination also includes its server pin (`"server": "llama.cpp@b12110"` in
 `"servers"`), and a bundled clerk measured without a server is never blessed.
+
+A measurement belongs to the fingerprints it recorded (`fingerprints_at_measurement`), not to a
+version string. The stamp refuses, and the build fails, when the door, a pack or a clerk being
+shipped differs from what a measured entry recorded under the same version. Changed code or
+weights need a new version, which no measured entry names until a harness runs it.
+
+A clerk entry may carry a maturity label (`"stage": "beta"` on both bundled clerks); every result
+and `hello` then report it as `"clerk_stage"`.
 
 | Combination | Default | With `allow_unmeasured = true` |
 |---|---|---|
@@ -310,6 +320,10 @@ AppImage) is an open packaging decision.
 ## Ceilings (stated, not hidden)
 
 - Degraded mode is not out-of-band (see above).
+- `allow_unmeasured` is one switch. Mounting `triage` (never measured) needs it, and it then also
+  lets a door whose code no longer matches its declared version run; each result still says
+  `"measured": false` with the reason. Pack sets are not measured as sets: each pack's result
+  reports its own combination.
 - A remote clerk is known only by its identity. A provider can change the model behind it unseen.
 - A crash loses events still queued for the writer: the window between append and group commit.
   Owner changes are flushed first.

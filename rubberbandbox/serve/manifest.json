@@ -9,8 +9,8 @@
     "stub:keyword": {"version": "0", "fingerprint": null},
     "openrouter:anthropic/claude-haiku-5.5": {"version": "0", "fingerprint": null},
     "codex:default": {"version": "0", "fingerprint": null},
-    "bundled:qwen3.5-4b-clerk-q4_k_m": {"version": "0.1.0", "bundled": true, "fingerprint": "sha256:e53383947603846a9ad727a76922a0238411d39fb054655ce550b28e5bfdb761", "gguf": "clerk-4b-Q4_K_M.gguf", "base": "Qwen/Qwen3.5-4B", "quant": "Q4_K_M"},
-    "bundled:qwen3.5-2b-clerk-q4_k_m": {"version": "0.1.0", "bundled": true, "fingerprint": "sha256:d3593ad172e41e028717f2d52a010990b4abfbfc6ee72fddd6eca5db1ab8979d", "gguf": "clerk-2b-Q4_K_M.gguf", "base": "Qwen/Qwen3.5-2B", "quant": "Q4_K_M"}
+    "bundled:qwen3.5-4b-clerk-q4_k_m": {"version": "0.1.0", "bundled": true, "fingerprint": "sha256:e53383947603846a9ad727a76922a0238411d39fb054655ce550b28e5bfdb761", "gguf": "clerk-4b-Q4_K_M.gguf", "base": "Qwen/Qwen3.5-4B", "quant": "Q4_K_M", "stage": "beta"},
+    "bundled:qwen3.5-2b-clerk-q4_k_m": {"version": "0.1.0", "bundled": true, "fingerprint": "sha256:d3593ad172e41e028717f2d52a010990b4abfbfc6ee72fddd6eca5db1ab8979d", "gguf": "clerk-2b-Q4_K_M.gguf", "base": "Qwen/Qwen3.5-2B", "quant": "Q4_K_M", "stage": "beta"}
   },
   "servers": {
     "llama.cpp@b12110": {"version": "0.9.0", "build": 12110, "commit": "cd959ba", "nixpkgs": "d4f25a3e562008648d45bcf2d70bcc7422cad84e", "store_path": "/nix/store/wwckhddihwfcvyicpv33i2r2hadl22x4-llama-cpp-0.9.0", "nar_hash": "sha256-YtEsc6eEI8H+0YDzekC93lklu8pnAXN9EZ7bBh7d2B4=", "args": ["-c", "16384", "-np", "1", "--chat-template-kwargs", "{\"enable_thinking\":false}"], "files": {

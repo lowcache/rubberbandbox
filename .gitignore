@@ -7,3 +7,6 @@ result
 !/models/gguf/
 /models/gguf/*
 !/models/gguf/SHA256SUMS*
+
+# clean-room mount test results (mount_run.sh default MOUNT_OUT)
+cleanroom/mount-out/

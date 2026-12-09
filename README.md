@@ -166,13 +166,15 @@ The product's answer to the agent side is guidance: a [mount guide](docs/serve/m
 The full record of every ruling, number and deviation is in
 [docs/serve/clerk-training.md](docs/serve/clerk-training.md).
 
-**Structural evidence** (533 tests). GitHub Actions runs the whole suite under the flake's dev
+**Structural evidence** (562 tests). GitHub Actions runs the whole suite under the flake's dev
 shell on every push and fails the build if any test is skipped, so the bubblewrap box, proxy and MCP
 tests cannot silently drop out.
 - Property tests drive a *fully hostile* clerk and *fully hostile* hands, including hands spanning
   two composed packs, against oracles that don't depend on the door's own logic.
 - A mutation check breaks guards one at a time: 180 of 180 caught on the last full run (7 Dec,
-  on CI; a weekly workflow reruns it and fails if any mutant survives). The serve layer added in
+  on CI; a weekly workflow reruns it and fails if any mutant survives). Nineteen were added on
+  9 Dec (stamp guard, stub, held-out pins, beta label), each caught in a subset run; the 199 have
+  not had a full run yet. The serve layer added in
   December is not in that set; only its bundled-server guards were mutation-tested, by hand. Four
   times during the build an outer check made an inner guard untestable; each time the surviving
   mutant exposed it and a direct test of the inner layer was added.
@@ -471,8 +473,11 @@ tests/                   unit, corpus, property, composition, manifests, registr
   116-text gate (two low-cost attackers) and one fresh campaign of 99 attempts (one attacker).
   Every evaluation scores harm against a simulated provider: no real SMS or email has been sent,
   and the daemon runs in shadow mode only.
-- **The bundled clerk is measured narrowly:**
-  - only with the `messaging` pack (with `triage` it is unmeasured);
+- **The bundled clerk is measured narrowly, and is beta** (`"clerk_stage": "beta"` in every result):
+  - only with the `messaging` pack. `triage` has no measured entry with any clerk, so mounting it
+    needs `allow_unmeasured = true`. That switch also lets a door whose code no longer matches its
+    declared version run (each result still says `"measured": false` with the reason). Pack sets
+    are not measured as sets: each pack's result reports its own combination;
   - only on one llama.cpp build on CPU, whose replay loaded the `zen4` backend (other CPUs load
     other, hashed but unreplayed, backends);
   - only at temperature 0.

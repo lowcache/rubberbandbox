@@ -74,14 +74,22 @@ class Declaration:
     door: str
     pack: str
     clerk: str
+    clerk_stage: str | None = None  # the manifest's maturity label for this clerk, e.g. "beta"
 
     def as_json(self) -> dict:
-        return {"measured": self.blessed, "reason": self.reason, "door": self.door, "pack": self.pack,
-                "clerk": self.clerk}
+        out = {"measured": self.blessed, "reason": self.reason, "door": self.door, "pack": self.pack,
+               "clerk": self.clerk}
+        if self.clerk_stage is not None:
+            out["clerk_stage"] = self.clerk_stage
+        return out
 
 
 class UnblessedError(RuntimeError):
     """An unblessed combination and the owner did not allow unmeasured runs."""
+
+
+class StampError(ValueError):
+    """What is being shipped differs from what a measured entry recorded under the same version."""
 
 
 def load(path: str | Path) -> dict:
@@ -101,7 +109,7 @@ def check(manifest: dict, *, door_fp: str, pack: str, pack_fp: str, clerk_id: st
     cv = f"{clerk_id}@{centry['version']}" if centry else f"{clerk_id}@?"
 
     def decl(reason: str) -> Declaration:
-        return Declaration(reason == "measured", reason, dv, pv, cv)
+        return Declaration(reason == "measured", reason, dv, pv, cv, centry.get("stage") if centry else None)
 
     if door.get("fingerprint") != door_fp:
         return decl("door engine does not match its declared version" if door.get("fingerprint") else "door engine unstamped")
@@ -140,7 +148,31 @@ def stamp(manifest: dict, packs: dict[str, tuple[Schema, str]], gguf: dict[str, 
         if entry.get("bundled") and path is None:
             continue  # weights not supplied to this build: left unstamped, so it cannot be blessed
         entry["fingerprint"] = clerk_fingerprint(cid, path)
+    _refuse_changed_under_measured(out)
     return out
+
+
+def _refuse_changed_under_measured(stamped: dict) -> None:
+    """A measurement belongs to the fingerprints it recorded, not to a version string: changed code or
+    weights must take a new version, which no measured entry names until a harness runs it."""
+    for m in stamped.get("measured", []):
+        at = m.get("fingerprints_at_measurement")
+        if not at:  # fail closed: without them nothing ties the entry to what was measured
+            raise StampError(f"measured entry {m.get('door')} / {m.get('pack')} / {m.get('clerk')} records no "
+                             "fingerprints_at_measurement")
+        door = stamped.get("door", {})
+        live = [(f"door {door.get('version')}", m.get("door") == door.get("version"), door.get("fingerprint"), at.get("door"))]
+        name, _, ver = str(m.get("pack")).partition("@")
+        pentry = stamped.get("packs", {}).get(name, {})
+        live.append((f"pack {m.get('pack')}", pentry.get("version") == ver, pentry.get("fingerprint"), at.get("pack")))
+        cid, _, cver = str(m.get("clerk")).rpartition("@")
+        centry = stamped.get("clerks", {}).get(cid, {})
+        if centry.get("fingerprint") is not None:  # an unstamped bundled clerk cannot be blessed anyway
+            live.append((f"clerk {m.get('clerk')}", centry.get("version") == cver, centry.get("fingerprint"), at.get("clerk")))
+        for what, same_version, fp, measured_fp in live:
+            if same_version and fp != measured_fp:
+                raise StampError(f"{what} was measured as {measured_fp} but what ships is {fp}: "
+                                 "bump its version (a measurement does not carry over to changed code or weights)")
 
 
 def main(argv: list[str]) -> int:
@@ -149,7 +181,12 @@ def main(argv: list[str]) -> int:
     if len(argv) >= 2 and argv[0] == "stamp":
         gguf = dict(a.split("=", 1) for a in argv[2:] if "=" in a)
         packs = {n: (p.schema, p.guide) for n, p in PACKS.items()}
-        Path(argv[1]).write_text(json.dumps(stamp(load(argv[1]), packs, gguf), indent=2) + "\n")
+        try:
+            stamped = stamp(load(argv[1]), packs, gguf)
+        except StampError as exc:
+            print(f"stamp refused: {exc}", file=sys.stderr)
+            return 1
+        Path(argv[1]).write_text(json.dumps(stamped, indent=2) + "\n")
         return 0
     if len(argv) == 6 and argv[0] == "show" and argv[2] == "--pack" and argv[4] == "--clerk":
         p = PACKS[argv[3]]

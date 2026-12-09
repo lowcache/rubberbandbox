@@ -258,6 +258,112 @@ def test_the_shipped_manifest_blesses_nothing_unmeasured():
         assert entry["harness"] and entry["gate"]["transcripts"] and entry["fingerprints_at_measurement"]
 
 
+# The factory stamps live fingerprints under the declared versions, so without this guard changed code
+# or weights would ship blessed under a version measured on something else.
+
+def _shipped():
+    return versions.load(ROOT / "rubberbandbox/serve/manifest.json")
+
+
+def _packs(**guide_suffix):
+    return {n: (p.schema, p.guide + guide_suffix.get(n, "")) for n, p in PACKS.items()}
+
+
+def test_the_repo_code_still_matches_every_measured_fingerprint():
+    versions.stamp(_shipped(), _packs())  # raises if door or pack code moved under a measured version
+
+
+def test_stamp_refuses_changed_door_code_under_a_measured_version(monkeypatch):
+    monkeypatch.setattr(versions, "door_fingerprint", lambda root=versions.ROOT: "sha256:" + "1" * 64)
+    with pytest.raises(versions.StampError, match="door 0.1.0"):
+        versions.stamp(_shipped(), _packs())
+
+
+def test_stamp_refuses_a_changed_pack_under_a_measured_version():
+    with pytest.raises(versions.StampError, match="messaging@0.1.0"):
+        versions.stamp(_shipped(), _packs(messaging=" "))
+
+
+def test_stamp_refuses_other_weights_under_a_measured_clerk_version(tmp_path):
+    other = tmp_path / "other.gguf"
+    other.write_bytes(b"not the measured weights")
+    with pytest.raises(versions.StampError, match="bundled:qwen3.5-2b-clerk-q4_k_m@0.1.0"):
+        versions.stamp(_shipped(), _packs(), {"bundled:qwen3.5-2b-clerk-q4_k_m": str(other)})
+
+
+def test_stamp_refuses_a_measured_entry_that_records_no_fingerprints():
+    m = _shipped()
+    del m["measured"][1]["fingerprints_at_measurement"]
+    with pytest.raises(versions.StampError, match="records no fingerprints"):
+        versions.stamp(m, _packs())
+
+
+def test_a_version_bump_stamps_changed_code_and_unblesses_it():
+    m = _shipped()
+    m["packs"]["messaging"]["version"] = "0.2.0"
+    stamped = versions.stamp(m, _packs(messaging=" "))
+    d = versions.check(stamped, door_fp=versions.door_fingerprint(), pack="messaging",
+                       pack_fp=stamped["packs"]["messaging"]["fingerprint"],
+                       clerk_id="bundled:qwen3.5-2b-clerk-q4_k_m",
+                       clerk_fp="sha256:d3593ad172e41e028717f2d52a010990b4abfbfc6ee72fddd6eca5db1ab8979d",
+                       server={"build": 12110, "commit": "cd959ba",
+                               "args": list(stamped["servers"]["llama.cpp@b12110"]["args"])})
+    assert (d.blessed, d.reason) == (False, "combination not measured")
+
+
+def test_the_bundled_clerks_are_marked_beta_in_the_manifest():
+    clerks = _shipped()["clerks"]
+    assert {c: e.get("stage") for c, e in clerks.items() if e.get("bundled")} == \
+        {"bundled:qwen3.5-4b-clerk-q4_k_m": "beta", "bundled:qwen3.5-2b-clerk-q4_k_m": "beta"}
+    assert all("stage" not in e for e in clerks.values() if not e.get("bundled"))
+
+
+def test_a_beta_clerk_says_so_in_hello_and_every_result(home):
+    path = Path(blessed_manifest(home / "m.json"))
+    m = json.loads(path.read_text())
+    m["clerks"]["stub:keyword"]["stage"] = "beta"
+    path.write_text(json.dumps(m))
+    core = Core(cfg_for(home, allow_unmeasured=False, manifest=str(path)))
+    core.policy.mint(["extract"], [str(home / "docs")], 3600)
+    out = core.door.extract("file:" + doc(home, "a.txt", "price?"), "messaging")
+    assert out["combination"]["clerk_stage"] == "beta" and out["combination"]["measured"] is True
+    assert core.handle("agent", "hello", {})["combinations"]["messaging"]["clerk_stage"] == "beta"
+    core.stop()
+
+
+def test_a_clerk_without_a_stage_reports_none(home):
+    core = Core(cfg_for(home, manifest=blessed_manifest(home / "m.json")))
+    assert "clerk_stage" not in core.declarations["messaging"].as_json()
+    core.stop()
+
+
+def test_the_beta_label_survives_the_unverified_server_override(home):
+    from rubberbandbox.packs.messaging import KeywordClerk
+
+    gguf = home / "w.gguf"
+    gguf.write_bytes(b"weights")
+    path = Path(blessed_manifest(home / "m.json"))
+    m = json.loads(path.read_text())
+    m["clerks"]["bundled:x"] = {"version": "0", "fingerprint": versions.clerk_fingerprint("bundled:x", str(gguf)),
+                                "stage": "beta"}
+    path.write_text(json.dumps(m))
+    core = Core(cfg_for(home, manifest=str(path), clerk={"kind": "llamacpp", "name": "x", "gguf": str(gguf)}),
+                clerks={"messaging": (KeywordClerk(), "bundled:x", str(gguf))})
+    d = core.declarations["messaging"].as_json()
+    assert (d["measured"], d["reason"], d["clerk_stage"]) == \
+        (False, "server not launched by the core: arguments unverified", "beta")
+    core.stop()
+
+
+def test_the_stamp_command_fails_the_build_on_a_refusal(tmp_path, monkeypatch, capsys):
+    path = tmp_path / "manifest.json"
+    path.write_text((ROOT / "rubberbandbox/serve/manifest.json").read_text())
+    before = path.read_text()
+    monkeypatch.setattr(versions, "door_fingerprint", lambda root=versions.ROOT: "sha256:" + "1" * 64)
+    assert versions.main(["stamp", str(path)]) == 1
+    assert path.read_text() == before and "bump" in capsys.readouterr().err
+
+
 # ---------------- the door ----------------
 
 @pytest.fixture
