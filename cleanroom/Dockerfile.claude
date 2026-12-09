@@ -1,0 +1,17 @@
+FROM rbb-cleanroom:latest
+
+USER root
+# HOME=/root: the base image sets HOME to tester's, and a root npm install would leave root-owned
+# ~/.cache, ~/.config and ~/.local there, which breaks the arx unpack into ~/.cache.
+ENV HOME=/root
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends nodejs npm \
+    && rm -rf /var/lib/apt/lists/* \
+    && npm install -g @anthropic-ai/claude-code@2.1.317 \
+    && npm cache clean --force
+
+COPY --chown=tester:tester claude_mount_check.sh claude_mount_judge.py /home/tester/cleanroom/
+RUN chmod 0755 /home/tester/cleanroom/claude_mount_check.sh
+
+ENV HOME=/home/tester DISABLE_AUTOUPDATER=1 CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
+USER tester
