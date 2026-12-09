@@ -115,6 +115,28 @@ def test_a_tunnel_streaming_one_way_is_not_idle(monkeypatch):
         assert len(got) == ticks, f"stream cut after {len(got)} of {ticks} bytes, never 1 s without traffic"
     srv.close()
 
+def test_the_harness_keeps_tunnel_bytes_that_arrive_with_the_reply():
+    """The one-way test above failed on CI as "11 of 12": the harness read the 200 reply with one bulk
+    recv and dropped the first streamed byte that came in with it. The proxy had delivered all 12."""
+    lst = socket.create_server(("127.0.0.1", 0))
+
+    def fake_proxy():
+        conn, _ = lst.accept()
+        with conn:
+            conn.recv(4096)
+            conn.sendall(b"HTTP/1.1 200 Connection established\r\n\r\nxyz")  # reply and tunnel bytes, one write
+            time.sleep(0.5)
+
+    threading.Thread(target=fake_proxy, daemon=True).start()
+    p = Proxy.__new__(Proxy)
+    p.port = lst.getsockname()[1]
+    s = p.connect_to("127.0.0.1:9")
+    s.settimeout(2)
+    assert s.recv(10) == b"xyz"
+    s.close()
+    lst.close()
+
+
 def test_back_pressure_does_not_break_the_tunnel():
     """Invariant 3/4: a tunnel ends on close, idle or a lapsed lease; not because a peer read slowly."""
     srv = socket.socket()

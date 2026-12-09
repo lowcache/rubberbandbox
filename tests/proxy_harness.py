@@ -75,11 +75,25 @@ class Proxy:
         return s, s.recv(4096)
 
     def connect_to(self, dest, early=b""):
-        s, resp = self.raw(f"CONNECT {dest} HTTP/1.1\r\nHost: {dest}\r\n\r\n".encode() + early)
+        s = socket.create_connection(("127.0.0.1", self.port), timeout=3.0)
+        s.sendall(f"CONNECT {dest} HTTP/1.1\r\nHost: {dest}\r\n\r\n".encode() + early)
+        resp = read_reply(s)
         if not resp.startswith(b"HTTP/1.1 200"):
             s.close()
             raise ConnectionError(resp.split(b"\r\n")[0].decode())
         return s
+
+
+def read_reply(s: socket.socket, limit: int = 8192) -> bytes:
+    """The proxy's reply head, a byte at a time: tunnel bytes right behind it stay in the socket for the
+    caller (a bulk recv here once dropped the first streamed byte)."""
+    head = b""
+    while not head.endswith(b"\r\n\r\n") and len(head) < limit:
+        b = s.recv(1)
+        if not b:
+            break
+        head += b
+    return head
 
 
 class Upstream:
