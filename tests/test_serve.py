@@ -42,7 +42,8 @@ def home():
 
 def cfg_for(home: Path, **kw) -> CoreConfig:
     base = dict(state_dir=str(home / "state"), key=f"file:{home / 'key' / 'k'}", socket=str(home / "run" / "a.sock"),
-                admin_socket=str(home / "run" / "m.sock"), packs=("messaging",), allow_unmeasured=True)
+                admin_socket=str(home / "run" / "m.sock"), packs=("messaging",), allow_unmeasured=True,
+                allow_mismatched=True)
     base.update(kw)
     return CoreConfig(**base)
 
@@ -236,7 +237,7 @@ def test_changed_code_under_a_blessed_version_is_unblessed(home):
     m["door"]["fingerprint"] = "sha256:" + "0" * 64  # the door code no longer matches 0.1.0
     path.write_text(json.dumps(m))
     with pytest.raises(versions.UnblessedError, match="door engine does not match"):
-        Core(cfg_for(home, allow_unmeasured=False, manifest=str(path)))
+        Core(cfg_for(home, allow_unmeasured=False, allow_mismatched=False, manifest=str(path)))
 
 
 def test_a_different_clerk_is_not_covered_by_another_clerks_measurement(home):
@@ -541,6 +542,7 @@ socket = "{home / 'run' / 'a.sock'}"
 admin_socket = "{home / 'run' / 'm.sock'}"
 packs = ["messaging", "triage"]
 allow_unmeasured = true
+allow_mismatched = true
 ''')
     return str(p)
 

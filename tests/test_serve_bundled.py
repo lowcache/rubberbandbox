@@ -195,11 +195,15 @@ def test_wrong_build_refuses_with_no_child_left(home):
     gguf = gguf_file(home)
     binary = make_binary(home, FAKE_VERSION_BUILD="99999")
     mpath = make_manifest(home / "m.json", gguf, home)
-    with pytest.raises(versions.UnblessedError):
+    with pytest.raises(versions.UnblessedError, match="bundled clerk server refused"):
         Core(bundled_cfg(home, mpath, gguf, server=binary, name="test-clerk"))
-    refused = core_refused(home)
-    assert len(refused) == 1
-    assert refused[0].data["packs"] == {"messaging": "bundled clerk server not verified"}
+    assert core_refused(home) == []
+    log = Log(str(home / "state" / "state.db"), load_key(f"file:{home / 'key' / 'k'}", str(home / "state")))
+    try:
+        failed = [e.data["reason"] for e in log.loaded if e.kind == "clerk.server.failed"]
+    finally:
+        log.close()
+    assert failed == ["server build does not match the measured build"]
     assert live_markers(home) == []
 
 
@@ -369,9 +373,9 @@ def test_hash_mismatch_refuses_the_core_with_no_child(home):
     binary = make_binary(home)
     mpath = make_manifest(home / "m.json", gguf, home)
     Path(binary).write_text(WRAPPER + "# rebuilt\n")
-    with pytest.raises(versions.UnblessedError):
+    with pytest.raises(versions.UnblessedError, match="bundled clerk server refused"):
         Core(bundled_cfg(home, mpath, gguf, server=binary, name="test-clerk"))
-    assert core_refused(home)[0].data["packs"] == {"messaging": "bundled clerk server not verified"}
+    assert core_refused(home) == []
     log = Log(str(home / "state" / "state.db"), load_key(f"file:{home / 'key' / 'k'}", str(home / "state")))
     try:
         failed = [e.data["reason"] for e in log.loaded if e.kind == "clerk.server.failed"]
@@ -491,9 +495,9 @@ def test_non_store_binary_refuses(home):
     gguf = gguf_file(home)
     binary = make_binary(home, name="llama-server", _dir="other")
     mpath = make_manifest(home / "m.json", gguf, home)
-    with pytest.raises(versions.UnblessedError):
+    with pytest.raises(versions.UnblessedError, match="bundled clerk server refused"):
         Core(bundled_cfg(home, mpath, gguf, server=binary, name="test-clerk"))
-    assert core_refused(home)[0].data["packs"] == {"messaging": "bundled clerk server not verified"}
+    assert core_refused(home) == []
     assert live_markers(home) == []
 
 

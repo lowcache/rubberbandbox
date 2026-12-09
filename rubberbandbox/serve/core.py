@@ -52,6 +52,7 @@ class CoreConfig:
     packs: tuple[str, ...] = ("messaging", "triage")
     clerk: dict = field(default_factory=lambda: {"kind": "stub"})
     allow_unmeasured: bool = False
+    allow_mismatched: bool = False
     manifest: str = DEFAULT_MANIFEST
     spawn: bool = True  # degraded mode: an arm may start the core itself
     anchor_command: tuple[str, ...] = ()
@@ -63,7 +64,7 @@ class CoreConfig:
 
 
 _KEYS = {"state_dir", "key", "socket", "admin_socket", "agent_uids", "admin_uids", "packs", "clerk",
-         "allow_unmeasured", "manifest", "spawn", "anchor"}
+         "allow_unmeasured", "allow_mismatched", "manifest", "spawn", "anchor"}
 
 
 def load_config(path: str) -> CoreConfig:
@@ -102,7 +103,7 @@ def load_config(path: str) -> CoreConfig:
                                        or not all(isinstance(a, str) for a in clerk["server_args"])):
             raise ConfigError("[clerk] server_args must be a list of strings")
         kw["clerk"] = dict(clerk)
-    for k in ("allow_unmeasured", "spawn"):
+    for k in ("allow_unmeasured", "allow_mismatched", "spawn"):
         if k in data:
             if type(data[k]) is not bool:
                 raise ConfigError(f"{k} must be boolean")
@@ -184,19 +185,23 @@ class Core:
                                    pack_fp=versions.pack_fingerprint(PACKS[p].schema, PACKS[p].guide),
                                    clerk_id=ident, clerk_fp=versions.clerk_fingerprint(ident, weights),
                                    server=server_live)
-                if cfg.clerk.get("kind") == "llamacpp":
+                if cfg.clerk.get("kind") == "llamacpp" and not d.mismatch:
                     d = versions.Declaration(False, "server not launched by the core: arguments unverified",
                                              d.door, d.pack, d.clerk, d.clerk_stage)
-                elif server_override is not None:
+                elif server_override is not None and not d.mismatch:
                     d = versions.Declaration(False, server_override, d.door, d.pack, d.clerk, d.clerk_stage)
                 self.declarations[p] = d
-            unblessed = {p: d.reason for p, d in self.declarations.items() if not d.blessed}
-            if unblessed and not cfg.allow_unmeasured:
-                self.log.append("core.refused", reason="unblessed combination", packs=unblessed)
+            refused = {p: d.reason for p, d in self.declarations.items() if not d.blessed
+                       and ((d.mismatch and not cfg.allow_mismatched)
+                            or (not d.mismatch and not cfg.allow_unmeasured))}
+            if refused:
+                reason = ("fingerprint mismatch" if any(self.declarations[p].mismatch for p in refused)
+                          else "unblessed combination")
+                self.log.append("core.refused", reason=reason, packs=refused)
                 self.log.flush()
-                raise versions.UnblessedError(f"unblessed combination(s): {unblessed}")
+                raise versions.UnblessedError(f"unblessed combination(s): {refused}")
             self.door = ExtractDoor(self.log, self.state, {p: built[p][0] for p in cfg.packs}, self.declarations)
-            self.log.append("core.start", mode=self.mode, pid=os.getpid(),
+            self.log.append("core.start", mode=self.mode, pid=os.getpid(), pack_set=self.pack_set(),
                             combinations={p: d.as_json() for p, d in self.declarations.items()})
             self.log.flush()
         except BaseException:
@@ -248,6 +253,8 @@ class Core:
             vreason = "no server binary configured" if not binary else verify_binary(binary, pin)
             if vreason is not None:
                 self.log.append("clerk.server.failed", reason=vreason)
+                self.log.flush()
+                raise versions.UnblessedError(f"bundled clerk server refused: {vreason}")
         run = (pin is not None and vreason is None) or (pin is None and cfg.allow_unmeasured and binary)
         if run:
             server = Server(binary, gguf, args, os.path.join(cfg.state_dir, "clerk-server.log"),
@@ -269,10 +276,14 @@ class Core:
 
     # ---- request handling ----
 
+    def pack_set(self) -> dict:
+        """The session's mounted packs as one statement; each extract still carries its own declaration."""
+        return {"packs": sorted(self.declarations), "all_measured": all(d.blessed for d in self.declarations.values())}
+
     def handle(self, role: str, op: str, args: dict) -> object:
         if role == "agent":
             if op == "hello":
-                return {"mode": self.mode, "packs": sorted(self.declarations),
+                return {"mode": self.mode, "packs": sorted(self.declarations), "pack_set": self.pack_set(),
                         "combinations": {p: d.as_json() for p, d in self.declarations.items()}}
             return self.door.extract(args.get("source"), args.get("pack"))
         if op == "grant":

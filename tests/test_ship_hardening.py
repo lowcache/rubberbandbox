@@ -39,7 +39,8 @@ def home():
 
 def cfg_for(home: Path, **kw) -> CoreConfig:
     base = dict(state_dir=str(home / "state"), key=f"file:{home / 'key' / 'k'}", socket=str(home / "run" / "a.sock"),
-                admin_socket=str(home / "run" / "m.sock"), packs=("messaging",), allow_unmeasured=True)
+                admin_socket=str(home / "run" / "m.sock"), packs=("messaging",), allow_unmeasured=True,
+                allow_mismatched=True)
     base.update(kw)
     return CoreConfig(**base)
 

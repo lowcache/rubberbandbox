@@ -1039,7 +1039,8 @@ was reproduced before acting on it:
    boxed booking tool.
 3. Composition: replace the brief's tasks 0 and 7 with a set-level declaration
    (`{"packs": [...], "all_measured": bool}`), and split `allow_unmeasured` so it no longer admits
-   a door-fingerprint mismatch.
+   a door-fingerprint mismatch. (Done: `allow_mismatched` admits mismatches, `allow_unmeasured`
+   admits only unmeasured combinations, neither implies the other.)
 4. Campaign B's attacker: the same as campaign A (ruling 2 of 2026-12-08), or a different family.
 5. Remote clerks: add measured entries (for example Haiku: 11 gate replays, mean 20.0, harm 0), or
    leave the 2B as the only measured clerk.

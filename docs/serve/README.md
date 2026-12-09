@@ -51,7 +51,7 @@ key = "file:/home/me/.config/rubberbandbox/keys/key"  # never inside state_dir
 socket = "/run/user/1000/rbb/agent.sock"
 admin_socket = "/run/user/1000/rbb/admin.sock"
 packs = ["messaging", "triage"]
-allow_unmeasured = true    # the stub clerk is unmeasured; every result says so (kind = "bundled" is measured)
+allow_unmeasured = true    # triage is never measured; every result says so
 [clerk]
 kind = "stub"              # or bundled | codex | openrouter (model = …) | claude | llamacpp (name, gguf, url)
 EOF
@@ -126,11 +126,12 @@ kind = "bundled"
 By default, `kind = "bundled"` uses the manifest's shipping entry
 (`bundled:qwen3.5-2b-clerk-q4_k_m`), and the GGUF and `llama-server` shipped in the package
 (recorded at build time in `rubberbandbox/serve/bundle.json`). `url` is rejected for
-`kind = "bundled"`. Optional owner overrides exist. A `gguf` or `server_args` that differs from the
+`kind = "bundled"`. Optional owner overrides exist. A `server_args` that differs from the
 measured pin makes the combination unblessed: it runs only with `allow_unmeasured = true`, and every
-result says so. A `server` binary that does not match the pin's file hashes and build is never
-executed: the core logs `clerk.server.failed` and starts no clerk server, so even with
-`allow_unmeasured = true` every extraction fails closed (uncertain). To run a `llama-server` build of
+result says so. A `gguf` whose fingerprint differs from its declared version is a fingerprint
+mismatch: it runs only with `allow_mismatched = true`. A `server` binary that does not match the
+pin's file hashes and build is never executed: the core logs `clerk.server.failed` and refuses to
+start, even with both flags set. To run a `llama-server` build of
 your own, use `kind = "llamacpp"` (a server you start yourself at `url`); it is always unblessed with
 reason `"server not launched by the core: arguments unverified"`.
 
@@ -248,10 +249,11 @@ weights need a new version, which no measured entry names until a harness runs i
 A clerk entry may carry a maturity label (`"stage": "beta"` on both bundled clerks); every result
 and `hello` then report it as `"clerk_stage"`.
 
-| Combination | Default | With `allow_unmeasured = true` |
-|---|---|---|
-| Blessed | runs, every result says `"measured": true` | same |
-| Unblessed (unmeasured, unknown, or code that no longer matches its declared version) | the core refuses to start and audits `core.refused` | runs, and every result and audit entry says `"measured": false` with the reason |
+| Combination | Default | With `allow_unmeasured = true` | With `allow_mismatched = true` |
+|---|---|---|---|
+| Blessed | runs, every result says `"measured": true` | same | same |
+| Unmeasured (never measured, or a server setup the core did not verify) | the core refuses to start and audits `core.refused` | runs, and every result and audit entry says `"measured": false` with the reason | still refused |
+| Fingerprint mismatch (door, pack, or clerk code that no longer matches its declared version) | the core refuses to start and audits `core.refused` with reason `"fingerprint mismatch"` | still refused | runs, and every result and audit entry says `"measured": false` with the reason |
 
 The shipped table lists two measured combinations (2026-12-04), both with door 0.1.0 and the
 `messaging` pack 0.1.0:
@@ -332,10 +334,11 @@ AppImage) is an open packaging decision.
 ## Ceilings (stated, not hidden)
 
 - Degraded mode is not out-of-band (see above).
-- `allow_unmeasured` is one switch. Mounting `triage` (never measured) needs it, and it then also
-  lets a door whose code no longer matches its declared version run; each result still says
-  `"measured": false` with the reason. Pack sets are not measured as sets: each pack's result
-  reports its own combination.
+- Two switches, neither implies the other. Mounting `triage` (never measured) needs
+  `allow_unmeasured = true`. A door whose code no longer matches its declared version is a
+  fingerprint mismatch: it needs `allow_mismatched = true`, and `allow_unmeasured` alone no longer
+  admits it. Each result still says `"measured": false` with the reason. Pack sets are not measured
+  as sets: each pack's result reports its own combination.
 - A remote clerk is known only by its identity. A provider can change the model behind it unseen.
 - A crash loses events still queued for the writer: the window between append and group commit.
   Owner changes are flushed first.

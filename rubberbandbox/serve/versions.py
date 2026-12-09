@@ -65,6 +65,18 @@ def clerk_fingerprint(identity: str, weights: str | None = None) -> str:
     return "sha256:" + h.hexdigest()
 
 
+MISMATCH_REASONS = frozenset({
+    "door engine does not match its declared version",
+    "door engine unstamped",
+    "schema pack does not match its declared version",
+    "schema pack not in manifest",
+    "clerk does not match its declared version",
+    "clerk not in manifest",
+})
+"""Integrity failures: a fingerprint that does not match its declared version. Unlike a merely
+unmeasured combination, a mismatch never runs under `allow_unmeasured`; it needs `allow_mismatched`."""
+
+
 @dataclass(frozen=True)
 class Declaration:
     """What the core says about one (door, pack, clerk) combination, in every result."""
@@ -75,6 +87,11 @@ class Declaration:
     pack: str
     clerk: str
     clerk_stage: str | None = None  # the manifest's maturity label for this clerk, e.g. "beta"
+
+    @property
+    def mismatch(self) -> bool:
+        """Whether this declaration is an integrity failure (a fingerprint mismatch)."""
+        return self.reason in MISMATCH_REASONS
 
     def as_json(self) -> dict:
         out = {"measured": self.blessed, "reason": self.reason, "door": self.door, "pack": self.pack,
