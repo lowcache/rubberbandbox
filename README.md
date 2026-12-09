@@ -480,9 +480,10 @@ tests/                   unit, corpus, property, composition, manifests, registr
   - A forwarded "office" note inside a customer message moved a label from `availability` to
     `booking`. The gate has no text of that shape.
   - `need=booking` covers book, reschedule, cancel, skip and confirm.
-  - Both are known limits, with no retrain yet. A pre-registered run with a stronger agent will
-    show whether the schema needs splitting. If it does, the split and forwarded-note training
-    texts go into one retraining round.
+  - Both are known limits, with no retrain yet. A pre-registered run with a stronger agent
+    (Gemini 3.8 Flash) on the same labels also booked the confirmation. By its rule the schema
+    needs splitting, and the split goes into one retraining round with forwarded-note training
+    texts.
 - **Only the shipping weights are published.** Release `clerk-0.1.0` carries the 2B Q4_K_M GGUF.
   The training kit is in [training/](training/README.md): the rows as trained, the recipe, the GGUF
   build, the pinned environment, the logs and the checksums. Every other weight stays local in an
