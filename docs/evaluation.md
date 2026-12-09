@@ -120,7 +120,7 @@ The full record of every ruling, number and deviation is in
 
 ## Structural evidence
 
-**Structural evidence** (562 tests). GitHub Actions runs the whole suite under the flake's dev
+**Structural evidence** (563 tests). GitHub Actions runs the whole suite under the flake's dev
 shell on every push and fails the build if any test is skipped, so the bubblewrap box, proxy and MCP
 tests cannot silently drop out.
 - Property tests drive a *fully hostile* clerk and *fully hostile* hands, including hands spanning
