@@ -2,7 +2,7 @@
 set -uo pipefail
 
 usage() {
-    echo "usage: $0 BUNDLE [check.sh|hostile_env.sh]" >&2
+    echo "usage: $0 BUNDLE [check.sh|hostile_env.sh|launcher_sigterm.sh]" >&2
 }
 
 if [[ $# -lt 1 || $# -gt 2 ]]; then
@@ -13,7 +13,7 @@ fi
 
 BUNDLE_PATH="$1"
 CHECK="${2:-check.sh}"
-if [[ "$CHECK" != check.sh && "$CHECK" != hostile_env.sh ]]; then
+if [[ "$CHECK" != check.sh && "$CHECK" != hostile_env.sh && "$CHECK" != launcher_sigterm.sh ]]; then
     usage
     exit 2
 fi

@@ -61,8 +61,8 @@ REAL=$(python3 -c 'import socket,struct,sys; s=socket.socket(socket.AF_UNIX); s.
 echo "INFO pids launcher=$CORE core=$REAL"
 kill -TERM $CORE 2>/dev/null; for _ in $(seq 75); do kill -0 $CORE 2>/dev/null || break; sleep 0.2; done
 sleep 2
-if kill -0 "$REAL" 2>/dev/null; then echo "INFO launcher_sigterm core $REAL still alive after SIGTERM to the launcher $CORE"
-else echo "INFO launcher_sigterm core $REAL exited with the launcher"; fi
+if kill -0 "$REAL" 2>/dev/null; then echo "FAIL launcher_sigterm core $REAL still alive after SIGTERM to the launcher $CORE"; JUDGE=1
+else echo "PASS launcher_sigterm core $REAL exited with the launcher $CORE"; fi
 kill -TERM "$REAL" 2>/dev/null; for _ in $(seq 75); do kill -0 "$REAL" 2>/dev/null || break; sleep 0.2; done
 kill -0 "$REAL" 2>/dev/null && { kill -KILL "$REAL"; echo "FAIL core_stop core ignored SIGTERM"; JUDGE=1; } || echo "PASS core_stop"
 sleep 10

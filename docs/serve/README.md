@@ -298,18 +298,27 @@ asserts at evaluation that `llama-cpp` lands on the manifest's store path. The b
 fetched GGUF when stamping. Other systems build without a bundled clerk.
 
 For a host without Nix:
-`nix bundle --bundler github:NixOS/bundlers#toArx .#rbb` produces one self-extracting file (101 MB).
-It was verified on 2026-12-04 in a sandbox with no `/nix`, where a static busybox stood in for the
+`nix build .#rbb-arx` produces one self-extracting file. It is the bundle that
+`nix bundle --bundler github:NixOS/bundlers#toArx .#rbb` made, with the same pinned toolchain
+(nix-bundle `eff01593` on nixpkgs `61b7c44c`) and with signals fixed (below). That command
+produced the 2026-12-04 bundle (101 MB). It was verified on 2026-12-04 in a sandbox with no `/nix`, where a static busybox stood in for the
 host userland: `init`, `core`, a console grant, and `extract` through the arm all worked.
 
 The 101 MB figure is the 2026-12-04 package without a bundled clerk. The 2B bundle built from
 `c1fb411` is 1.49 GB. Its self-extractor needs `tar` and `bzip2` on the host. The first run unpacks
 it into `~/.cache` (112 s in the `c1fb411` container run); later runs start from the cache.
 
-**Stopping a core started from the bundle:** `SIGTERM` to the arx launcher's pid does not reach the
-core. The core and its `llama-server` keep running (observed 2026-12-08). Signal the core itself:
-it is the peer of the agent socket (`SO_PEERCRED`), and it takes its `llama-server` down with it.
-A supervisor that kills the whole process group or cgroup should also work, but that is untested.
+**Signals through the bundle:** `SIGTERM` to the launcher's pid reaches the program. A foreground
+core stops and takes its `llama-server` with it, and an arm stops. The core an arm spawned is
+detached on purpose and keeps serving.
+- **How:** every launcher layer `exec`s, so the launcher's pid ends as `nix-user-chroot`. The
+  program runs under `setpriv --pdeathsig TERM`, so it gets `SIGTERM` when `nix-user-chroot` dies.
+  `nix-user-chroot` forks the program and forwards no signal itself.
+- **Before (fixed 2026-12-09):** bundles made with `github:NixOS/bundlers#toArx`, including
+  `c1fb411`, orphaned the program.
+- **Ceiling:** if `nix-user-chroot` dies in the moment before the program sets its parent-death
+  signal, the program is orphaned. Signal the core itself in that case: it is the peer of the agent
+  socket (`SO_PEERCRED`).
 
 **Ceiling:** arx unpacks to `~/.cache` and runs through `nix-user-chroot`, which needs unprivileged
 user namespaces. Hosts that disable them cannot run it. It also maps only the standard top-level

@@ -3,8 +3,21 @@
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
   # The nixpkgs revision whose llama-cpp is the exact build the clerk gate ran against (b12110).
   inputs.nixpkgs-llama.url = "github:NixOS/nixpkgs/d4f25a3e562008648d45bcf2d70bcc7422cad84e";
+  # The arx bundle's toolchain, pinned to what `github:NixOS/bundlers#toArx` used for the bundles tested
+  # in the clean room (nix-bundle eff01593 on that flake's nixpkgs 61b7c44c).
+  inputs.nix-bundle = {
+    url = "github:nix-community/nix-bundle/eff01593f62794d458ec714090091419194ab64d";
+    flake = false;
+  };
+  inputs.nixpkgs-bundle.url = "github:NixOS/nixpkgs/61b7c44c4073f0b827768aff0049561b5110ea5a";
   outputs =
-    { nixpkgs, nixpkgs-llama, ... }:
+    {
+      nixpkgs,
+      nixpkgs-llama,
+      nix-bundle,
+      nixpkgs-bundle,
+      ...
+    }:
     let
       forAll = f: nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-linux" ] (s: f s nixpkgs.legacyPackages.${s});
       manifest = builtins.fromJSON (builtins.readFile ./rubberbandbox/serve/manifest.json);
@@ -25,7 +38,7 @@
     in
     {
       # Nix is the factory, never a runtime dependency: `rbb` is the stamped build; the bundle
-      # (`nix bundle .#rbb`) is the artifact for hosts without Nix.
+      # (`nix build .#rbb-arx`) is the artifact for hosts without Nix.
       packages = forAll (
         system: pkgs:
         let
@@ -62,6 +75,38 @@
             meta.mainProgram = "rbb";
           };
           default = rbb;
+          # toArx's bundle, with signals fixed. Its launcher ran the program through a subshell, two
+          # scripts and nix-user-chroot, none of which exec or forward a signal, so SIGTERM to the
+          # launcher's pid orphaned the program. Here every layer execs (the launcher's pid ends as
+          # nix-user-chroot), and the program gets SIGTERM when nix-user-chroot dies (setpriv
+          # --pdeathsig), since nix-user-chroot forks it and forwards nothing.
+          rbb-arx =
+            let
+              bpkgs = nixpkgs-bundle.legacyPackages.${system};
+              nb = import "${nix-bundle}/default.nix" { nixpkgs = bpkgs; };
+              startup = bpkgs.writeScript "startup" ''
+                #!/bin/sh
+                exec .${nb.nix-user-chroot}/bin/nix-user-chroot -n ./nix -- ${bpkgs.util-linuxMinimal}/bin/setpriv --pdeathsig TERM -- ${pkgs.lib.getExe rbb} "$@"
+              '';
+              arx = nb.makebootstrap {
+                drvToBundle = rbb;
+                targets = [ startup ];
+                startup = "exec .${builtins.unsafeDiscardStringContext startup} '\"$@\"'";
+              };
+            in
+            pkgs.runCommand "rubberbandbox-arx" { nativeBuildInputs = [ pkgs.python3 ]; } ''
+              python3 - ${arx} $out <<'EOF'
+              import shutil, sys
+              src, out = sys.argv[1:]
+              old, new = b'( . ../env && exec ../run "$@" )', b'. ../env && exec ../run "$@"'
+              with open(src, "rb") as f, open(out, "wb") as g:
+                  head = f.read(16384)
+                  assert head.count(old) == 1, "arx launcher changed: re-check the exec patch"
+                  g.write(head.replace(old, new))
+                  shutil.copyfileobj(f, g, 1 << 20)
+              EOF
+              chmod 0555 $out
+            '';
         }
         // pkgs.lib.optionalAttrs (bundled system) {
           clerk-gguf = gguf;

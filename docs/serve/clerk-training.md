@@ -936,6 +936,22 @@ was reproduced before acting on it:
   only exact copies (hash) are caught. No held-out text is that short today. Five training texts
   are (generic, such as "Prices?").
 
+### Mount test on the 2026-12-09 changes (PASS)
+
+- **Bundle:** built with `nix bundle --bundler github:NixOS/bundlers#toArx .#rbb` at `7987a4f`.
+  The package inside it is the same store path as a clean build of that commit
+  (`h2n8yvpc…-rubberbandbox-0.1.0`). Bundle store path `47fj3lh2…-rubberbandbox-arx`, sha256
+  `d0b76c10abe5…`, 1,422 MiB.
+- **Setup:** the same harness as run 4 (`cleanroom/mount_run.sh`): opencode 1.19.5 with every
+  built-in tool off, model `openrouter/google/gemini-3.5-flash-lite`, and a container with no `/nix`.
+- **Judge:** one new check, `clerk_beta`: the result the model received carries
+  `clerk_stage: "beta"`.
+- **Result: PASS on every check.** The model called only `rubberbandbox_extract`, on its own. The
+  answer came from the measured 2B with `clerk_stage: "beta"`, refs only (`V2`), and no raw number or
+  password in the fields or in the answer. The core and `llama-server` stopped. First run: 85 s
+  (incl. unpack); opencode 68 s.
+- **Launcher SIGTERM:** it still leaves the core running (known; see the open list).
+
 ### Open before launch (as of 2026-12-09)
 
 - **Claude Code mounted in the container.** It needs a Claude login inside the container, which
@@ -943,9 +959,30 @@ was reproduced before acting on it:
 - **The GitHub Actions workflow.** The harness is now in the repository; the workflow is not
   written yet.
 - **A full mutation run** to restate the count (199).
-- **The `SIGTERM` orphan** (launcher, not core). It is documented, with the workaround. A fix
-  means an admin `stop` operation or another bundler.
 - **The 181 GB scratch store** (unchanged: measure on the next clean build).
+
+### Launcher SIGTERM fixed (2026-12-09)
+
+- **Cause** (read from nix-bundle `eff01593` and confirmed in the container): no layer of the
+  `toArx` launcher passed a signal on.
+  - The arx header ran the program in a subshell.
+  - `run` and `startup` were scripts that did not `exec`.
+  - `nix-user-chroot` forks the program and only `waitpid`s (`main.cpp`).
+  - SIGTERM to the launcher's pid killed the launcher alone. Killing `nix-user-chroot` directly also
+    left the program running.
+- **Fix:** `packages.rbb-arx` in `flake.nix` builds the bundle from the same pinned toolchain:
+  - `run` and `startup` `exec`;
+  - the header's subshell is removed, by a checked patch that fails the build if the header changes;
+  - the program runs under `setpriv --pdeathsig TERM` (util-linux-minimal).
+  The `rubberbandbox` package inside is byte-identical to the one tested at `7987a4f`, and the
+  bundle is 1,494 MB.
+- **Test:** `cleanroom/launcher_sigterm.sh`.
+  - It failed on the `7987a4f` toArx bundle (2 FAIL: the foreground core and the arm both survived
+    their launcher's SIGTERM).
+  - It passes on the new bundle: the core stops with its `llama-server`, the arm stops, and the
+    core the arm spawned keeps serving, as designed.
+  - The rehearsal (14/14), the hostile-env check and the mount test (every check, now including a
+    `launcher_sigterm` check) all pass on the new bundle.
 
 ### Decisions open (owner)
 

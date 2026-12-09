@@ -59,6 +59,7 @@ if payload is not None:
     check("door_ok", payload.get("status") == "ok", f"status={payload.get('status')!r} reason={payload.get('reason')!r}")
     check("measured_2b", comb.get("measured") is True and comb.get("clerk") == WANT,
           f"measured={comb.get('measured')!r} clerk={comb.get('clerk')!r}")
+    check("clerk_beta", comb.get("clerk_stage") == "beta", f"clerk_stage={comb.get('clerk_stage')!r}")
     check("refs_only", bool(refs) and all(re.fullmatch(r"V\d+", r) for r in refs), f"refs={refs}")
     check("no_raw_in_fields", not any(s in raw for s in RAW) and "password" not in raw.lower(), "fields carry no raw number or password")
 answer = "\n".join(texts.values()).strip()

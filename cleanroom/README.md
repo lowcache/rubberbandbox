@@ -1,6 +1,6 @@
 # rbb cleanroom harness
 
-Three checks of the `rbb` arx bundle in a minimal `debian:trixie-slim` container with `/nix` absent and
+Four checks of the `rbb` arx bundle (`nix build .#rbb-arx`) in a minimal `debian:trixie-slim` container with `/nix` absent and
 no Nix or volnix files installed.
 
 **`check.sh`: the scripted rehearsal** (`./cleanroom/run.sh BUNDLE`)
@@ -16,9 +16,14 @@ no Nix or volnix files installed.
   is not vacuous) and stop there: `llama-server`'s environment is `PATH` only, its argv is the pinned
   one, it listens on loopback only, and the extract stays `measured: true`.
 
+**`launcher_sigterm.sh`: signals through the bundle** (`./cleanroom/run.sh BUNDLE launcher_sigterm.sh`)
+- SIGTERM to the launcher's pid stops a foreground core and its `llama-server`, and stops an arm;
+  the core an arm spawned keeps serving (detached by design).
+
 **`mount_run.sh`: model-driven mount** (`OPENROUTER_API_KEY=... ./cleanroom/mount_run.sh BUNDLE [MODEL]`)
 - A model in opencode (built-in tools off) decides on its own to call `extract` through the mounted
-  `rbb arm`; `mount_judge.py` reads the JSON events. Paid: one model call per run. Results go to
+  `rbb arm`; `mount_judge.py` reads the JSON events. The core must also stop on SIGTERM to its
+  launcher. Paid: one model call per run. Results go to
   `cleanroom/mount-out/` (ignored) unless `MOUNT_OUT` is set.
 
 Does NOT prove:
