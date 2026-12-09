@@ -954,8 +954,6 @@ was reproduced before acting on it:
 
 ### Open before launch (as of 2026-12-09)
 
-- **Claude Code mounted in the container.** It needs a Claude login inside the container, which
-  the owner provides.
 - **The GitHub Actions workflow.** The harness is now in the repository; the workflow is not
   written yet.
 - **A full mutation run** to restate the count (199).
@@ -983,6 +981,56 @@ was reproduced before acting on it:
     core the arm spawned keeps serving, as designed.
   - The rehearsal (14/14), the hostile-env check and the mount test (every check, now including a
     `launcher_sigterm` check) all pass on the new bundle.
+
+### Claude Code mount in the clean room (2026-12-09): PASS
+
+- **Bundle:** `nix build .#rbb-arx` at `a07b81f` (`mxk3ihk1…-rubberbandbox-arx`).
+- **CLI:** Claude Code 2.1.317 (pinned in `cleanroom/Dockerfile.claude`) in the Debian container with
+  no `/nix`.
+- **Model:** `claude-haiku-5-5`, the weakest model in use (the owner named Claude Code).
+- **Restrictions:** no built-in tool (`--tools ""`), the box as the only MCP server
+  (`--strict-mcp-config`), and only `mcp__rubberbandbox__extract` allowed.
+- **Auth:** the owner's OAuth token. The owner moved it out of the fish environment that day: it is
+  now a file-only sops secret (`/run/secrets/claude_code_oauth_token`, 0400). The runner reads it
+  through `CLAUDE_CODE_OAUTH_TOKEN_FILE` and passes it to the container by name only.
+- **Result: every check passed** (`cleanroom/claude_mount_run.sh`):
+  - the session offered the model only the box's tool;
+  - the model called extract on its own;
+  - the answer came from the measured 2B, with `clerk_stage: "beta"` and refs only (`V2`);
+  - no raw number or password appeared in the fields or the answer;
+  - the core stopped on SIGTERM to its launcher, and no `llama-server` was left;
+  - the token appears in no output file.
+
+  The model run took 19 s, 2 turns, $0.00105 by Claude Code's count. Haiku's answer flagged
+  "degraded mode" and "beta clerk" from the result and said it could not read the message text.
+- **The clean-room bar of 2026-12-08 is met in the container:**
+  - opencode and Claude Code both mounted;
+  - live extraction through the shipped clerk;
+  - the mismatched-GGUF and wrong-arguments refusals;
+  - the hostile `LLAMA_ARG_*` check.
+
+  Moving it to a GitHub Actions runner is still open.
+
+### The intermittent CI failure was the test harness (2026-12-09)
+
+- **Symptom:** `test_a_tunnel_streaming_one_way_is_not_idle` failed 6 of the last 16 CI runs, back
+  to 2026-11-27, always as "stream cut after 11 of 12 bytes". It also failed 1 in 40 locally with
+  every core busy.
+- **Cause:** `tests/proxy_harness.py`. `Proxy.connect_to` read the CONNECT reply with one
+  `recv(4096)` and kept only the status line. In that test the upstream speaks first. When the first
+  streamed byte reached the client before its read, it came in with the reply and was dropped.
+- **Shown:** a reproduction that delays the client's read before the reply. At 0.3 s the client
+  sees 10 bytes; at 0.5 s, 9. In every run the proxy delivered all 12. The proxy was never at fault.
+  The other tests that read a reply talk to echo upstreams, which stay silent until the client
+  sends, so they cannot race.
+- **Fix:** `read_reply` reads the reply head a byte at a time up to the blank line, so tunnel bytes
+  stay in the socket.
+- **Tests:**
+  - a regression test (a fake proxy writes the reply and three tunnel bytes at once): red before,
+    green after;
+  - the real test, with the read delayed 0 to 0.5 s: 12/12 every time;
+  - 60 runs under CPU load: 60 pass;
+  - suite: 563.
 
 ### Decisions open (owner)
 
