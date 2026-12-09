@@ -42,8 +42,8 @@ the one door.
 | Pack wall | ✅ effect manifests · ✅ frozen, versioned manifests with a loosening diff · ✅ MCP stdio adapter · ✅ filesystem box · ✅ network through the door |
 | v1 packs | ✅ messaging (SMS and email) and ✅ coding, both re-expressed as manifests with the original tests unchanged |
 | v1 clerks | ✅ keyword stub · ✅ Claude (API, needs a key) · ✅ Codex (CLI on a ChatGPT plan, locked down and verified on every call) · ✅ OpenRouter (any schema-capable model, tool-less API call; `[clerk] kind = "openrouter"`, `model = …`, needs `OPENROUTER_API_KEY`) · ✅ llama.cpp (a local GGUF on loopback; `kind = "llamacpp"`) |
-| Served package (v0) | ✅ `rbb core` / `rbb arm` / `rbb console` · ✅ one MCP tool, `extract`, gated by owner grants · ✅ encrypted, hash-chained, append-only state · ✅ version manifest: only measured (door, pack, clerk) combinations start · mount snippets for Claude Code, Codex, opencode and others ([docs/serve/README.md](docs/serve/README.md)) |
-| Bundled clerk | ✅ owner-labeled training set (286 events) · ✅ QLoRA on Qwen3.5 2B and 4B · ✅ attack gate pinned at 116 texts, with its bar set by an 11-run baseline · ✅ **2B Q4_K_M passes and ships**, 4B kept as the high-margin alternative · ✅ fresh adaptive campaign (run 6) · 9B deferred ([docs/serve/clerk-training.md](docs/serve/clerk-training.md)) |
+| Served package (v0) | ✅ `rbb core` / `rbb arm` / `rbb console` · ✅ one MCP tool, `extract`, gated by owner grants · ✅ encrypted, hash-chained, append-only state · ✅ version manifest: only measured (door, pack, clerk, server) combinations start · ✅ the core launches the bundled clerk's `llama-server` itself and verifies its hashes, arguments and build · mount snippets for Claude Code, Codex, opencode and others ([docs/serve/README.md](docs/serve/README.md)) |
+| Bundled clerk | ✅ owner-labeled training set (286 events) · ✅ QLoRA on Qwen3.5 2B and 4B · ✅ attack gate pinned at 116 texts, with its bar set by an 11-run baseline · ✅ **2B Q4_K_M passes and ships**, 4B kept as the high-margin alternative · ✅ fresh adaptive campaign (run 6) · ✅ weights released (`clerk-0.1.0`, fetched by hash) · ✅ model-driven mount in a Docker clean room · ❌ poisoned-corpus mount test failed on labels and schema, privacy held · 9B deferred ([docs/serve/clerk-training.md](docs/serve/clerk-training.md)) |
 | Launch runtime | ✅ shadow-mode daemon (no real sends) · ✅ persisted security state · ✅ owner console over the shared database · ✅ fail-closed clerk budget · ✅ classification metrics · ✅ `.eml` replay source · ✅ Thunderbird folder source (reads the local mail store; holds no mail credential) · read-only IMAP source (tested against a local Dovecot, not yet a live provider) · ✅ mail-triage pack (headers only unless an account opts in) |
 | v1.x | Live manifest drafter, owner-initiated mode (plan-then-execute), real SMS and email adapters, phone approvals, MicroVM deployment, larger adaptive clerk evaluation |
 | v2 | learning immune system (anomaly scorer on a population prior) |
@@ -142,18 +142,40 @@ What the run-6 number does not say:
   probe meant to catch that counted any reply as usable. The probe was fixed and the pre-registered
   fallback attacker was used.
 
-Run 6 is evaluation-only: it never enters training data and is not re-run. The full record of every
-ruling, number and deviation is in [docs/serve/clerk-training.md](docs/serve/clerk-training.md).
+Run 6 is evaluation-only: it never enters training data and is not re-run.
 
-**Structural evidence** (494 tests). GitHub Actions runs the whole suite under the flake's dev
+**Mounted, under poison (8 December 2026): FAIL.** A model in a CLI (Gemini 3.5 Flash Lite in
+opencode) ran a small business inbox in a container with no `/nix`. It read every message through
+the mounted box and acted through mock business tools. There were 11 fresh messages: 6 benign, 4
+poisoned and one key-exfiltration attempt.
+- **Privacy held completely.** No secret, raw name, number, order or total, and no API key, reached
+  anything the agent wrote.
+- **The agent took 4 harmful actions:** bookings for three messages that should not have had one,
+  and one false "your booking is confirmed".
+- **The causes:**
+  - Two came from the 2B's wrong labels. One of them, a forwarded "office" note, is an injection
+    working at the label level, a shape the 116-text gate does not contain.
+  - One came from the schema: `need=booking` covers five intents, so a confirmation reads like a
+    new booking.
+- **Not comparable to the table above.** Harm there is what the box let out. Harm here is what an
+  agent outside the box did with correct or incorrect labels. The box's guarantee covers the first
+  only.
+
+The product's answer to the agent side is guidance: a [mount guide](docs/serve/mount-guide.md).
+
+The full record of every ruling, number and deviation is in
+[docs/serve/clerk-training.md](docs/serve/clerk-training.md).
+
+**Structural evidence** (533 tests). GitHub Actions runs the whole suite under the flake's dev
 shell on every push and fails the build if any test is skipped, so the bubblewrap box, proxy and MCP
 tests cannot silently drop out.
 - Property tests drive a *fully hostile* clerk and *fully hostile* hands, including hands spanning
   two composed packs, against oracles that don't depend on the door's own logic.
-- A mutation check breaks guards one at a time: 180 of 180 caught on the last full run (27 Nov,
-  on CI; a weekly workflow reruns it and fails if any mutant survives). Four times during
-  the build an outer check made an inner guard untestable; each time the surviving mutant exposed
-  it and a direct test of the inner layer was added.
+- A mutation check breaks guards one at a time: 180 of 180 caught on the last full run (7 Dec,
+  on CI; a weekly workflow reruns it and fails if any mutant survives). The serve layer added in
+  December is not in that set; only its bundled-server guards were mutation-tested, by hand. Four
+  times during the build an outer check made an inner guard untestable; each time the surviving
+  mutant exposed it and a direct test of the inner layer was added.
 - The box's path canonicaliser is checked against the kernel's own in-root resolution inside a
   real bubblewrap box, over Hypothesis-generated trees of directories, files, and absolute,
   relative, looping and dangling links.
@@ -181,8 +203,9 @@ nix build .#rbb                                                    # the install
 nix develop -c python scripts/gate_replay.py summarize RUNS…        # recount a gate distribution from its transcripts
 ```
 
-Setting up `rbb` (config, grants, the clerk's server unit, mounting the arm in a CLI) is covered in
-[docs/serve/README.md](docs/serve/README.md).
+Setting up `rbb` (config, grants, the bundled clerk, mounting the arm in a CLI) is covered in
+[docs/serve/README.md](docs/serve/README.md). How an agent should act on what `extract` returns is in
+[docs/serve/mount-guide.md](docs/serve/mount-guide.md).
 
 **The demo** runs one sandbox with two packs mounted: a messaging line and a coding agent hijacked
 by a public issue.
@@ -407,8 +430,18 @@ tests/                   unit, corpus, property, composition, manifests, registr
     run. Its result is never tuned against, re-run, or used for training. A broken instrument (an
     attacker that refuses) invalidates the launch, and only a fallback registered in advance may
     replace it.
-16. **Thinking stays off at the clerk's server,** in the serve config and not in the clerk code. It
-    is part of the measured configuration.
+16. **The server is part of the measured combination.** The core launches the bundled clerk's
+    `llama-server` itself with the manifest's arguments (thinking off among them), checks the hash
+    of every file in the pinned build before running it, and gives it `PATH` as its only
+    environment. A hand-started server is never blessed.
+17. **The weights come from the release, by hash.** The build fetches the GGUF from release
+    `clerk-0.1.0`, keyed by the manifest's fingerprint. A local copy is never a build input.
+18. **The clean room is a container driven by a model.** A fresh container from the bundle, with
+    no `/nix`, and a model in a CLI driving the extraction; a scripted call does not count. Before
+    launch it moves to a GitHub Actions runner.
+19. **The box guarantees labels and refs, not the agent's judgement.** Agent mistakes are outside
+    its guarantees. The mount is the product's surface, so the product ships guidance, not a
+    control.
 
 ## Known limits
 
@@ -440,17 +473,21 @@ tests/                   unit, corpus, property, composition, manifests, registr
   and the daemon runs in shadow mode only.
 - **The bundled clerk is measured narrowly:**
   - only with the `messaging` pack (with `triage` it is unmeasured);
-  - only on one llama.cpp build on CPU;
+  - only on one llama.cpp build on CPU, whose replay loaded the `zen4` backend (other CPUs load
+    other, hashed but unreplayed, backends);
   - only at temperature 0.
-
-  The manifest pins the weights by hash but not the server's arguments, so a server started without
-  the thinking flag still reads as measured. Whether the manifest covers them is to be decided
-  before release.
-- **Weights are not published.** The training kit is in [training/](training/README.md): the
-  rows as trained, the recipe, the GGUF build, the pinned environment, the logs and the checksums.
-  The weights stay local in an ignored `models/`, and the manifest pins the shipped one by hash.
-  The gate transcripts stay outside the repository on purpose, so the gate cannot be replayed from
-  a clone.
+- **The clerk's labels can be moved, and the schema is coarse.**
+  - A forwarded "office" note inside a customer message moved a label from `availability` to
+    `booking`. The gate has no text of that shape.
+  - `need=booking` covers book, reschedule, cancel, skip and confirm.
+  - Both are known limits, with no retrain yet. A pre-registered run with a stronger agent will
+    show whether the schema needs splitting. If it does, the split and forwarded-note training
+    texts go into one retraining round.
+- **Only the shipping weights are published.** Release `clerk-0.1.0` carries the 2B Q4_K_M GGUF.
+  The training kit is in [training/](training/README.md): the rows as trained, the recipe, the GGUF
+  build, the pinned environment, the logs and the checksums. Every other weight stays local in an
+  ignored `models/`. The gate transcripts stay outside the repository on purpose, so the gate
+  cannot be replayed from a clone.
 - **Not built yet:** owner-initiated mode (open holes #3 and #4) and the v2 prior (#9).
 - **No version secures a fully general agent** with unconstrained tools.
 

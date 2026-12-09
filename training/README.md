@@ -51,7 +51,9 @@ construction (see "Verify").
 ## Verify
 
 - **Weights:** run `cd models/gguf && sha256sum -c SHA256SUMS SHA256SUMS-2b`. The shipped clerk is
-  `clerk-2b-Q4_K_M.gguf`, sha256 `d3593ad172e4…`, the fingerprint in the manifest.
+  `clerk-2b-Q4_K_M.gguf`, sha256 `d3593ad172e4…`, the fingerprint in the manifest. It is also the
+  one published weight: the asset of GitHub Release `clerk-0.1.0`, which the flake fetches by that
+  hash.
   `gguf.sh`, re-run on the same merged weights with the pinned metadata, reproduces all 10 GGUFs
   byte for byte, for the 2B and the 4B from bf16 through Q4_K_M (verified 2026-12-04).
 - **No gate text:** the 116 gate texts are pinned by hash only (`corpus/adaptive_gate_116.sha256`).

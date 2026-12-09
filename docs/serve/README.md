@@ -51,7 +51,7 @@ key = "file:/home/me/.config/rubberbandbox/keys/key"  # never inside state_dir
 socket = "/run/user/1000/rbb/agent.sock"
 admin_socket = "/run/user/1000/rbb/admin.sock"
 packs = ["messaging", "triage"]
-allow_unmeasured = true    # nothing is measured yet; every result says so
+allow_unmeasured = true    # the stub clerk is unmeasured; every result says so (kind = "bundled" is measured)
 [clerk]
 kind = "stub"              # or bundled | codex | openrouter (model = …) | claude | llamacpp (name, gguf, url)
 EOF
@@ -208,6 +208,17 @@ The arm gives a CLI a reader for untrusted text that it otherwise would not have
 filter the CLI's own native tools (shell, file read, web fetch), which never cross an MCP server.
 Total session coverage is the door plus the host's own controls.
 
+**Model-driven, in the clean room (2026-12-08):**
+- opencode 1.19.5 mounted the `c1fb411` bundle in a container with no `/nix`, with every built-in
+  tool off.
+- Its model (`gemini-3.5-flash-lite`) called `extract` on its own and got the measured 2B's answer.
+- Claude Code has not yet been mounted there.
+
+**Acting on the result:** the box guarantees labels and refs, not the agent's judgement.
+[mount-guide.md](mount-guide.md) gives the correct pattern: respect `requested_action`, never create
+or confirm a booking from `need=booking` alone, route complaints without settling them, and keep
+internal data out of replies.
+
 ## Versions and the measured table
 
 The manifest (`rubberbandbox/serve/manifest.json`) carries three version tracks:
@@ -281,8 +292,14 @@ For a host without Nix:
 It was verified on 2026-12-04 in a sandbox with no `/nix`, where a static busybox stood in for the
 host userland: `init`, `core`, a console grant, and `extract` through the arm all worked.
 
-The 2B bundle is 1.42 GB. Its self-extractor needs `tar` and `bzip2` on the host. The first run
-unpacks it into `~/.cache` (130 s in the 2026-12-07 rehearsal); later runs start from the cache.
+The 101 MB figure is the 2026-12-04 package without a bundled clerk. The 2B bundle built from
+`c1fb411` is 1.49 GB. Its self-extractor needs `tar` and `bzip2` on the host. The first run unpacks
+it into `~/.cache` (112 s in the `c1fb411` container run); later runs start from the cache.
+
+**Stopping a core started from the bundle:** `SIGTERM` to the arx launcher's pid does not reach the
+core. The core and its `llama-server` keep running (observed 2026-12-08). Signal the core itself:
+it is the peer of the agent socket (`SO_PEERCRED`), and it takes its `llama-server` down with it.
+A supervisor that kills the whole process group or cgroup should also work, but that is untested.
 
 **Ceiling:** arx unpacks to `~/.cache` and runs through `nix-user-chroot`, which needs unprivileged
 user namespaces. Hosts that disable them cannot run it. It also maps only the standard top-level
@@ -297,5 +314,10 @@ AppImage) is an open packaging decision.
 - A crash loses events still queued for the writer: the window between append and group commit.
   Owner changes are flushed first.
 - No idle exit: a spawned core runs until stopped.
+- The bundled clerk's labels can be moved by injected text. A forwarded "office" note inside a
+  customer message moved `availability` to `booking` (2026-12-08). The 116-text gate has no text of
+  that shape, so passing it says nothing about this one. `need=booking` also covers five intents
+  (book, reschedule, cancel, skip, confirm). Both are recorded in `clerk-training.md`, "Mount test:
+  poisoned corpus".
 - TPM sealing is systemd's (`LoadCredentialEncrypted=`). User-scoped `systemd-creds` was refused
   on the build host, so the user-mode TPM path is not offered.
