@@ -1,5 +1,5 @@
 {
-  description = "Rubber Sandbox reference implementation";
+  description = "RubberBandBox reference implementation";
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
   # The nixpkgs revision whose llama-cpp is the exact build the clerk gate ran against (b12110).
   inputs.nixpkgs-llama.url = "github:NixOS/nixpkgs/d4f25a3e562008648d45bcf2d70bcc7422cad84e";
@@ -73,6 +73,7 @@
                 "python -m rubberbandbox.serve.versions stamp rubberbandbox/serve/manifest.json";
             doCheck = false; # the suite runs in the devShell and CI
             meta.mainProgram = "rbb";
+            meta.license = pkgs.lib.licenses.asl20;
           };
           default = rbb;
           # toArx's bundle, with signals fixed. Its launcher ran the program through a subshell, two

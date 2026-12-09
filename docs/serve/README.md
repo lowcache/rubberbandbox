@@ -64,7 +64,7 @@ process tree does not take the shared core with it.
 
 **Degraded means:** the core runs as your uid, so an agent running as you could read the key file
 and reach the admin socket. Grants stay audited and tamper-evident, but they are not out-of-band.
-The core says `"mode": "degraded"` in every result and in its audit.
+Every result says `"core_mode": "degraded"`, and `hello` and the audit say `"mode": "degraded"`.
 
 ## Dedicated mode (out-of-band approvals)
 
@@ -126,10 +126,13 @@ kind = "bundled"
 By default, `kind = "bundled"` uses the manifest's shipping entry
 (`bundled:qwen3.5-2b-clerk-q4_k_m`), and the GGUF and `llama-server` shipped in the package
 (recorded at build time in `rubberbandbox/serve/bundle.json`). `url` is rejected for
-`kind = "bundled"`. Optional owner overrides `gguf`, `server` and `server_args` exist; any of them
-that differs from the measured pin makes the combination unblessed. `kind = "llamacpp"` (a server
-you start yourself at `url`) still works, and is always unblessed with reason
-`"server not launched by the core: arguments unverified"`.
+`kind = "bundled"`. Optional owner overrides exist. A `gguf` or `server_args` that differs from the
+measured pin makes the combination unblessed: it runs only with `allow_unmeasured = true`, and every
+result says so. A `server` binary that does not match the pin's file hashes and build is never
+executed: the core logs `clerk.server.failed` and starts no clerk server, so even with
+`allow_unmeasured = true` every extraction fails closed (uncertain). To run a `llama-server` build of
+your own, use `kind = "llamacpp"` (a server you start yourself at `url`); it is always unblessed with
+reason `"server not launched by the core: arguments unverified"`.
 
 The manifest's top-level `"servers"` table pins `"llama.cpp@b12110"`: `llama.cpp` 0.9.0, build
 12110, commit `cd959ba`, nixpkgs `d4f25a3e562008648d45bcf2d70bcc7422cad84e`, store path

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import queue
 import stat
@@ -331,8 +332,8 @@ class Policy:
             raise ValueError("grants need owner-typed kinds and destinations")
         if any(_parts(d) is None for d in dests):
             raise ValueError("grant destinations must be absolute, normal paths")
-        if not ttl > 0:
-            raise ValueError("ttl must be positive")
+        if not (math.isfinite(ttl) and ttl > 0):  # inf would mint a grant that never expires
+            raise ValueError("ttl must be positive and finite")
         with self._lock:
             gid = f"G{self.state.next_grant}"
             self._record("grant.mint", id=gid, kinds=sorted(kinds), dests=sorted(dests),

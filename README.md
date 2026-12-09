@@ -68,3 +68,7 @@ Full list: [docs/limits.md](docs/limits.md).
 
 - `rubberbandbox-design-spec-v0.5.md`: current doctrine, including the pack wall.
 - `rubberbandbox-design-spec-v0.4.md`, older specs: history.
+
+## License
+
+Apache-2.0: [LICENSE](LICENSE), [NOTICE](NOTICE).

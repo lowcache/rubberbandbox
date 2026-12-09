@@ -76,7 +76,13 @@ class CoreLink:
                     line = self._file.readline()
                     if not line:
                         raise ConnectionError("core closed the connection")
-                    return json.loads(line)
+                    try:
+                        reply = json.loads(line)
+                    except ValueError:
+                        reply = None
+                    if not isinstance(reply, dict):
+                        raise ConnectionError("core sent a malformed reply")
+                    return reply
                 except (OSError, ConnectionError):
                     self.close()
                     if attempt:
@@ -87,6 +93,15 @@ class CoreLink:
         if self._sock is not None:
             self._sock.close()
         self._sock = self._file = None
+
+
+def _object(value: object, what: str) -> dict:
+    """An absent JSON-RPC member is {}; any other non-object is invalid params (-32602), not a crash."""
+    if value is None:
+        return {}
+    if not isinstance(value, dict):
+        raise LookupError(f"{what} must be an object")
+    return value
 
 
 def tool_schema(packs: list[str]) -> dict:
@@ -118,7 +133,7 @@ class Arm:
         if mid is None:  # a notification: nothing to answer
             return None
         if method == "initialize":
-            asked = (msg.get("params") or {}).get("protocolVersion")
+            asked = _object(msg.get("params"), "params").get("protocolVersion")
             return {"protocolVersion": asked if asked in SUPPORTED else PROTOCOL,
                     "capabilities": {"tools": {"listChanged": False}},
                     "serverInfo": {"name": "rubberbandbox", "version": "0.1.0"},
@@ -128,10 +143,10 @@ class Arm:
         if method == "tools/list":
             return {"tools": [tool_schema(self.hello()["packs"])]}
         if method == "tools/call":
-            params = msg.get("params") or {}
+            params = _object(msg.get("params"), "params")
             if params.get("name") != "extract":
                 raise LookupError("unknown tool")
-            args = params.get("arguments") or {}
+            args = _object(params.get("arguments"), "arguments")
             reply = self.link.call("extract", {"source": args.get("source"), "pack": args.get("pack")})
             result = reply.get("result") if reply.get("ok") else {"status": "refused", "reason": reply.get("error", "core error")}
             result = {**result, "core_mode": self.hello()["mode"]}
@@ -146,7 +161,8 @@ class Arm:
             except json.JSONDecodeError:
                 self.send({"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "parse error"}})
                 continue
-            if not isinstance(msg, dict):
+            if not isinstance(msg, dict):  # batches included: this server takes one request per line
+                self.send({"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "invalid request"}})
                 continue
             try:
                 result = self.dispatch(msg)

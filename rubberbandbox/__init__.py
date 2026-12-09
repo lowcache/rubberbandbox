@@ -1,1 +1,1 @@
-"""Rubber Sandbox: a reference implementation of elastic, provenance-tracked agent sandboxing."""
+"""RubberBandBox: a reference implementation of elastic, provenance-tracked agent sandboxing."""

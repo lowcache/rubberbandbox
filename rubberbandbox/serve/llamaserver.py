@@ -452,7 +452,6 @@ class Server:
                 self._note("clerk.server.restart_failed", reason=str(exc))
                 failures += 1
                 continue
-            failures = 0
             try:
                 pin = self.live_pin()
             except ServerError as exc:
@@ -461,6 +460,8 @@ class Server:
                     bad = self._proc
                 if bad is not None:
                     _kill(bad)
+                failures += 1  # a child that fails verification backs off like one that fails to launch
                 continue
+            failures = 0
             self._note("clerk.server.start", pid=self.pid, port=self.port,
                        build=pin["build"], commit=pin["commit"], args=pin["args"])

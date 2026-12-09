@@ -127,9 +127,10 @@ tests cannot silently drop out.
   two composed packs, against oracles that don't depend on the door's own logic.
 - A mutation check breaks guards one at a time: 180 of 180 caught on the last full run (7 Dec,
   on CI; a weekly workflow reruns it and fails if any mutant survives). Nineteen were added on
-  9 Dec (stamp guard, stub, held-out pins, beta label), each caught in a subset run; the 199 have
-  not had a full run yet. The serve layer added in
-  December is not in that set; only its bundled-server guards were mutation-tested, by hand. Four
+  9 Dec (stamp guard, stub, held-out pins, beta label), each caught in a subset run. The 199 had one
+  full local run on 9 Dec (199/199, outside CI); the CI run is still owed. From the serve layer
+  added in December, 10 mutants are in the set (9 in `serve/versions.py`, 1 in `serve/core.py`);
+  its bundled-server guards were otherwise mutation-tested by hand. Four
   times during the build an outer check made an inner guard untestable; each time the surviving
   mutant exposed it and a direct test of the inner layer was added.
 - The box's path canonicaliser is checked against the kernel's own in-root resolution inside a

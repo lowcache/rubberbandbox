@@ -1,6 +1,6 @@
 # rbb cleanroom harness
 
-Four checks of the `rbb` arx bundle (`nix build .#rbb-arx`) in a minimal `debian:trixie-slim` container with `/nix` absent and
+Five checks of the `rbb` arx bundle (`nix build .#rbb-arx`) in a minimal `debian:trixie-slim` container with `/nix` absent and
 no Nix or volnix files installed.
 
 **`check.sh`: the scripted rehearsal** (`./cleanroom/run.sh BUNDLE`)
@@ -26,10 +26,14 @@ no Nix or volnix files installed.
   launcher. Paid: one model call per run. Results go to
   `cleanroom/mount-out/` (ignored) unless `MOUNT_OUT` is set.
 
+**`claude_mount_run.sh`: model-driven mount in Claude Code** (`CLAUDE_CODE_OAUTH_TOKEN_FILE=... ./cleanroom/claude_mount_run.sh BUNDLE [MODEL]`)
+- The same mount with Claude Code (`Dockerfile.claude`; default model `claude-haiku-5-5`): no built-in
+  tools, the box as the only MCP server, only `extract` allowed; `claude_mount_judge.py` judges it.
+  The token is read from an owner-only file and reaches the container by name only.
+
 Does NOT prove:
 - Clean host independence: the container shares the host Linux kernel and disables seccomp/apparmor
   for userns, so it is NOT "a machine that has never seen volnix".
-- Claude Code as the mounting CLI: only opencode has been mounted in the container.
 
 Not here on purpose: the poisoned-corpus harness. Its corpus and expected labels are held-out
 evaluation data (hashes pinned in `corpus/heldout_poison_2026-12-08.sha256`) and stay outside the

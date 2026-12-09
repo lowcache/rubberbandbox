@@ -11,27 +11,11 @@ import sys
 
 
 def _console(cfg, argv: list[str]) -> int:
-    op, rest = argv[0], argv[1:]
-    if op == "grant":
-        ttl = 3600.0
-        if "--ttl" in rest:
-            i = rest.index("--ttl")
-            ttl = float(rest[i + 1])
-            rest = rest[:i] + rest[i + 2:]
-        args = {"kinds": [rest[0]], "dests": rest[1:], "ttl": ttl}
-    elif op == "end":
-        args = {"id": rest[0]}
-    elif op in ("stiffen", "relax"):
-        args = {"cluster": rest[0]}
-    elif op == "verify":
-        anchors = []
-        if rest:
-            with open(rest[0]) as f:
-                anchors = [line.split()[:2] for line in f if line.strip()]
-        args = {"anchors": anchors}
-    elif op in ("grants", "head"):
-        args = {}
-    else:
+    try:
+        op, args = _console_args(argv)
+    except (IndexError, ValueError):  # a missing or malformed argument: usage, not a traceback
+        op = None
+    if op is None:
         print(__doc__, file=sys.stderr)
         return 2
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
@@ -48,7 +32,36 @@ def _console(cfg, argv: list[str]) -> int:
     return 0 if reply.get("ok") else 1
 
 
+def _console_args(argv: list[str]) -> tuple[str | None, dict]:
+    op, rest = argv[0], argv[1:]
+    if op == "grant":
+        ttl = 3600.0
+        if "--ttl" in rest:
+            i = rest.index("--ttl")
+            ttl = float(rest[i + 1])
+            rest = rest[:i] + rest[i + 2:]
+        if len(rest) < 2:
+            raise IndexError("grant needs a kind and at least one destination")
+        return op, {"kinds": [rest[0]], "dests": rest[1:], "ttl": ttl}
+    if op == "end":
+        return op, {"id": rest[0]}
+    if op in ("stiffen", "relax"):
+        return op, {"cluster": rest[0]}
+    if op == "verify":
+        anchors = []
+        if rest:
+            with open(rest[0]) as f:
+                anchors = [line.split()[:2] for line in f if line.strip()]
+        return op, {"anchors": anchors}
+    if op in ("grants", "head"):
+        return op, {}
+    return None, {}
+
+
 def main(argv: list[str]) -> int:
+    if argv[:1] in (["-h"], ["--help"]):
+        print(__doc__)
+        return 0
     if len(argv) < 3 or argv[1] != "--config" or argv[0] not in ("init", "core", "arm", "console"):
         print(__doc__, file=sys.stderr)
         return 2

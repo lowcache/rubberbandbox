@@ -26,6 +26,9 @@ def _colorize(line: str) -> str:
 
 
 def main(argv: list[str]) -> int:
+    if argv[:1] in (["-h"], ["--help"]):
+        print(__doc__)
+        return 0
     cmd = argv[0] if argv else "attacks"
     if cmd in {"digest", "pending", "quarantine", "approve", "deny", "stiffen", "queue", "sample", "label", "metrics", "reset-cursor"}:
         from rubberbandbox.console import main as console_main
@@ -112,16 +115,23 @@ def main(argv: list[str]) -> int:
         from rubberbandbox.demo import run
 
         clerk = None
-        if "--clerk" in argv:
+        try:
+            name = argv[argv.index("--clerk") + 1] if "--clerk" in argv else None
+            pace = float(argv[argv.index("--pace") + 1]) if "--pace" in argv else 0.0
+        except (IndexError, ValueError):
+            print(__doc__)
+            return 2
+        if name is not None:
             from rubberbandbox.packs.messaging import CLERK_GUIDE, SCHEMA
 
-            name = argv[argv.index("--clerk") + 1]
-            if name == "codex":
+            if name == "claude":
+                from rubberbandbox.clerks.claude import ClaudeClerk as Clerk
+            elif name == "codex":
                 from rubberbandbox.clerks.codex import CodexClerk as Clerk
             else:
-                from rubberbandbox.clerks.claude import ClaudeClerk as Clerk
+                print(f"unknown clerk {name!r}: claude | codex")
+                return 2
             clerk = Clerk(SCHEMA, CLERK_GUIDE)
-        pace = float(argv[argv.index("--pace") + 1]) if "--pace" in argv else 0.0
         out = (lambda line: print(_colorize(line))) if sys.stdout.isatty() else print
         return 1 if run(clerk, out=out, pace=pace)["leaked"] else 0
     if cmd in ("clean", "adversarial"):
@@ -130,6 +140,9 @@ def main(argv: list[str]) -> int:
         if "--clerk" in argv:
             from rubberbandbox.packs.messaging import CLERK_GUIDE, SCHEMA
 
+            if argv.index("--clerk") + 1 >= len(argv):
+                print(__doc__)
+                return 2
             name = argv[argv.index("--clerk") + 1]
             if name == "claude":
                 from rubberbandbox.clerks.claude import ClaudeClerk as Clerk

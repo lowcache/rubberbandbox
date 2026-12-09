@@ -178,6 +178,9 @@ def _refuse_changed_under_measured(stamped: dict) -> None:
 def main(argv: list[str]) -> int:
     from .door import PACKS
 
+    if argv[:1] in (["-h"], ["--help"]):
+        print(__doc__)
+        return 0
     if len(argv) >= 2 and argv[0] == "stamp":
         gguf = dict(a.split("=", 1) for a in argv[2:] if "=" in a)
         packs = {n: (p.schema, p.guide) for n, p in PACKS.items()}
