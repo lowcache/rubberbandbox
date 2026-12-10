@@ -42,6 +42,11 @@ jobs:
           path: ${{ runner.temp }}/rbb-pip-cache
           key: ${{ steps.pip-key.outputs.key }}
 
+      # A restored cache belongs to the runner user; the core refuses server files the container user does not own.
+      - name: Give the restored pip cache to the container user (uid 1000)
+        run: |
+          if [ -d "$RUNNER_TEMP/rbb-pip-cache" ]; then sudo chown -R 1000:1000 "$RUNNER_TEMP/rbb-pip-cache"; fi
+
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
