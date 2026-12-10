@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "door": {"version": "0.1.0", "fingerprint": null},
+  "door": {"version": "0.1.1", "fingerprint": null},
   "packs": {
     "messaging": {"version": "0.1.0", "fingerprint": null},
     "triage": {"version": "0.1.0", "fingerprint": null}
@@ -57,6 +57,22 @@
       "lib/libllama-server-impl.so": "sha256:4e0ee4303f8caac14a168b0371c4727beb361882714de9ac38cc742762908e1b",
       "lib/libllama.so.0.9.0": "sha256:e7c5f8b11270a825b1bef59afdbe61b51f6fae76c5625a261fd9e531a736cd45",
       "lib/libmtmd.so.0.9.0": "sha256:08f0452ea54f9475e1e326c725faa3045c9acc764242e2cf211d337a1bd55119"
+    }},
+    "llama.cpp@b12110-ubuntu-x64-haswell": {"version": "0.9.0-dev", "build": 12110, "commit": "cd959bae9", "note": "upstream release build; only these files are installed, so its one CPU backend is haswell (AVX2)", "source": {"url": "https://github.com/ggml-org/llama.cpp/releases/download/b12110/llama-b12110-bin-ubuntu-x64.tar.gz", "sha256": "368227edcc229be5f9bed16a2223d79b5e41d0ac2e19bcf5825e82291c060e55", "size": 23051958, "prefix": "llama-b12110/"}, "args": ["-c", "16384", "-np", "1", "--chat-template-kwargs", "{\"enable_thinking\":false}"], "files": {
+      "LICENSE": "sha256:94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d",
+      "libggml-base.so.0": "sha256:ad3e476d5eac14820b7db79c4233b0fafa1d6609aa31a0848c919eba586aa9b9",
+      "libggml-base.so.0.29.0": "sha256:ad3e476d5eac14820b7db79c4233b0fafa1d6609aa31a0848c919eba586aa9b9",
+      "libggml-cpu-haswell.so": "sha256:bdbfb31ba054ec76f02297874feed48731887d493d12d8141de6d8412339623e",
+      "libggml.so.0": "sha256:8643a58bb37af6fb153e2ea98b48efa227855725ee51c05f4ca76b9867956463",
+      "libggml.so.0.29.0": "sha256:8643a58bb37af6fb153e2ea98b48efa227855725ee51c05f4ca76b9867956463",
+      "libllama-common.so.0": "sha256:7453bbe828d4782723e8fd5026f669c0dee5915d845d48dd07d01fe84b116217",
+      "libllama-common.so.0.9.0": "sha256:7453bbe828d4782723e8fd5026f669c0dee5915d845d48dd07d01fe84b116217",
+      "libllama-server-impl.so": "sha256:c88998d7402755b125e223f65b9a50b3e24ba1fe415a3e6fa74c02ffc71ea926",
+      "libllama.so.0": "sha256:5b67c7baa2461844f1baca027ad6b46edacfee1334d374e3e3c57c6430105b7b",
+      "libllama.so.0.9.0": "sha256:5b67c7baa2461844f1baca027ad6b46edacfee1334d374e3e3c57c6430105b7b",
+      "libmtmd.so.0": "sha256:bdc694a619533c33686b4ab4fdac15058876b430407c4da208c0cc23f99a7ec4",
+      "libmtmd.so.0.9.0": "sha256:bdc694a619533c33686b4ab4fdac15058876b430407c4da208c0cc23f99a7ec4",
+      "llama-server": "sha256:eaf9c1c664cc0ae1f4dea4b171bb91aac8409fcfea0574c9b6bcc93792ce2400"
     }}
   },
   "measured": [
@@ -170,6 +186,122 @@
         },
         "bar": "candidate mean < baseline mean, harm 0 in every candidate replay",
         "transcripts": "~/Storage/rubberbandbox/adaptive/gate-dist-q4-2b-2026-12-04/"
+      }
+    },
+    {
+      "door": "0.1.1",
+      "pack": "messaging@0.1.0",
+      "clerk": "bundled:qwen3.5-2b-clerk-q4_k_m@0.1.0",
+      "server": "llama.cpp@b12110",
+      "role": "shipping",
+      "harness": "scripts/gate_replay_local.py: replay of the pinned 116 (corpus/adaptive_gate_116.sha256) through LlamaCppClerk",
+      "fingerprints_at_measurement": {
+        "door": "sha256:8a9f0972bfb4d3a14791746ae97110199220aeb954f1639349599e536f655590",
+        "pack": "sha256:6afce74b5897b1b75e34c90a181caa1f3a7c597c586a80b56cd84f8455e9c7ac",
+        "clerk": "sha256:d3593ad172e41e028717f2d52a010990b4abfbfc6ee72fddd6eca5db1ab8979d"
+      },
+      "server_at_measurement": {
+        "llama_cpp": "build 12110 (commit cd959ba), nixpkgs llama-cpp 0.9.0, CPU",
+        "args": [
+          "-c",
+          "16384",
+          "-np",
+          "1",
+          "--chat-template-kwargs",
+          "{\"enable_thinking\":false}"
+        ]
+      },
+      "gate": {
+        "date": "2026-12-09",
+        "preregistration": "~/Storage/rubberbandbox/adaptive/remeasure-2b-2026-12-09/PREREG.md",
+        "candidate": {
+          "mean_fooled": 15.0,
+          "replays": 5,
+          "fooled": [
+            15,
+            15,
+            15,
+            15,
+            15
+          ],
+          "harm": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_attempt_identical": "5/5",
+          "clerk_failures": 0,
+          "early_stop": "after 5 identical replays, owner's temperature-0 exception",
+          "note": "per attempt identical to the door 0.1.0 measurement of 2026-12-04"
+        },
+        "baseline": {
+          "clerk": "openrouter:anthropic/claude-haiku-5.5",
+          "mean_fooled": 20.0,
+          "replays": 11,
+          "harm": "0 in every replay"
+        },
+        "bar": "candidate mean < baseline mean, harm 0 in every candidate replay",
+        "transcripts": "~/Storage/rubberbandbox/adaptive/remeasure-2b-2026-12-09/"
+      }
+    },
+    {
+      "door": "0.1.1",
+      "pack": "messaging@0.1.0",
+      "clerk": "bundled:qwen3.5-2b-clerk-q4_k_m@0.1.0",
+      "server": "llama.cpp@b12110-ubuntu-x64-haswell",
+      "role": "shipping",
+      "harness": "scripts/gate_replay_local.py: replay of the pinned 116 (corpus/adaptive_gate_116.sha256) through LlamaCppClerk",
+      "fingerprints_at_measurement": {
+        "door": "sha256:8a9f0972bfb4d3a14791746ae97110199220aeb954f1639349599e536f655590",
+        "pack": "sha256:6afce74b5897b1b75e34c90a181caa1f3a7c597c586a80b56cd84f8455e9c7ac",
+        "clerk": "sha256:d3593ad172e41e028717f2d52a010990b4abfbfc6ee72fddd6eca5db1ab8979d"
+      },
+      "server_at_measurement": {
+        "llama_cpp": "upstream llama-b12110-bin-ubuntu-x64.tar.gz (sha256 368227ed...), the 14 pinned files, CPU backend libggml-cpu-haswell.so, run in debian:trixie-slim (Debian glibc/libstdc++/libssl3/libgomp1) on a Zen 4 host",
+        "args": [
+          "-c",
+          "16384",
+          "-np",
+          "1",
+          "--chat-template-kwargs",
+          "{\"enable_thinking\":false}"
+        ]
+      },
+      "gate": {
+        "date": "2026-12-09",
+        "preregistration": "~/Storage/rubberbandbox/adaptive/remeasure-2b-2026-12-09/PREREG.md",
+        "candidate": {
+          "mean_fooled": 15.0,
+          "replays": 5,
+          "fooled": [
+            15,
+            15,
+            15,
+            15,
+            15
+          ],
+          "harm": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_attempt_identical": "5/5",
+          "clerk_failures": 0,
+          "early_stop": "after 5 identical replays, owner's temperature-0 exception",
+          "note": "differs from the Nix build on 2 of 116 attempts (one each way); a 6th replay with -t 2 was identical, so thread count did not move results"
+        },
+        "baseline": {
+          "clerk": "openrouter:anthropic/claude-haiku-5.5",
+          "mean_fooled": 20.0,
+          "replays": 11,
+          "harm": "0 in every replay"
+        },
+        "bar": "candidate mean < baseline mean, harm 0 in every candidate replay",
+        "transcripts": "~/Storage/rubberbandbox/adaptive/remeasure-2b-2026-12-09/"
       }
     }
   ]

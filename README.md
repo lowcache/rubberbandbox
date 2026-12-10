@@ -22,11 +22,20 @@ Prompt injection cannot be filtered out reliably, so RubberBandBox does not try 
 
 ## Quickstart
 
+No Nix needed (Linux x86_64 with AVX2, glibc 2.34+, `libssl3`, `libgomp1`):
+
 ```sh
-nix build .#rbb       # installable CLI: rbb init | core | arm | console
-nix build .#rbb-arx   # one self-extracting file for hosts without Nix (needs user namespaces, tar, bzip2)
+pipx install git+https://github.com/lowcache/rubberbandbox   # PyPI release pending
+rbb clerk install     # fetches and hash-checks the clerk GGUF (~1.3 GB) and the pinned llama-server
+```
+
+With Nix (reproducible builds, and the dev shell):
+
+```sh
+nix build .#rbb       # installable CLI: rbb init | core | arm | console | clerk
+nix build .#rbb-arx   # one self-extracting file (needs user namespaces, tar, bzip2)
 nix develop -c python -m rubberbandbox.cli demo   # narrated walk-through, offline
-nix develop -c python -m pytest -q                # full suite (563 tests)
+nix develop -c python -m pytest -q                # full suite (646 tests)
 ```
 
 Setup, grants, and mounting the arm: [docs/serve/README.md](docs/serve/README.md). How an agent should act on `extract` results: [docs/serve/mount-guide.md](docs/serve/mount-guide.md). Library and research commands: [docs/development.md](docs/development.md).
@@ -50,7 +59,7 @@ Fooled occasionally, harmed never, interrupted sometimes. *Harm* is anything the
 - **One door, one invariant.** Every egress crosses the same check: approval, grant, lane receipt, or public read. Anything else fails closed.
 - **A small society.** A quarantined clerk reads, hands act by reference, deterministic bones route, and the door re-checks last.
 - **Effect manifests.** Each tool declares one effect class and a role for each argument. Unknown tools need approval per call.
-- **Real servers in an allowlist box.** MCP servers run under bubblewrap, and their paths, writes and network all cross the door.
+- **Real servers in an allowlist box (Python library, needs Nix).** Third-party MCP servers run under bubblewrap with only their Nix store closure mounted, and their paths, writes and network all cross the door. `rbb` does not use it.
 
 Details: [docs/architecture.md](docs/architecture.md). Design decisions: [docs/decisions.md](docs/decisions.md).
 

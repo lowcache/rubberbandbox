@@ -42,12 +42,18 @@ SOCK_BASE="/tmp/rbb-${UID_NUM}"
 mkdir -p "$BIN_DIR" "$WORK" "$INBOX"
 mkdir -p -m 0700 "$KEYS" "$SOCK_BASE"
 
-if [[ ! -f "$HOME_DIR/rbb" ]]; then
-    die bundle_copy "missing bind-mounted bundle at $HOME_DIR/rbb"
+if [[ -n "${RBB_BIN:-}" ]]; then  # a pip/pipx install (pip_run.sh) instead of the arx bundle
+    BIN="$RBB_BIN"
+    [[ -x "$BIN" ]] || die rbb_bin "RBB_BIN is not executable: $BIN"
+    pass rbb_bin "using installed $BIN"
+else
+    if [[ ! -f "$HOME_DIR/rbb" ]]; then
+        die bundle_copy "missing bind-mounted bundle at $HOME_DIR/rbb"
+    fi
+    cp "$HOME_DIR/rbb" "$BIN" || die bundle_copy "failed to copy bundle"
+    chmod 0755 "$BIN" || die bundle_copy "failed to chmod bundle"
+    pass bundle_copy "copied to $BIN"
 fi
-cp "$HOME_DIR/rbb" "$BIN" || die bundle_copy "failed to copy bundle"
-chmod 0755 "$BIN" || die bundle_copy "failed to chmod bundle"
-pass bundle_copy "copied to $BIN"
 
 make_key() {
     local path="$1"
@@ -368,13 +374,13 @@ with open(out_path, "r+b") as fh:
     fh.seek(-1, os.SEEK_END)
     fh.write(bytes([b[0] ^ 0xFF]))
 print(found)
-' "$HOME_DIR/.cache" "$TAMPERED_GGUF" 2>"$WORK/gguf_find.err")"; then
+' "${RBB_GGUF_ROOT:-$HOME_DIR/.cache}" "$TAMPERED_GGUF" 2>"$WORK/gguf_find.err")"; then
     run_negative_case "neg_gguf" '["messaging"]' "[clerk]
 kind = \"bundled\"
 gguf = \"$TAMPERED_GGUF\"" "clerk does not match"
     rm -f "$TAMPERED_GGUF"
 else
-    fail neg_gguf "could not locate shipped GGUF under $HOME_DIR/.cache: $(cat "$WORK/gguf_find.err")"
+    fail neg_gguf "could not locate shipped GGUF under ${RBB_GGUF_ROOT:-$HOME_DIR/.cache}: $(cat "$WORK/gguf_find.err")"
 fi
 
 # 6b. Negative: server_args override (-c 8192 instead of measured 16384).

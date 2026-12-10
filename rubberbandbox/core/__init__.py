@@ -1,4 +1,4 @@
-"""Public API of the Rubber Sandbox core. Packs import from here and nowhere else."""
+"""Public API of the RubberBandBox core. Packs import from here and nowhere else."""
 
 from .approvals import Digest, DigestConfig, DigestEntry
 from .casefile import AirlockViolation, CaseFile, EnumField, IntField, RefList, Schema, TypedRefs

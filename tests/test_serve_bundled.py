@@ -402,7 +402,8 @@ def test_the_child_gets_no_llama_or_loader_env(home, monkeypatch):
     assert all("PATH" in r and not any(k.startswith(("LLAMA_", "LD_", "GGML_")) for k in r) for r in runs)
 
 
-def test_load_bundle_defaults():
+def test_load_bundle_defaults(tmp_path, monkeypatch):
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
     assert load_bundle("/nonexistent/rbb-bundle.json") == {"llama_server": None, "gguf": {}}
     assert load_bundle() == {"llama_server": None, "gguf": {}}
 
@@ -411,15 +412,22 @@ def test_load_bundle_defaults():
 
 def test_shipped_manifest_blesses_2b_only_with_the_server_pin():
     m = versions.load(ROOT / "rubberbandbox/serve/manifest.json")
-    assert set(m["servers"]) == {"llama.cpp@b12110"}
+    assert set(m["servers"]) == {"llama.cpp@b12110", "llama.cpp@b12110-ubuntu-x64-haswell"}
     pin = m["servers"]["llama.cpp@b12110"]
     assert (pin["version"], pin["build"], pin["commit"]) == ("0.9.0", 12110, "cd959ba")
     assert pin["nixpkgs"] == "d4f25a3e562008648d45bcf2d70bcc7422cad84e"
     assert pin["store_path"] == "/nix/store/wwckhddihwfcvyicpv33i2r2hadl22x4-llama-cpp-0.9.0"
     assert pin["nar_hash"] == "sha256-YtEsc6eEI8H+0YDzekC93lklu8pnAXN9EZ7bBh7d2B4="
     assert pin["args"] == PIN_ARGS
+    pf = m["servers"]["llama.cpp@b12110-ubuntu-x64-haswell"]
+    assert (pf["version"], pf["build"], pf["commit"]) == ("0.9.0-dev", 12110, "cd959bae9")
+    assert "store_path" not in pf  # the path-free pin: verified by directory, not store
+    assert set(pf["files"]) >= {"llama-server", "libllama.so.0", "libllama.so.0.9.0"}
+    assert pf["args"] == PIN_ARGS
     bundled = [e for e in m["measured"] if e["clerk"].startswith("bundled:")]
-    assert bundled and all(e["server"] == "llama.cpp@b12110" for e in bundled)
+    assert bundled and all(e["server"] in m["servers"] for e in bundled)
+    door = m["door"]["version"]  # the current door is measured on both pinned builds
+    assert {e["server"] for e in bundled if e["door"] == door and e["role"] == "shipping"} == set(m["servers"])
     assert all("server_at_measurement" in e for e in bundled)  # history kept
     stamped = versions.stamp(m, {n: (p.schema, p.guide) for n, p in PACKS.items()})
     assert stamped["servers"] == m["servers"]  # stamp leaves the servers alone

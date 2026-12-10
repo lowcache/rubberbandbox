@@ -145,6 +145,17 @@ regular file under the store path's `bin/` and `lib/` (43 files: `llama-server`,
 context for a single message; the measured 13k-token attack fits it. Both bundled measured entries
 carry `"server": "llama.cpp@b12110"`; a bundled clerk measured without a server is never blessed.
 
+The table pins a second build, `"llama.cpp@b12110-ubuntu-x64-haswell"` (`llama.cpp` 0.9.0-dev,
+build 12110, commit `cd959bae9`): the upstream release tarball, with no `store_path`. A pin without
+a store path is verified by directory instead: the binary's name must be one of the pinned `files`,
+the directory holding it must hold exactly the pinned file set (no more, no fewer), every file must
+be owned by the core's uid or root and writable by neither group nor others, every file — symlinks
+resolved — must stay inside that directory and hash as pinned, and the `--version` build and commit
+must match. The core tries each measured `server` entry for the clerk in manifest order and runs the
+first whose pin verifies. `llama-server` dlopens every `libggml-` backend library found in its
+executable's directory and in its working directory, so it runs with the core's state directory as
+its working directory: nothing the caller's working directory holds can reach the child that way.
+
 Before blessing the combination, the core verifies, in this order:
 
 - binary `realpath` inside the pinned store path;
@@ -330,6 +341,18 @@ user namespaces. Hosts that disable them cannot run it. It also maps only the st
 directories (`/home`, `/etc`, `/tmp`, …), so config, state and sources must live under one of them.
 Choosing a userns-free artifact (for example a Python wheel plus a pinned `sqlcipher3`, or an
 AppImage) is an open packaging decision.
+
+### Installing the clerk without Nix
+
+Install the package with `pipx install rubberbandbox` and then fetch the bundled clerk with
+`rbb clerk install`. It downloads and verifies against `manifest.json` the shipping clerk's GGUF
+(~1.3 GB for `clerk-2b-Q4_K_M.gguf`) and the pinned upstream `llama.cpp` b12110 tarball (~23 MB),
+keeping only the 14 pinned files (`llama-server`, shared libraries, and `LICENSE`, leaving only the
+`haswell`/AVX2 CPU backend). Host requirements: Linux `x86_64` with AVX2, `glibc >= 2.34`,
+`libstdc++` with `GLIBCXX_3.4.30`, `libssl3`, and `libgomp1`. Files go under
+`$XDG_DATA_HOME/rubberbandbox` (`~/.local/share/rubberbandbox` by default, or `--data-dir DIR`):
+server files in `<data_dir>/llama.cpp@b12110-ubuntu-x64-haswell/`, weights in
+`<data_dir>/gguf/<gguf file name>`, and the resolved paths in `<data_dir>/bundle.json`.
 
 ## Ceilings (stated, not hidden)
 

@@ -193,7 +193,7 @@ MUTANTS = {
   'stamp refusal still writes': ('rubberbandbox/serve/versions.py', '            print(f"stamp refused: {exc}", file=sys.stderr)\n            return 1\n', '            stamped = load(argv[1])\n'),
   'mismatch runs under allow_unmeasured': ('rubberbandbox/serve/core.py', '            refused = {p: d.reason for p, d in self.declarations.items() if not d.blessed\n                       and ((d.mismatch and not cfg.allow_mismatched)\n                            or (not d.mismatch and not cfg.allow_unmeasured))}\n', '            refused = {p: d.reason for p, d in self.declarations.items() if not d.blessed\n                       and not cfg.allow_unmeasured}\n'),
   'llamacpp kind masks a door mismatch': ('rubberbandbox/serve/core.py', '                if cfg.clerk.get("kind") == "llamacpp" and not d.mismatch:\n', '                if cfg.clerk.get("kind") == "llamacpp":\n'),
-  'loud server refusal off': ('rubberbandbox/serve/core.py', '                self.log.flush()\n                raise versions.UnblessedError(f"bundled clerk server refused: {vreason}")\n', '                self.log.flush()\n'),
+  'loud server refusal off': ('rubberbandbox/serve/core.py', '                raise versions.UnblessedError(f"bundled clerk server refused: {first_reason}")\n', '                chosen = candidates[0]\n'),
   'allow_mismatched config key ignored': ('rubberbandbox/serve/core.py', '    for k in ("allow_unmeasured", "allow_mismatched", "spawn"):\n', '    for k in ("allow_unmeasured", "spawn"):\n'),
   'stub reads forwarded text': ('rubberbandbox/packs/messaging/clerk.py', '        own = own_words(text)', '        own = text'),
   'stub keeps quoted lines': ('rubberbandbox/packs/messaging/clerk.py', '    own = _QUOTED.sub("", text[: m.start()] if m else text)', '    own = text[: m.start()] if m else text'),
@@ -221,6 +221,15 @@ MUTANTS = {
   'cli demo accepts unknown clerk': ('rubberbandbox/cli.py', '            else:\n                print(f"unknown clerk {name!r}: claude | codex")\n                return 2\n            clerk = Clerk(SCHEMA, CLERK_GUIDE)\n        out =', '            else:\n                from rubberbandbox.clerks.claude import ClaudeClerk as Clerk\n            clerk = Clerk(SCHEMA, CLERK_GUIDE)\n        out ='),
   'cli demo parse errors traceback': ('rubberbandbox/cli.py', '        except (IndexError, ValueError):\n            print(__doc__)\n            return 2', '        except (IndexError, ValueError):\n            raise'),
   'pack set always all measured': ('rubberbandbox/serve/core.py', '"all_measured": all(d.blessed for d in self.declarations.values())}', '"all_measured": True}'),
+  'stamp_tree does nothing': ('rubberbandbox/serve/versions.py', 'def stamp_tree(root: str | Path) -> None:\n    """Stamp root/rubberbandbox/serve/manifest.json in place using code and packs under root."""\n    root_dir = Path(root).resolve()\n', 'def stamp_tree(root: str | Path) -> None:\n    return None\n    root_dir = Path(root).resolve()\n'),
+  'installer skips tarball hash check': ('rubberbandbox/serve/install.py', 'if _sha256_file(tar_tmp) != plan.tar_sha256:', 'if False:'),
+  'installer drops tar data filter': ('rubberbandbox/serve/install.py', 'filter="data"', 'filter="fully_trusted"'),
+  'installer extracts unpinned tarball members': ('rubberbandbox/serve/install.py', '            if rel in pinned_files:', '            if rel:'),
+  'path-free exact file set check off': ('rubberbandbox/serve/llamaserver.py', '    if seen != set(files):\n        return "server directory holds files the pin does not name"\n', '    if False:  # exact-set check off\n        return "server directory holds files the pin does not name"\n'),
+  'path-free owner-only check off': ('rubberbandbox/serve/llamaserver.py', '        elif st.st_mode & 0o022:\n            return "server files are writable by others"\n', '        elif False:  # owner-only check off\n            return "server files are writable by others"\n'),
+  'server candidate selection uses only the first entry': ('rubberbandbox/serve/core.py', '                for ref, cpin in candidates:\n', '                for ref, cpin in candidates[:1]:\n'),
+  'launched server keeps the caller working directory': ('rubberbandbox/serve/llamaserver.py', '                                    cwd=os.path.dirname(os.path.abspath(self.log_path)))\n', '                                    cwd=None)\n'),
+  'core grant ttl allows infinity': ('rubberbandbox/core/grants.py', '        if not (math.isfinite(ttl) and ttl > 0):  # NaN would store NULL; inf would never expire', '        if not ttl > 0:  # mutant'),
 }
 PYTEST = [sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider"]
 # Baseline: if the unmutated suite fails, every mutant would count as caught.

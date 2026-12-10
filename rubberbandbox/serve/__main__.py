@@ -1,6 +1,7 @@
 """rbb init|core|arm --config PATH
 rbb console --config PATH grant extract /abs/path [--ttl SECONDS] | end G<n> | stiffen /abs/path
-                         | relax /abs/path | grants | head | verify [ANCHORS_FILE]"""
+                         | relax /abs/path | grants | head | verify [ANCHORS_FILE]
+rbb clerk install [--data-dir DIR]"""
 
 from __future__ import annotations
 
@@ -58,10 +59,35 @@ def _console_args(argv: list[str]) -> tuple[str | None, dict]:
     return None, {}
 
 
+def _clerk(argv: list[str]) -> int:
+    if not argv or argv[0] != "install":
+        if argv[:1] in (["-h"], ["--help"]):
+            print(__doc__)
+            return 0
+        print(__doc__, file=sys.stderr)
+        return 2
+    rest = argv[1:]
+    if rest in (["-h"], ["--help"]):
+        print(__doc__)
+        return 0
+    data_dir: str | None = None
+    if len(rest) == 2 and rest[0] == "--data-dir" and rest[1]:
+        data_dir = rest[1]
+    elif len(rest) == 1 and rest[0].startswith("--data-dir=") and rest[0].split("=", 1)[1]:
+        data_dir = rest[0].split("=", 1)[1]
+    elif rest:
+        print(__doc__, file=sys.stderr)
+        return 2
+    from .install import install
+    return install(data_dir=data_dir)
+
+
 def main(argv: list[str]) -> int:
     if argv[:1] in (["-h"], ["--help"]):
         print(__doc__)
         return 0
+    if argv[:1] == ["clerk"]:
+        return _clerk(argv[1:])
     if len(argv) < 3 or argv[1] != "--config" or argv[0] not in ("init", "core", "arm", "console"):
         print(__doc__, file=sys.stderr)
         return 2

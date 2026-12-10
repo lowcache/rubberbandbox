@@ -16,6 +16,7 @@ import os
 import re
 import signal
 import socket
+import stat
 import subprocess
 import threading
 import time
@@ -32,17 +33,29 @@ def load_bundle(path: str | Path | None = None) -> dict:
     """Owner/mill defaults: {"llama_server": path|null, "gguf": {id: path}}.
 
     A missing or unreadable file is the same as an empty one: no defaults.
+    When path is None, merge the package bundle.json over $XDG_DATA_HOME/rubberbandbox/bundle.json.
     """
-    default: dict = {"llama_server": None, "gguf": {}}
-    try:
-        data = json.loads(Path(path or Path(__file__).with_name(BUNDLE_FILENAME)).read_text())
-    except (OSError, ValueError):
-        return default
-    if not isinstance(data, dict):
-        return default
-    gguf = data.get("gguf")
-    return {"llama_server": data.get("llama_server"),
-            "gguf": dict(gguf) if isinstance(gguf, dict) else {}}
+    def _read(target: Path) -> dict:
+        default: dict = {"llama_server": None, "gguf": {}}
+        try:
+            data = json.loads(target.read_text())
+        except (OSError, ValueError):
+            return default
+        if not isinstance(data, dict):
+            return default
+        gguf = data.get("gguf")
+        return {"llama_server": data.get("llama_server"),
+                "gguf": dict(gguf) if isinstance(gguf, dict) else {}}
+
+    if path is not None:
+        return _read(Path(path))
+    pkg = _read(Path(__file__).with_name(BUNDLE_FILENAME))
+    xdg = os.environ.get("XDG_DATA_HOME") or str(Path.home() / ".local" / "share")
+    user = _read(Path(xdg) / "rubberbandbox" / BUNDLE_FILENAME)
+    return {
+        "llama_server": pkg["llama_server"] if pkg["llama_server"] is not None else user["llama_server"],
+        "gguf": {**user["gguf"], **pkg["gguf"]},
+    }
 
 
 def _parse_version(text: str) -> tuple[int | None, str | None]:
@@ -85,8 +98,77 @@ def _verify_files(binary: str, root: str, files: object) -> str | None:
     return None
 
 
+def _pinned_dir_entries(root: str) -> tuple[set[str], set[str]]:
+    """(plain entries, subdirectories) under root, relative paths, links not followed."""
+    plain, dirs = set(), set()
+    for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+        for name in (*dirnames, *filenames):
+            full = os.path.join(dirpath, name)
+            try:
+                st = os.lstat(full)
+            except OSError:
+                continue  # vanished mid-walk: the hash check below refuses
+            (dirs if stat.S_ISDIR(st.st_mode) else plain).add(os.path.relpath(full, root))
+    return plain, dirs
+
+
+def _verify_path_free(path: str, pin: dict) -> str | None:
+    """A pin without store_path: the binary's own directory holds exactly the pinned files."""
+    root = os.path.realpath(os.path.dirname(os.path.abspath(path))) + "/"
+    real = os.path.realpath(path)
+    files = pin.get("files")
+    if not isinstance(files, dict) or not files:
+        return "server pin has no file hashes"
+    rel = real[len(root):] if real.startswith(root) else ""
+    if "/" in rel or rel not in files:
+        return "server binary is not hashed in the pin"
+    seen, dirs = _pinned_dir_entries(root)
+    if seen != set(files):
+        return "server directory holds files the pin does not name"
+    for d in dirs:  # a subdirectory is only a container for pinned content
+        if not any(f == d or f.startswith(d + "/") for f in seen):
+            return "server directory holds files the pin does not name"
+    me = os.getuid()
+    for full in [root] + [root + key for key in sorted(files)]:
+        try:
+            st = os.lstat(full)
+        except OSError:
+            continue  # gone: the hash check below refuses
+        if st.st_uid != me and st.st_uid != 0:
+            return "server files are writable by others"
+        if stat.S_ISLNK(st.st_mode):
+            # A link itself is always 0777: the owner check above still applies,
+            # and its target must be owner-only too.
+            try:
+                tst = os.stat(full)
+            except OSError:
+                continue  # dangling: the hash check below refuses
+            if (tst.st_uid != me and tst.st_uid != 0) or tst.st_mode & 0o022:
+                return "server files are writable by others"
+        elif st.st_mode & 0o022:
+            return "server files are writable by others"
+    reason = _verify_files(real, root, files)
+    if reason is not None:  # hashes first: never execute bits the pin does not name
+        return reason
+    try:
+        proc = subprocess.run([path, "--version"], stdin=subprocess.DEVNULL, env=_child_env(),
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=10,
+                              cwd=os.path.dirname(real))
+    except (OSError, subprocess.TimeoutExpired):
+        return "server binary failed to report its version"
+    if proc.returncode != 0:
+        return "server binary failed to report its version"
+    out = (proc.stdout or b"") + b"\n" + (proc.stderr or b"")
+    build, commit = _parse_version(out.decode("utf-8", errors="replace"))
+    if build != pin.get("build") or commit != pin.get("commit"):
+        return "server build does not match the measured build"
+    return None
+
+
 def verify_binary(path: str, pin: dict) -> str | None:
     """Static check that path is the measured binary. None, else a fixed reason."""
+    if "store_path" not in pin:  # path-free pin; a present but malformed store path is refused below
+        return _verify_path_free(path, pin)
     store = pin.get("store_path")
     if not isinstance(store, str) or not store or store == "/":
         return "server pin has no store path"
@@ -98,7 +180,8 @@ def verify_binary(path: str, pin: dict) -> str | None:
         return reason
     try:
         proc = subprocess.run([path, "--version"], stdin=subprocess.DEVNULL, env=_child_env(),
-                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=10)
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=10,
+                              cwd=os.path.dirname(real))
     except (OSError, subprocess.TimeoutExpired):
         return "server binary failed to report its version"
     if proc.returncode != 0:
@@ -347,7 +430,8 @@ class Server:
 
         try:
             proc = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=self._logf, env=_child_env(),
-                                    stderr=subprocess.STDOUT, preexec_fn=_die_with_parent)
+                                    stderr=subprocess.STDOUT, preexec_fn=_die_with_parent,
+                                    cwd=os.path.dirname(os.path.abspath(self.log_path)))
         except OSError as exc:
             raise ServerError("server failed to start") from exc
         try:

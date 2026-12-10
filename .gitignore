@@ -10,3 +10,6 @@ result
 
 # clean-room mount test results (mount_run.sh default MOUNT_OUT)
 cleanroom/mount-out/
+build/
+dist/
+*.egg-info/

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass
 
 from .labels import Value
@@ -54,8 +55,8 @@ class GrantBook:
         bad = [d for d in destinations if d.startswith("/") and _parts(d) is None]
         if bad:
             raise ValueError(f"path grants must be absolute and normal: {bad}")
-        if ttl <= 0:
-            raise ValueError("ttl must be positive")
+        if not (math.isfinite(ttl) and ttl > 0):  # NaN would store NULL; inf would never expire
+            raise ValueError("ttl must be positive and finite")
         cur = self.store.db.execute(
             "INSERT INTO grants (kinds, dests, expires_at) VALUES (?,?,?)",
             (json.dumps(sorted(kinds)), json.dumps(sorted(destinations)), now + ttl),

@@ -1,0 +1,16 @@
+# Clean room for the install path without Nix: Debian, pipx, and the host libraries the upstream llama-server needs.
+FROM debian:trixie-slim
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends python3 pipx ca-certificates procps libgomp1 libssl3t64 \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd -m -u 1000 -U -s /bin/bash tester \
+    && mkdir -p /home/tester/cleanroom /home/tester/.local/share/rubberbandbox /home/tester/.local/state /home/tester/.local/bin \
+    && chown -R tester:tester /home/tester/cleanroom /home/tester/.local  # a cache volume must not leave ~/.local root-owned
+
+COPY --chown=tester:tester check.sh mcp_drive.py /home/tester/cleanroom/
+RUN chmod 0755 /home/tester/cleanroom/check.sh /home/tester/cleanroom/mcp_drive.py
+
+ENV HOME=/home/tester PATH=/home/tester/.local/bin:/usr/local/bin:/usr/bin:/bin
+USER tester
+WORKDIR /home/tester

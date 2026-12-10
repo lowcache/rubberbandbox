@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -134,8 +135,13 @@ def check(manifest: dict, *, door_fp: str, pack: str, pack_fp: str, clerk_id: st
         return decl("schema pack does not match its declared version" if pentry else "schema pack not in manifest")
     if centry is None or centry.get("fingerprint") != clerk_fp:
         return decl("clerk does not match its declared version" if centry else "clerk not in manifest")
+    want_ref = server.get("ref") if isinstance(server, dict) else None
+    triple_seen = False
     for m in manifest.get("measured", []):
         if (m.get("door"), m.get("pack"), m.get("clerk")) == (dv, pv, cv):
+            triple_seen = True
+            if want_ref is not None and m.get("server") != want_ref:
+                continue  # the live pin names its build: only that entry counts
             ref = m.get("server")
             if not ref:
                 if centry is not None and centry.get("bundled"):
@@ -150,6 +156,8 @@ def check(manifest: dict, *, door_fp: str, pack: str, pack_fp: str, clerk_id: st
             if list(server.get("args") or []) != list(want.get("args") or []):
                 return decl("server arguments do not match the measured arguments")
             return decl("measured")
+    if want_ref is not None and triple_seen:
+        return decl("server build does not match the measured build")
     return decl("combination not measured")
 
 
@@ -216,6 +224,32 @@ def main(argv: list[str]) -> int:
         return 0
     print(__doc__, file=sys.stderr)
     return 2
+
+
+def stamp_tree(root: str | Path) -> None:
+    """Stamp root/rubberbandbox/serve/manifest.json in place using code and packs under root."""
+    root_dir = Path(root).resolve()
+    manifest = root_dir / "rubberbandbox" / "serve" / "manifest.json"
+    code = "\n".join([
+        "import pathlib, sys",
+        "root = pathlib.Path(sys.argv[1])",
+        "sys.path.insert(0, str(root))",
+        "import rubberbandbox",
+        "f = getattr(rubberbandbox, '__file__', None)",
+        "got = pathlib.Path(f).resolve().parent if f else None",
+        "want = root / 'rubberbandbox'",
+        "if got != want:",
+        "    raise SystemExit(f'imported {got}, expected {want}')",
+        "from rubberbandbox.serve.versions import main",
+        "raise SystemExit(main(['stamp', sys.argv[2]]))",
+    ])
+    proc = subprocess.run(
+        [sys.executable, "-I", "-c", code, str(root_dir), str(manifest)],
+        capture_output=True,
+        text=True,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(proc.stderr.strip() or proc.stdout.strip() or f"stamp_tree failed ({proc.returncode})")
 
 
 if __name__ == "__main__":

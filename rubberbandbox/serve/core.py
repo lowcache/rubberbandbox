@@ -237,31 +237,46 @@ class Core:
             raise ConfigError("bundled clerk needs a name: no shipping entry in the manifest")
         ident = f"bundled:{name}"
         centry = manifest.get("clerks", {}).get(ident)
-        entry = next((m for m in manifest.get("measured", [])
-                      if centry is not None and m.get("clerk") == f"{ident}@{centry.get('version')}"), None)
-        ref = entry.get("server") if entry else None
-        pin = manifest.get("servers", {}).get(ref) if ref else None
+        servers = manifest.get("servers", {})
+        candidates: list[tuple[str, dict]] = []
+        if centry is not None:
+            want_clerk = f"{ident}@{centry.get('version')}"
+            for m in manifest.get("measured", []):
+                if m.get("clerk") == want_clerk:
+                    cpin = servers.get(m.get("server"))
+                    if m.get("server") and isinstance(cpin, dict):
+                        candidates.append((m["server"], cpin))
         bundle = load_bundle()
         gguf = clerk_cfg.get("gguf") or bundle["gguf"].get(ident, bundle["gguf"].get(name))
         if not gguf:
             raise ConfigError("bundled clerk needs its gguf weights")
         binary = clerk_cfg.get("server") or bundle.get("llama_server")
-        args = list(clerk_cfg.get("server_args") or (pin["args"] if pin else []))
         live: dict | None = None
-        vreason: str | None = None
-        if pin is not None:
-            vreason = "no server binary configured" if not binary else verify_binary(binary, pin)
-            if vreason is not None:
-                self.log.append("clerk.server.failed", reason=vreason)
+        override: str | None = None
+        if candidates:
+            chosen: tuple[str, dict] | None = None
+            first_reason: str | None = "no server binary configured" if not binary else None
+            if binary:
+                for ref, cpin in candidates:
+                    reason = verify_binary(binary, cpin)
+                    if reason is None:
+                        chosen = (ref, cpin)
+                        break
+                    if first_reason is None:  # the refusal reports the first candidate
+                        first_reason = reason
+            if chosen is None:
+                assert first_reason is not None
+                self.log.append("clerk.server.failed", reason=first_reason)
                 self.log.flush()
-                raise versions.UnblessedError(f"bundled clerk server refused: {vreason}")
-        run = (pin is not None and vreason is None) or (pin is None and cfg.allow_unmeasured and binary)
-        if run:
+                raise versions.UnblessedError(f"bundled clerk server refused: {first_reason}")
+            ref, pin = chosen
+            args = list(clerk_cfg.get("server_args") or pin.get("args") or [])
             server = Server(binary, gguf, args, os.path.join(cfg.state_dir, "clerk-server.log"),
                             pin=pin, audit=self._server_audit)
             try:
                 server.start()
                 live = server.live_pin()
+                live["ref"] = ref
             except ServerError as exc:
                 self.log.append("clerk.server.failed", reason=str(exc))
                 server.stop()
@@ -269,7 +284,22 @@ class Core:
                 self._clerk_server = server
                 self.log.append("clerk.server.start", pid=server.pid, port=server.port,
                                 build=live["build"], commit=live["commit"], args=live["args"])
-        override = None if pin is not None else "clerk not measured with a server"
+        else:
+            args = list(clerk_cfg.get("server_args") or [])
+            override = "clerk not measured with a server"
+            if cfg.allow_unmeasured and binary:
+                server = Server(binary, gguf, args, os.path.join(cfg.state_dir, "clerk-server.log"),
+                                pin=None, audit=self._server_audit)
+                try:
+                    server.start()
+                    live = server.live_pin()
+                except ServerError as exc:
+                    self.log.append("clerk.server.failed", reason=str(exc))
+                    server.stop()
+                else:
+                    self._clerk_server = server
+                    self.log.append("clerk.server.start", pid=server.pid, port=server.port,
+                                    build=live["build"], commit=live["commit"], args=live["args"])
         built = {p: (LlamaCppClerk(PACKS[p].schema, PACKS[p].guide, url_provider=self._server_url),
                      ident, gguf) for p in cfg.packs}
         return built, live, override

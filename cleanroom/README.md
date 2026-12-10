@@ -1,7 +1,8 @@
 # rbb cleanroom harness
 
-Five checks of the `rbb` arx bundle (`nix build .#rbb-arx`) in a minimal `debian:trixie-slim` container with `/nix` absent and
-no Nix or volnix files installed.
+Five checks of the `rbb` arx bundle (`nix build .#rbb-arx`) and one of the install path without Nix
+(`pip_run.sh`), each in a minimal `debian:trixie-slim` container with `/nix` absent and no Nix or volnix
+files installed.
 
 **`check.sh`: the scripted rehearsal** (`./cleanroom/run.sh BUNDLE`)
 - `rbb init`, `rbb arm` (auto-spawning `rbb core` and `llama-server`), `rbb console grant`, and MCP
@@ -30,6 +31,12 @@ no Nix or volnix files installed.
 - The same mount with Claude Code (`Dockerfile.claude`; default model `claude-haiku-5-5`): no built-in
   tools, the box as the only MCP server, only `extract` allowed; `claude_mount_judge.py` judges it.
   The token is read from an owner-only file and reaches the container by name only.
+
+**`pip_run.sh`: the install path without Nix** (`./cleanroom/pip_run.sh WHEEL [CACHE_DIR]`)
+- In `debian:trixie-slim` with no `/nix`: `pipx install` the wheel, `rbb clerk install` (real downloads,
+  hash-checked), then `check.sh` against the installed `rbb` (`RBB_BIN`). The extract must come back
+  `measured: true` on the upstream build, and every negative must refuse. `CACHE_DIR` keeps the
+  downloads between runs; the installer re-verifies them.
 
 Does NOT prove:
 - Clean host independence: the container shares the host Linux kernel and disables seccomp/apparmor

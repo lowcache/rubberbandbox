@@ -53,7 +53,7 @@ def blessed_manifest(path: Path, *, measured: bool = True, clerk: str = "stub:ke
     m = versions.stamp(m, {n: (p.schema, p.guide) for n, p in PACKS.items()})
     m["clerks"].setdefault(clerk, {"version": "0", "fingerprint": versions.clerk_fingerprint(clerk)})
     if measured:
-        m["measured"] = [{"door": "0.1.0", "pack": "messaging@0.1.0", "clerk": f"{clerk}@0", "harness": "test"}]
+        m["measured"] = [{"door": m["door"]["version"], "pack": "messaging@0.1.0", "clerk": f"{clerk}@0", "harness": "test"}]
     path.write_text(json.dumps(m))
     return str(path)
 
@@ -276,7 +276,7 @@ def test_the_repo_code_still_matches_every_measured_fingerprint():
 
 def test_stamp_refuses_changed_door_code_under_a_measured_version(monkeypatch):
     monkeypatch.setattr(versions, "door_fingerprint", lambda root=versions.ROOT: "sha256:" + "1" * 64)
-    with pytest.raises(versions.StampError, match="door 0.1.0"):
+    with pytest.raises(versions.StampError, match=r"door \S+ was measured as"):
         versions.stamp(_shipped(), _packs())
 
 

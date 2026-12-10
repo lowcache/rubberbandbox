@@ -272,3 +272,12 @@ def test_core_never_labels_unauthenticated_content_public(env):
     sb.receive(InboundEvent("web", False, "o", "d1", "hello", clock()))
     labels = {v.label for v in (sb.store.get(f"V{i}") for i in range(1, 50)) if v and v.source.startswith("web")}
     assert labels == {EXTERNAL_PRIVATE}
+
+
+@pytest.mark.parametrize("ttl", [float("inf"), float("nan"), 0, -1])
+def test_grant_ttl_must_be_positive_and_finite(ttl):
+    from rubberbandbox.core.grants import GrantBook
+
+    book = GrantBook(Store(":memory:"))
+    with pytest.raises(ValueError, match="positive and finite"):
+        book.mint(["send"], ["d0"], ttl, 100.0)

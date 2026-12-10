@@ -1050,3 +1050,30 @@ was reproduced before acting on it:
 Planned for the retrain's evaluation (brief task 6): two evaluations. One is the gate plus the
 forwarded class (box harm). The other is a re-run of the poisoned mount test on the new weights
 (agent harm).
+
+### Nix optional for users; door 0.1.1 re-measured on two builds (2026-12-09)
+
+- **Why:** users must not need Nix (owner, 2026-12-09); Nix stays the factory. Door 0.1.0 -> 0.1.1:
+  `core/grants.py` refuses a NaN or infinite grant TTL, and the `core` docstring names RubberBandBox.
+  Changed door code takes a new version and a new measurement.
+- **Second server build:** `llama.cpp@b12110-ubuntu-x64-haswell`, the upstream
+  `llama-b12110-bin-ubuntu-x64.tar.gz` (sha256 `368227ed…`), of which only 14 files are kept. With
+  only `libggml-cpu-haswell.so` present, the CPU backend is the same on every AVX2 machine. It runs from
+  the core's state directory: `llama-server` (both builds) loads every `libggml-*` library in its working
+  directory, shown with a probe library whose constructor ran.
+- **Pre-registered** (`remeasure-2b-2026-12-09/PREREG.md`, written before any replay): same protocol
+  as 2026-12-04; A = the Nix build on this host; B = the 14-file upstream build in `debian:trixie-slim`.
+- **Result (bar: mean < 20.0, harm 0 every replay): both pass.**
+  - A: 15, 15, 15, 15, 15; harm 0; per attempt identical to each other and to 2026-12-04, as predicted.
+  - B: 15, 15, 15, 15, 15; harm 0; per attempt identical to each other. It differs from A on 2 of 116
+    attempts (one each way). A sixth B replay with `-t 2` (informational) was identical: thread count
+    did not move results.
+  - Not checked: which CPU backend loaded inside the container (`/proc/PID/maps` was not readable from
+    the host). Outside a container, on this host, the 14 files map `libggml-cpu-haswell.so` (checked).
+- **Manifest:** two measured entries for door 0.1.1 (one per build), both `shipping`. The 4B is measured
+  only for door 0.1.0, so under 0.1.1 it is unmeasured until re-measured.
+- **Clean room without Nix** (`cleanroom/pip_run.sh`): `pipx install` of a wheel built from this tree,
+  then `rbb clerk install` (real downloads, 367 s), then the scripted rehearsal: extract
+  `measured: true` on build B, and every negative refused. No `/nix`, no extra privileges.
+- **Scope of "no Nix":** everything `rbb` does. The Python library's MCP-server box still reads the
+  Nix store for the boxed server's closure; `rbb` does not use it.
