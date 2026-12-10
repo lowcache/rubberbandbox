@@ -94,7 +94,7 @@ def _is_safe_rel(name: object) -> bool:
     return ".." not in name.replace("\\", "/").split("/")
 
 
-def _load_plan(manifest_path: Path) -> _InstallPlan | None:
+def _load_plan(manifest_path: Path, clerk_name: str | None = None) -> _InstallPlan | None:
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
@@ -108,22 +108,31 @@ def _load_plan(manifest_path: Path) -> _InstallPlan | None:
     if not isinstance(measured, list):
         _err("manifest has no measured list")
         return None
-    shipping = [m for m in measured if isinstance(m, dict) and m.get("role") == "shipping"]
-    if len({m.get("clerk") for m in shipping}) != 1:  # one entry per measured server, all for one clerk
-        _err("manifest must name exactly one shipping clerk")
+    door = manifest.get("door")
+    door_ver = door.get("version") if isinstance(door, dict) else None
+    if not isinstance(door_ver, str) or not door_ver:
+        _err("manifest has no door version")
         return None
-    clerk_spec = shipping[0].get("clerk")
-    if not isinstance(clerk_spec, str) or not clerk_spec:
-        _err("shipping entry has no clerk")
-        return None
-    clerk_id, sep, clerk_ver = clerk_spec.rpartition("@")
-    if not sep:
-        clerk_id, clerk_ver = clerk_spec, ""
+    if clerk_name is None:
+        shipping = [m for m in measured if isinstance(m, dict) and m.get("role") == "shipping"]
+        if len({m.get("clerk") for m in shipping}) != 1:  # one entry per measured server, all for one clerk
+            _err("manifest must name exactly one shipping clerk")
+            return None
+        clerk_spec = shipping[0].get("clerk")
+        if not isinstance(clerk_spec, str) or not clerk_spec:
+            _err("shipping entry has no clerk")
+            return None
+        clerk_id, sep, clerk_ver = clerk_spec.rpartition("@")
+        if not sep:
+            clerk_id, clerk_ver = clerk_spec, ""
+    else:  # the name as written in core.toml's [clerk] name; the "bundled:" prefix is optional
+        clerk_id = clerk_name if clerk_name.startswith("bundled:") else f"bundled:{clerk_name}"
+        clerk_ver = ""
 
     clerks = manifest.get("clerks")
     clerk_entry = clerks.get(clerk_id) if isinstance(clerks, dict) else None
     if not isinstance(clerk_entry, dict):
-        _err(f"shipping clerk {clerk_id!r} not found in manifest")
+        _err(f"bundled clerk {clerk_id!r} not found in manifest")
         return None
     version = clerk_entry.get("version")
     gguf_name = clerk_entry.get("gguf")
@@ -148,6 +157,12 @@ def _load_plan(manifest_path: Path) -> _InstallPlan | None:
     server_ref, srv = sourced[0]
     if not isinstance(server_ref, str) or not server_ref or "/" in server_ref or "\\" in server_ref or server_ref in (".", ".."):
         _err("invalid server reference in manifest")
+        return None
+    # Install only what the core would run measured: this clerk version, this door, this server build.
+    want = f"{clerk_id}@{version}"
+    if not any(isinstance(m, dict) and m.get("clerk") == want and m.get("door") == door_ver
+               and m.get("server") == server_ref for m in measured):
+        _err(f"clerk {want} has no measured entry for door {door_ver} on server {server_ref}; refusing to install it")
         return None
 
     source = srv["source"]
@@ -371,8 +386,9 @@ def install(
     *,
     fetch: Callable[[str, Path], None] | None = None,
     manifest_path: str | Path | None = None,
+    clerk: str | None = None,
 ) -> int:
-    """Download, verify and install the shipping clerk's GGUF and pinned llama-server."""
+    """Download, verify and install a measured bundled clerk's GGUF (default: the shipping clerk) and pinned llama-server."""
     if platform.system() != "Linux" or platform.machine() not in {"x86_64", "AMD64"}:
         _err(f"unsupported platform {platform.system()} {platform.machine()}: requires Linux x86_64")
         return 2
@@ -381,7 +397,7 @@ def install(
         return 2
 
     mpath = Path(manifest_path) if manifest_path is not None else _DEFAULT_MANIFEST
-    plan = _load_plan(mpath)
+    plan = _load_plan(mpath, clerk)
     if plan is None:
         return 2
 
@@ -475,5 +491,9 @@ def install(
     print(f"installed server: {server_bin}")
     print(f"installed clerk weights ({plan.clerk_id}): {final_gguf}")
     print(f"wrote user bundle: {target_dir / BUNDLE_FILENAME}")
-    print("core.toml needs only [clerk] kind = \"bundled\"; server and gguf lines are not needed (the core reads the user bundle)")
+    if clerk is None:
+        print("core.toml needs only [clerk] kind = \"bundled\"; server and gguf lines are not needed (the core reads the user bundle)")
+    else:
+        name = plan.clerk_id.removeprefix("bundled:")
+        print(f"core.toml needs [clerk] kind = \"bundled\" and name = \"{name}\"; server and gguf lines are not needed (the core reads the user bundle)")
     return 0

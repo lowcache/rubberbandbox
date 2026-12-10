@@ -45,3 +45,7 @@ Does NOT prove:
 Not here on purpose: the poisoned-corpus harness. Its corpus and expected labels are held-out
 evaluation data (hashes pinned in `corpus/heldout_poison_2026-12-08.sha256`) and stay outside the
 repository.
+
+CI: `.github/workflows/cleanroom.yml` builds the arx with Nix and the wheel with pinned `build`, then runs
+`check.sh`, `hostile_env.sh`, `launcher_sigterm.sh` and `pip_run.sh` on every push to `main`. The two paid
+model mounts run only on manual dispatch, with secrets from the protected `cleanroom-models` environment.

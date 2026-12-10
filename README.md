@@ -35,8 +35,19 @@ With Nix (reproducible builds, and the dev shell):
 nix build .#rbb       # installable CLI: rbb init | core | arm | console | clerk
 nix build .#rbb-arx   # one self-extracting file (needs user namespaces, tar, bzip2)
 nix develop -c python -m rubberbandbox.cli demo   # narrated walk-through, offline
-nix develop -c python -m pytest -q                # full suite (646 tests)
+nix develop -c python -m pytest -q                # full suite (653 tests)
 ```
+
+### Choosing a clerk
+
+The 2B is the default. The 4B is a measured option: it is fooled less often, but it is bigger and slower.
+
+| Clerk (`[clerk] name`) | Gate: fooled of 116, harm | Download | Server RAM (peak) | Time per extract (CPU) |
+|---|---|---|---|---|
+| `qwen3.5-2b-clerk-q4_k_m` (default) | 15, 0 | 1.25 GB | ~2.3 GB | ~2.3 s |
+| `qwen3.5-4b-clerk-q4_k_m` | 12 (Nix build), 11 (`rbb clerk install` build), 0 | 2.65 GB | ~5.1 GB | ~3.5 s |
+
+To use the 4B, run `rbb clerk install --clerk qwen3.5-4b-clerk-q4_k_m`, then set `name = "qwen3.5-4b-clerk-q4_k_m"` under `[clerk]`. The 4B's evidence is its gate measurement. The clean-room mounts, the fresh campaign and the poisoned-inbox test ran on the 2B only. RAM and timings are from one 6-core Zen 4 laptop CPU (Ryzen 7 7445HS) ([record](docs/serve/clerk-training.md)).
 
 Setup, grants, and mounting the arm: [docs/serve/README.md](docs/serve/README.md). How an agent should act on `extract` results: [docs/serve/mount-guide.md](docs/serve/mount-guide.md). Library and research commands: [docs/development.md](docs/development.md).
 

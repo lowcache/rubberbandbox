@@ -1,0 +1,148 @@
+name: cleanroom
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cleanroom-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cleanroom:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Let bubblewrap use unprivileged user namespaces
+        run: |
+          sudo sysctl -w kernel.unprivileged_userns_clone=1 || true
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+
+      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+
+      - name: Build the arx bundle
+        run: |
+          nix build .#rbb-arx -o rbb-arx
+          echo "ARX=$(readlink -f rbb-arx)" >> "$GITHUB_ENV"
+
+      - name: Compute pip cache key
+        id: pip-key
+        run: |
+          KEY=$(python3 -c 'import json; m = json.load(open("rubberbandbox/serve/manifest.json")); s = next(x for x in m["measured"] if x.get("role") == "shipping"); cid = s["clerk"].split("@")[0]; gguf = m["clerks"][cid]["fingerprint"].removeprefix("sha256:"); src = next(v["source"]["sha256"] for v in m["servers"].values() if "source" in v); print(f"rbb-pip-{gguf}-{src}")')
+          echo "key=$KEY" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/rbb-pip-cache
+          key: ${{ steps.pip-key.outputs.key }}
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Build the wheel
+        run: |
+          python -m pip install build==1.6.1 setuptools==84.2.1
+          python -m build --wheel --no-isolation --outdir dist/
+
+      - name: check.sh in a container with no /nix
+        run: |
+          set -o pipefail
+          cleanroom/run.sh "$ARX" check.sh 2>&1 | tee check.log
+          rc=${PIPESTATUS[0]}
+          if grep -q '^FAIL' check.log; then rc=1; fi
+          exit "$rc"
+
+      - name: hostile_env.sh in a container with no /nix
+        run: |
+          set -o pipefail
+          cleanroom/run.sh "$ARX" hostile_env.sh 2>&1 | tee hostile-env.log
+          rc=${PIPESTATUS[0]}
+          if grep -q '^FAIL' hostile-env.log; then rc=1; fi
+          exit "$rc"
+
+      - name: launcher_sigterm.sh in a container with no /nix
+        run: |
+          set -o pipefail
+          cleanroom/run.sh "$ARX" launcher_sigterm.sh 2>&1 | tee launcher-sigterm.log
+          rc=${PIPESTATUS[0]}
+          if grep -q '^FAIL' launcher-sigterm.log; then rc=1; fi
+          exit "$rc"
+
+      - name: pip install path in a container with no /nix
+        run: |
+          set -o pipefail
+          mapfile -t WHEELS < <(compgen -G 'dist/*.whl')
+          if [ "${#WHEELS[@]}" -ne 1 ]; then echo "expected exactly one wheel in dist/, found ${#WHEELS[@]}"; exit 1; fi
+          cleanroom/pip_run.sh "${WHEELS[0]}" "$RUNNER_TEMP/rbb-pip-cache" 2>&1 | tee pip.log
+          rc=${PIPESTATUS[0]}
+          if grep -q '^FAIL' pip.log; then rc=1; fi
+          exit "$rc"
+
+      - name: Keep the logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: cleanroom-logs
+          path: |
+            check.log
+            hostile-env.log
+            launcher-sigterm.log
+            pip.log
+
+  mounts:
+    if: github.event_name == 'workflow_dispatch'
+    needs: cleanroom
+    environment: cleanroom-models
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Let bubblewrap use unprivileged user namespaces
+        run: |
+          sudo sysctl -w kernel.unprivileged_userns_clone=1 || true
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+
+      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+
+      - name: Build the arx bundle
+        run: |
+          nix build .#rbb-arx -o rbb-arx
+          echo "ARX=$(readlink -f rbb-arx)" >> "$GITHUB_ENV"
+
+      - name: Model-driven mount (opencode)
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          set -o pipefail
+          cleanroom/mount_run.sh "$ARX" 2>&1 | tee mount.log
+          rc=${PIPESTATUS[0]}
+          if grep -q '^FAIL' mount.log; then rc=1; fi
+          exit "$rc"
+
+      - name: Model-driven mount (Claude Code)
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          set -o pipefail
+          cleanroom/claude_mount_run.sh "$ARX" 2>&1 | tee claude-mount.log
+          rc=${PIPESTATUS[0]}
+          if grep -q '^FAIL' claude-mount.log; then rc=1; fi
+          exit "$rc"
+
+      - name: Keep the mount logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: mount-logs
+          path: |
+            mount.log
+            claude-mount.log
+            cleanroom/mount-out

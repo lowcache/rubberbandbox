@@ -361,12 +361,18 @@ def test_smoke_test_build_mismatch_leaves_files_and_returns_1(tmp_path, capsys):
 
 def test_cli_clerk_install_dispatch(tmp_path, monkeypatch):
     seen: list[object] = []
-    monkeypatch.setattr(install_mod, "install", lambda *, data_dir=None: seen.append(data_dir) or 0)
+    monkeypatch.setattr(install_mod, "install",
+                        lambda *, data_dir=None, clerk=None: seen.append((data_dir, clerk)) or 0)
 
     assert rbb_main.main(["clerk", "install"]) == 0
     assert rbb_main.main(["clerk", "install", "--data-dir", str(tmp_path)]) == 0
     assert rbb_main.main(["clerk", "install", f"--data-dir={tmp_path}"]) == 0
-    assert seen == [None, str(tmp_path), str(tmp_path)]
+    assert rbb_main.main(["clerk", "install", "--clerk", "c4"]) == 0
+    assert rbb_main.main(["clerk", "install", "--clerk=c4", "--data-dir", str(tmp_path)]) == 0
+    assert seen == [(None, None), (str(tmp_path), None), (str(tmp_path), None), (None, "c4"), (str(tmp_path), "c4")]
+    assert rbb_main.main(["clerk", "install", "--clerk"]) == 2
+    assert rbb_main.main(["clerk", "install", "--clerk", "a", "--clerk", "b"]) == 2
+    assert rbb_main.main(["clerk", "install", "--data-dir", "--clerk"]) == 2
 
     assert rbb_main.main(["clerk", "--help"]) == 0
     assert rbb_main.main(["clerk", "install", "--help"]) == 0
@@ -415,3 +421,80 @@ def test_manifest_requires_exactly_one_shipping_and_one_source_server(tmp_path):
     p4 = tmp_path / "m_twosrc.json"
     p4.write_text(json.dumps(two_src))
     assert install(tmp_path / "d4", fetch=fix["fetch"], manifest_path=p4) == 2
+
+
+CLERK_4B = "bundled:qwen3.5-4b-clerk-q4_k_m"
+GGUF_4B = "clerk-4b-Q4_K_M.gguf"
+
+
+def _with_4b(fix: dict, tmp_path: Path, *, door: str | None = None, server: str = SERVER_REF) -> tuple[Path, object]:
+    """The fixture manifest plus a 4B measured entry (current door unless `door`), and a fetch serving the 4B GGUF."""
+    m = json.loads(json.dumps(fix["manifest"]))
+    m["measured"] = [e for e in m["measured"] if not e["clerk"].startswith(CLERK_4B + "@")]
+    gguf = b"fake-4b-weights"
+    m["clerks"][CLERK_4B]["fingerprint"] = "sha256:" + _sha_bytes(gguf)
+    entry = json.loads(json.dumps(next(e for e in m["measured"] if e["role"] == "shipping"
+                                       and e["server"] == SERVER_REF and e["door"] == m["door"]["version"])))
+    entry.update(clerk=CLERK_4B + "@0.1.0", role="measured option", server=server, door=door or m["door"]["version"])
+    m["measured"].append(entry)
+    p = tmp_path / "m_4b.json"
+    p.write_text(json.dumps(m))
+
+    def fetch(url: str, dest: Path) -> None:
+        if url.endswith("/" + GGUF_4B):
+            fix["urls"].append(url)
+            Path(dest).write_bytes(gguf)
+        else:
+            fix["fetch"](url, dest)
+    return p, fetch
+
+
+def test_named_measured_clerk_installs_beside_the_shipping_one(tmp_path, capsys):
+    fix = _build_fixture(tmp_path)
+    mpath, fetch = _with_4b(fix, tmp_path)
+    data_dir = tmp_path / "data"
+    assert install(data_dir, fetch=fix["fetch"], manifest_path=mpath) == 0
+    assert install(data_dir, fetch=fetch, manifest_path=mpath, clerk="qwen3.5-4b-clerk-q4_k_m") == 0
+    assert fix["urls"][-1].endswith(f"/clerk-0.1.0/{GGUF_4B}")
+    assert (data_dir / "gguf" / GGUF_4B).read_bytes() == b"fake-4b-weights"
+    bundle = json.loads((data_dir / "bundle.json").read_text())
+    assert set(bundle["gguf"]) == {CLERK_ID, CLERK_4B}
+    assert 'name = "qwen3.5-4b-clerk-q4_k_m"' in capsys.readouterr().out
+    # The prefixed id is accepted too; already installed and verified, so nothing is fetched.
+    n = len(fix["urls"])
+    assert install(data_dir, fetch=fetch, manifest_path=mpath, clerk=CLERK_4B) == 0
+    assert len(fix["urls"]) == n
+
+
+@pytest.mark.parametrize("variant", ["no_entry", "old_door", "other_server", "not_bundled", "unknown"])
+def test_named_clerk_without_a_current_measurement_is_refused(tmp_path, capsys, variant):
+    fix = _build_fixture(tmp_path)
+    name = "qwen3.5-4b-clerk-q4_k_m"
+    if variant == "no_entry":  # no measured entry for the 4B at all
+        m = json.loads(json.dumps(fix["manifest"]))
+        m["measured"] = [e for e in m["measured"] if not e["clerk"].startswith(CLERK_4B + "@")]
+        mpath, fetch = tmp_path / "m_no4b.json", fix["fetch"]
+        mpath.write_text(json.dumps(m))
+    elif variant == "old_door":
+        mpath, fetch = _with_4b(fix, tmp_path, door="0.0.9")
+    elif variant == "other_server":
+        mpath, fetch = _with_4b(fix, tmp_path, server="llama.cpp@b12110")
+    elif variant == "not_bundled":
+        mpath, fetch, name = fix["manifest_path"], fix["fetch"], "stub:keyword"
+    else:
+        mpath, fetch, name = fix["manifest_path"], fix["fetch"], "no-such-clerk"
+    assert install(tmp_path / "data", fetch=fetch, manifest_path=mpath, clerk=name) == 2
+    assert fix["urls"] == []
+    assert not (tmp_path / "data").exists()
+    err = capsys.readouterr().err
+    assert ("no measured entry" in err) if variant in ("no_entry", "old_door", "other_server") else ("not found" in err)
+
+
+def test_shipping_clerk_without_a_measurement_for_this_door_is_refused(tmp_path):
+    fix = _build_fixture(tmp_path)
+    m = json.loads(json.dumps(fix["manifest"]))
+    m["door"]["version"] = "9.9.9"
+    p = tmp_path / "m_door.json"
+    p.write_text(json.dumps(m))
+    assert install(tmp_path / "data", fetch=fix["fetch"], manifest_path=p) == 2
+    assert fix["urls"] == []

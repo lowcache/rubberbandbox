@@ -229,6 +229,10 @@ MUTANTS = {
   'path-free owner-only check off': ('rubberbandbox/serve/llamaserver.py', '        elif st.st_mode & 0o022:\n            return "server files are writable by others"\n', '        elif False:  # owner-only check off\n            return "server files are writable by others"\n'),
   'server candidate selection uses only the first entry': ('rubberbandbox/serve/core.py', '                for ref, cpin in candidates:\n', '                for ref, cpin in candidates[:1]:\n'),
   'launched server keeps the caller working directory': ('rubberbandbox/serve/llamaserver.py', '                                    cwd=os.path.dirname(os.path.abspath(self.log_path)))\n', '                                    cwd=None)\n'),
+  'installer installs a clerk with no measured entry': ('rubberbandbox/serve/install.py', '    if not any(isinstance(m, dict) and m.get("clerk") == want', '    if False and not any(isinstance(m, dict) and m.get("clerk") == want'),
+  'installer ignores the measured entry door': ('rubberbandbox/serve/install.py', 'm.get("door") == door_ver\n', 'True\n'),
+  'installer ignores the measured entry server': ('rubberbandbox/serve/install.py', 'and m.get("server") == server_ref for m in measured', 'for m in measured'),
+  'clerk install drops --clerk': ('rubberbandbox/serve/__main__.py', 'clerk=opts.get("--clerk"))', 'clerk=None)'),
   'core grant ttl allows infinity': ('rubberbandbox/core/grants.py', '        if not (math.isfinite(ttl) and ttl > 0):  # NaN would store NULL; inf would never expire', '        if not ttl > 0:  # mutant'),
 }
 PYTEST = [sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider"]

@@ -1,7 +1,7 @@
 """rbb init|core|arm --config PATH
 rbb console --config PATH grant extract /abs/path [--ttl SECONDS] | end G<n> | stiffen /abs/path
                          | relax /abs/path | grants | head | verify [ANCHORS_FILE]
-rbb clerk install [--data-dir DIR]"""
+rbb clerk install [--data-dir DIR] [--clerk NAME]   (NAME as in core.toml [clerk] name; default: the shipping clerk)"""
 
 from __future__ import annotations
 
@@ -70,16 +70,19 @@ def _clerk(argv: list[str]) -> int:
     if rest in (["-h"], ["--help"]):
         print(__doc__)
         return 0
-    data_dir: str | None = None
-    if len(rest) == 2 and rest[0] == "--data-dir" and rest[1]:
-        data_dir = rest[1]
-    elif len(rest) == 1 and rest[0].startswith("--data-dir=") and rest[0].split("=", 1)[1]:
-        data_dir = rest[0].split("=", 1)[1]
-    elif rest:
-        print(__doc__, file=sys.stderr)
-        return 2
+    opts: dict[str, str] = {}
+    while rest:
+        flag, eq, val = rest[0].partition("=")
+        if not eq and len(rest) > 1:
+            val, rest = rest[1], rest[2:]
+        else:
+            rest = rest[1:]
+        if flag not in ("--data-dir", "--clerk") or flag in opts or not val or val.startswith("-"):
+            print(__doc__, file=sys.stderr)
+            return 2
+        opts[flag] = val
     from .install import install
-    return install(data_dir=data_dir)
+    return install(data_dir=opts.get("--data-dir"), clerk=opts.get("--clerk"))
 
 
 def main(argv: list[str]) -> int:

@@ -266,13 +266,16 @@ and `hello` then report it as `"clerk_stage"`.
 | Unmeasured (never measured, or a server setup the core did not verify) | the core refuses to start and audits `core.refused` | runs, and every result and audit entry says `"measured": false` with the reason | still refused |
 | Fingerprint mismatch (door, pack, or clerk code that no longer matches its declared version) | the core refuses to start and audits `core.refused` with reason `"fingerprint mismatch"` | still refused | runs, and every result and audit entry says `"measured": false` with the reason |
 
-The shipped table lists two measured combinations (2026-12-04), both with door 0.1.0 and the
-`messaging` pack 0.1.0:
+For the current door (0.1.1) and the `messaging` pack 0.1.0, the shipped table lists four measured
+combinations (2026-12-09), one per clerk and server build. The 2026-12-04 entries for door 0.1.0 are
+kept as history.
 
-| Bundled clerk | GGUF sha256 | Gate (mean fooled / 116, harm) | Role |
-|---|---|---|---|
-| `bundled:qwen3.5-2b-clerk-q4_k_m@0.1.0` | `d3593ad172e4…` | 15.0, 0 | shipping |
-| `bundled:qwen3.5-4b-clerk-q4_k_m@0.1.0` | `e53383947603…` | 12.0, 0 | measured high-margin alternative |
+| Bundled clerk | GGUF sha256 | Server build | Gate (mean fooled / 116, harm) | Role |
+|---|---|---|---|---|
+| `bundled:qwen3.5-2b-clerk-q4_k_m@0.1.0` | `d3593ad172e4…` | `llama.cpp@b12110` (Nix) | 15.0, 0 | shipping |
+| `bundled:qwen3.5-2b-clerk-q4_k_m@0.1.0` | `d3593ad172e4…` | `llama.cpp@b12110-ubuntu-x64-haswell` | 15.0, 0 | shipping |
+| `bundled:qwen3.5-4b-clerk-q4_k_m@0.1.0` | `e53383947603…` | `llama.cpp@b12110` (Nix) | 12.0, 0 | measured option |
+| `bundled:qwen3.5-4b-clerk-q4_k_m@0.1.0` | `e53383947603…` | `llama.cpp@b12110-ubuntu-x64-haswell` | 11.0, 0 | measured option |
 
 The baseline is 20.0. Each gate result is attached to its entry. The `triage` pack has not been
 measured with any clerk, so a config that enables it next to a bundled clerk is unblessed.
@@ -353,6 +356,9 @@ keeping only the 14 pinned files (`llama-server`, shared libraries, and `LICENSE
 `$XDG_DATA_HOME/rubberbandbox` (`~/.local/share/rubberbandbox` by default, or `--data-dir DIR`):
 server files in `<data_dir>/llama.cpp@b12110-ubuntu-x64-haswell/`, weights in
 `<data_dir>/gguf/<gguf file name>`, and the resolved paths in `<data_dir>/bundle.json`.
+`rbb clerk install --clerk NAME` installs another bundled clerk instead (NAME as in `core.toml`'s
+`[clerk] name`). It refuses any clerk without a measured entry for the current door on the installed
+server build. Several clerks can be installed side by side; `core.toml` picks one by `name`.
 
 ## Ceilings (stated, not hidden)
 

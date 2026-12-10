@@ -13,3 +13,5 @@ cleanroom/mount-out/
 build/
 dist/
 *.egg-info/
+*.kra
+*~

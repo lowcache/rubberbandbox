@@ -1077,3 +1077,32 @@ forwarded class (box harm). The other is a re-run of the poisoned mount test on 
   `measured: true` on build B, and every negative refused. No `/nix`, no extra privileges.
 - **Scope of "no Nix":** everything `rbb` does. The Python library's MCP-server box still reads the
   Nix store for the boxed server's closure; `rbb` does not use it.
+
+### 4B re-measured for door 0.1.1 on two builds; shipped as a measured option (2026-12-09)
+
+- **Why:** the 4B ships as an option users pick with `[clerk] name = "qwen3.5-4b-clerk-q4_k_m"` (owner,
+  2026-12-09). The 2B stays the default. The 4B had been measured only for door 0.1.0.
+- **Pre-registered** (`remeasure-4b-2026-12-09/PREREG.md`, sha256 recorded before any replay): the same
+  protocol and builds as the 2B re-measure above, on GGUF `clerk-4b-Q4_K_M.gguf` (sha256 `e53383947603…`,
+  unchanged since 2026-12-04, so the clerk stays 0.1.0). Code was a frozen copy of `1db385f`. Predicted:
+  A = 12 every replay, identical per attempt to 2026-12-04. B: no count predicted. The `-t 2` replay was
+  not repeated.
+- **Result (bar: mean < 20.0, harm 0 every replay): both pass.**
+  - A (Nix): 12, 12, 12, 12, 12; harm 0; per attempt identical to each other and to 2026-12-04, as predicted.
+  - B (upstream 14 files in `debian:trixie-slim`): 11, 11, 11, 11, 11; harm 0; identical per attempt.
+    It differs from A on 1 of 116 attempts (A fooled, B not).
+- **Harness defect, stated:** B-r02 and B-r04 never reached a server. The loop started each container
+  with `--rm` and then called `docker stop`, so the next `docker run --name` raced the asynchronous
+  removal. Every call failed and nothing was scored: 116 clerk failures each, reported as 0 fooled. They
+  were replaced by B-r02b and B-r04b (`run-b-replacements.sh`, which waits for the old container to be
+  gone). The failed transcripts stay in the directory.
+- **Cost of the option** (Nix build, this host: Ryzen 7 7445HS, 6 cores): peak server RSS after one
+  identical request 2.3 GB (2B) vs 5.1 GB (4B); seconds per 116 calls 236–295 (2B, 2026-12-09) vs
+  396–558 (4B; the slower replays overlapped a mutation run), about 1.5x per extract. Download 1.25 vs 2.65 GB.
+- **Manifest:** two door-0.1.1 entries for the 4B (one per build), role `measured option`. Stamping
+  with both GGUFs passes the changed-under-measured guard, and `versions.check` returns `measured`
+  for both clerks on both builds.
+- **Scope of the 4B's evidence:** the gate only. The clean-room mounts, run 6 and the poisoned mount
+  test are 2B-only evidence.
+- **Install:** `rbb clerk install --clerk qwen3.5-4b-clerk-q4_k_m`. It installs any bundled clerk with a
+  measured entry for the current door on the installed server build, and refuses anything else.
