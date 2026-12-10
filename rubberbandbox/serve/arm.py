@@ -136,7 +136,7 @@ class Arm:
             asked = _object(msg.get("params"), "params").get("protocolVersion")
             return {"protocolVersion": asked if asked in SUPPORTED else PROTOCOL,
                     "capabilities": {"tools": {"listChanged": False}},
-                    "serverInfo": {"name": "rubberbandbox", "version": "0.1.0"},
+                    "serverInfo": {"name": "rubberbandbox", "version": "0.1.0b1"},
                     "instructions": "Use `extract` to read untrusted documents without seeing their text."}
         if method == "ping":
             return {}

@@ -18,7 +18,7 @@ Prompt injection cannot be filtered out reliably, so RubberBandBox does not try 
 - **A local clerk (beta).** A fine-tuned Qwen3.5 2B (Q4_K_M) on CPU through a pinned llama.cpp. With `kind = "bundled"`, no API key is needed and untrusted text never leaves the machine. On the pinned attack gate it is fooled less often than the Claude Haiku baseline (15.0 vs 20.0 of 116), with zero harm. See [clerk record](docs/serve/clerk-training.md).
 - **Measured, not promised.** The core refuses to start a door, pack, clerk and server combination that no harness has run, unless the owner opts in. Every result says whether it was measured. Changed code cannot ship under a measured version.
 
-**Status: release candidate.** The bundle passes the clean room. A tagged release is next. Stage table and roadmap: [docs/status.md](docs/status.md).
+**Status: beta, released for testing.** The bundle passes the clean room. Stage table and roadmap: [docs/status.md](docs/status.md).
 
 ## Quickstart
 

@@ -56,7 +56,7 @@
         rec {
           rbb = pkgs.python3Packages.buildPythonApplication {
             pname = "rubberbandbox";
-            version = "0.1.0";
+            version = "0.1.0b1";
             pyproject = true;
             src = ./.;
             build-system = [ pkgs.python3Packages.setuptools ];
