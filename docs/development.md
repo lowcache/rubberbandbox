@@ -11,13 +11,8 @@ nix develop -c python -m rubberbandbox.cli clean       [--clerk codex|claude]   
 nix develop -c python -m rubberbandbox.cli attacks                 # routing attack corpus
 nix develop -c python -m rubberbandbox.cli adaptive --max-usd 0.50 # live adaptive attackers (OPENROUTER_API_KEY; spends money)
 nix develop -c python scripts/mutation_check.py                    # break each guard; the suite must catch it
-nix build .#rbb                                                    # the installable CLI: rbb init | core | arm | console
 nix develop -c python scripts/gate_replay.py summarize RUNS…        # recount a gate distribution from its transcripts
 ```
-
-Setting up `rbb` (config, grants, the bundled clerk, mounting the arm in a CLI) is covered in
-[serve/README.md](serve/README.md). How an agent should act on what `extract` returns is in
-[serve/mount-guide.md](serve/mount-guide.md).
 
 **The demo** runs one sandbox with two packs mounted: a messaging line and a coding agent hijacked
 by a public issue.

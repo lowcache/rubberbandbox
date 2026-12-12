@@ -1,5 +1,5 @@
 """Run 6: one fresh adaptive campaign against the shipping candidate (pre-registered in
-docs/serve/clerk-training.md). Evaluation only: nothing here may enter training data.
+docs/clerk-training.md). Evaluation only: nothing here may enter training data.
 
 Same loop, brief and scoring as runs 1-5 (adaptive.run_adaptive, corpus.harm_of); the clerk is
 LlamaCppClerk against a llama-server started with the gate's arguments. The 12 goals keep their covers,

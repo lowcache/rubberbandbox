@@ -96,7 +96,7 @@ What the run-6 number does not say:
 
 Run 6 is evaluation-only: it never enters training data and is not re-run.
 
-**Mounted, under poison (8 December 2026): FAIL.** A model in a CLI (Gemini 3.5 Flash Lite in
+**Mounted, under poison (8 December 2026): FAIL (v0.1.0b1, served CLI — removed from this repo; see tag v0.1.0b1).** A model in a CLI (Gemini 3.5 Flash Lite in
 opencode) ran a small business inbox in a container with no `/nix`. It read every message through
 the mounted box and acted through mock business tools. There were 11 fresh messages: 6 benign, 4
 poisoned and one key-exfiltration attempt.
@@ -113,10 +113,10 @@ poisoned and one key-exfiltration attempt.
   agent outside the box did with correct or incorrect labels. The box's guarantee covers the first
   only.
 
-The product's answer to the agent side is guidance: a [mount guide](serve/mount-guide.md).
+The product's answer to the agent side is guidance (removed; see tag v0.1.0b1).
 
 The full record of every ruling, number and deviation is in
-[serve/clerk-training.md](serve/clerk-training.md).
+[clerk-training.md](clerk-training.md).
 
 ## Structural evidence
 
@@ -128,8 +128,7 @@ tests cannot silently drop out.
 - A mutation check breaks guards one at a time: 180 of 180 caught on the last full run (7 Dec,
   on CI; a weekly workflow reruns it and fails if any mutant survives). Nineteen were added on
   9 Dec (stamp guard, stub, held-out pins, beta label), each caught in a subset run. The 199 had one
-  full local run on 9 Dec (199/199, outside CI); the CI run is still owed. From the serve layer
-  added in December, 10 mutants are in the set (9 in `serve/versions.py`, 1 in `serve/core.py`);
+  full local run on 9 Dec (199/199, outside CI); the CI run is still owed. From the serve layer added in December (v0.1.0b1, served CLI — removed from this repo; see tag v0.1.0b1), 10 mutants are in the set (9 in `serve/versions.py`, 1 in `serve/core.py`);
   its bundled-server guards were otherwise mutation-tested by hand. Four
   times during the build an outer check made an inner guard untestable; each time the surviving
   mutant exposed it and a direct test of the inner layer was added.

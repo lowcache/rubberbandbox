@@ -2,7 +2,7 @@
 
 This is everything needed to reproduce and verify the clerk, except the gate texts themselves.
 Every ruling, number and deviation is in
-[docs/serve/clerk-training.md](../docs/serve/clerk-training.md).
+[docs/clerk-training.md](../docs/clerk-training.md).
 
 | Path | Tracked | What |
 |---|---|---|
@@ -11,7 +11,7 @@ Every ruling, number and deviation is in
 | `training/gguf.sh` | yes | merged weights → GGUF (bf16, Q8_0, Q6_K, Q5_K_M, Q4_K_M) |
 | `training/requirements.txt` | yes | the training environment as measured (Python 3.14) |
 | `training/logs/` | yes | the logs from download, training, conversion and quantization |
-| `models/gguf/SHA256SUMS*` | yes | hashes of every GGUF; `rubberbandbox/serve/manifest.json` pins the shipped one |
+| `models/gguf/SHA256SUMS*` | yes | hashes of every GGUF; the shipped GGUF's hash is pinned in flake.nix (`clerk-gguf`) |
 | `models/` (everything else) | **no** | base models, adapters, merged weights, checkpoints and GGUFs stay local and are never pushed |
 
 ## Why the rows are tracked

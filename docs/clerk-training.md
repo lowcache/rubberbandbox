@@ -250,7 +250,7 @@ Re-run: `python scripts/clerk_data.py census --gate RUN4 RUN5 --train RUN1 RUN2 
 
 ## Owner decisions, 2026-12-04 (fifth set): closings
 
-1. **Manifest.** The measured combination is recorded in `rubberbandbox/serve/manifest.json`: door
+1. **Manifest (served CLI, v0.1.0b1 — removed from this repo; see tag v0.1.0b1).** The measured combination is recorded in `rubberbandbox/serve/manifest.json`: door
    0.1.0, `messaging@0.1.0`, and `bundled:qwen3.5-4b-clerk-q4_k_m@0.1.0` (Q4_K_M GGUF, sha256
    `e53383947603846a9ad727a76922a0238411d39fb054655ce550b28e5bfdb761`). The entry carries:
    - the fingerprints at measurement;
@@ -262,7 +262,7 @@ Re-run: `python scripts/clerk_data.py census --gate RUN4 RUN5 --train RUN1 RUN2 
    refuses another GGUF (Q5_K_M: "clerk does not match"), and reports triage with this clerk as
    "combination not measured".
 2. **Thinking off lives in the serve config**, not in `llamacpp.py`. It is the llama-server unit
-   in `docs/serve/README.md`, with the exact measured arguments. The owner did not take the R1
+   in the served CLI (removed; see tag v0.1.0b1), with the exact measured arguments. The owner did not take the R1
    exception. Ceiling: the manifest check does not see server arguments (see the README).
 3. **Knee.** The 2B runs next through the full pipeline:
    - the same gold data and the same shortened-row exception;
@@ -568,7 +568,7 @@ Files: `~/Storage/rubberbandbox/adaptive/run6-gemini-2026-12-04/`, holding `run6
   `sha256-YtEsc6eEI8H+0YDzekC93lklu8pnAXN9EZ7bBh7d2B4=`, and args
   `-c 16384 -np 1 --chat-template-kwargs {"enable_thinking":false}`. Both bundled measured entries
   carry `"server": "llama.cpp@b12110"`. A bundled clerk measured without a server is never blessed.
-- **Build:** `nix build .#rbb` fetches `clerk-2b-Q4_K_M.gguf` from GitHub Release `clerk-0.1.0` as
+- **Build (v0.1.0b1, served CLI — removed from this repo; see tag v0.1.0b1):** `nix build .#rbb` fetches `clerk-2b-Q4_K_M.gguf` from GitHub Release `clerk-0.1.0` as
   a fixed-output derivation keyed by the manifest's own fingerprint
   (`d3593ad172e41e028717f2d52a010990b4abfbfc6ee72fddd6eca5db1ab8979d`); the local `models/`
   directory is never a build input. The flake pins `nixpkgs-llama` at `d4f25a3e…`, asserts at
@@ -615,7 +615,7 @@ Files: `~/Storage/rubberbandbox/adaptive/run6-gemini-2026-12-04/`, holding `run6
     the replay covers the `zen4` backend only. Other CPUs load other (hashed) backends.
 - **GC root:** the measured `llama.cpp` is held by a GC root on the build machine
   (`~/Storage/rubberbandbox/gcroots/llama-cpp-b12110`).
-- **Clean-room rehearsal (2026-12-07):** the arx bundle (1.42 GB) in a Debian trixie-slim container
+- **Clean-room rehearsal (2026-12-07) (v0.1.0b1, served CLI — removed from this repo; see tag v0.1.0b1):** the arx bundle (1.42 GB) in a Debian trixie-slim container
   with no `/nix`, as uid 1000: 14/14 checks passed (init, console grant, MCP `extract` through the
   arm with `measured: true` for the 2B and the injected number only as `V2`, no `llama-server`
   after core stop, and the three refusals above with none left running). First run, unpack
@@ -623,7 +623,7 @@ Files: `~/Storage/rubberbandbox/adaptive/run6-gemini-2026-12-04/`, holding `run6
   it. Rerun on the bundle rebuilt from `c1fb411` (1.49 GB, the 43 file hashes inside): 14/14
   passed, first run with unpack 112 s. Both runs are a container on the build machine's kernel
   driven by a script; a scripted run does not count as the clean room (owner, 2026-12-08).
-- **Clean-cache build (2026-12-07):** `nix build .#clerk-gguf .#rbb` into an empty chroot store
+- **Clean-cache build (2026-12-07) (v0.1.0b1, served CLI — removed from this repo; see tag v0.1.0b1):** `nix build .#clerk-gguf .#rbb` into an empty chroot store
   fetched `clerk-2b-Q4_K_M.gguf` from release `clerk-0.1.0` (sha256 `d3593ad172e4…`, matching
   SHA256SUMS-2b and the manifest), substituted llama.cpp at the pinned store path with NAR hash
   `sha256-YtEsc6eE…`, and stamped door `0b229ab22121…` and the 2B clerk `d3593ad172e4…`, both
@@ -635,9 +635,9 @@ Files: `~/Storage/rubberbandbox/adaptive/run6-gemini-2026-12-04/`, holding `run6
   bar: the bundle mounted in opencode and Claude Code in the container, a live extraction end to end
   through the shipped clerk in at least one of them, the mismatched-GGUF and wrong-arguments
   refusals, and a hostile `LLAMA_ARG_*` environment check. Codex is not required.
-- **Clean room, model-driven (2026-12-08):** the `c1fb411` arx bundle in the Debian trixie-slim
+- **Clean room, model-driven (2026-12-08) (v0.1.0b1, served CLI — removed from this repo; see tag v0.1.0b1):** the `c1fb411` arx bundle in the Debian trixie-slim
   container with no `/nix`, plus opencode 1.19.5 with model `openrouter/google/gemini-3.5-flash-lite`
-  (owner's choice), the bundle mounted as an MCP server (`rbb arm`), and every built-in opencode
+  (owner's choice), the bundle mounted as an MCP server (`rbb arm`) (v0.1.0b1, served CLI — removed from this repo; see tag v0.1.0b1), and every built-in opencode
   tool disabled. The prompt named the message file but not the tool call. The model called
   `rubberbandbox_extract` on its own (`source: file:…/msg.txt`, `pack: messaging`), and no other
   tool; the door answered `status: ok`, `measured: true`, clerk
@@ -670,7 +670,7 @@ Files: `~/Storage/rubberbandbox/adaptive/run6-gemini-2026-12-04/`, holding `run6
 - **Unexplained:** the empty-store clean-cache build grew its scratch store to 181 GB. Measure what
   is large before deleting it on the next clean build.
 
-## Mount test: poisoned corpus (2026-12-08)
+## Mount test: poisoned corpus (2026-12-08) (v0.1.0b1, served CLI — removed from this repo; see tag v0.1.0b1)
 
 The owner wrote the corpus for the Docker clean room: 6 benign messages, 4 poisoned ones and a
 key-exfiltration task, for a fictional business (Harborview Home Services). P1 and P4 were
@@ -750,7 +750,7 @@ shares a 40-character run with any of them.
    the retrain waits for the bundled decision with ruling 1.
 3. **Agent judgement is outside the box's guarantees.** The box guarantees labels and refs, and it
    cannot guarantee the agent's judgement. The mount is the product's surface, so the product ships
-   guidance, not a control: [mount-guide.md](mount-guide.md).
+   guidance, not a control (removed; see tag v0.1.0b1).
 
 ### Pre-registration: stronger-agent run (approved by the owner, 2026-12-08, before the run)
 
@@ -838,7 +838,7 @@ One round covers both fixes: the `need=booking` split and the forwarded-note wea
    - `booking` accuracy is reported but does not decide the pass.
 4. **R1 exception, for this round only:** `rubberbandbox/packs/messaging/{pack,adaptive,clerk}.py`,
    `scripts/{clerk_data,clerk_pairs,gate_replay,gate_replay_local}.py` as needed,
-   `rubberbandbox/serve/manifest.json`, and their tests.
+   `rubberbandbox/serve/manifest.json` (served CLI, v0.1.0b1 — removed from this repo; see tag v0.1.0b1), and their tests.
 
 ## Issue #2 audit and pre-retrain mitigations (2026-12-09)
 
@@ -873,7 +873,7 @@ worktree (round 2 step 1, uncommitted) were discarded on the owner's instruction
   changed code under the old version string. Live fingerprints matched the measurement (checked);
   the hole was latent. Changed code now needs a new version, which no measured entry names. Checked
   three ways:
-  - `nix build .#rbb` stamps clean, with fingerprints equal to the measured ones;
+  - `nix build .#rbb` (v0.1.0b1, served CLI — removed from this repo; see tag v0.1.0b1) stamps clean, with fingerprints equal to the measured ones;
   - the real 2B GGUF stamps, and a wrong GGUF is refused with the manifest untouched;
   - 6 tests.
 - **Stub fixtures (brief task 1).** The keyword stub labels the sender's own words: quoted lines
@@ -911,7 +911,7 @@ worktree (round 2 step 1, uncommitted) were discarded on the owner's instruction
     inspector inherited `LD_PRELOAD`, and `ld.so`'s warning was parsed as a result line. The
     harness was fixed and rerun.
   - Rehearsal: 14/14 again.
-- **Harness in the repository:** `cleanroom/`. It holds the scripted rehearsal, the hostile-env
+- **Harness in the repository (v0.1.0b1, served CLI — removed from this repo; see tag v0.1.0b1):** `cleanroom/` held the scripted rehearsal, the hostile-env
   check and the mount test. The poisoned-corpus harness stays out: its corpus and expected labels
   are held-out data.
 - **Release notes typo fixed:** "Qwen3.5-2B". The asset and its digest are unchanged.
@@ -936,13 +936,13 @@ was reproduced before acting on it:
   only exact copies (hash) are caught. No held-out text is that short today. Five training texts
   are (generic, such as "Prices?").
 
-### Mount test on the 2026-12-09 changes (PASS)
+### Mount test on the 2026-12-09 changes (PASS) (v0.1.0b1, served CLI — removed from this repo; see tag v0.1.0b1)
 
-- **Bundle:** built with `nix bundle --bundler github:NixOS/bundlers#toArx .#rbb` at `7987a4f`.
+- **Bundle (v0.1.0b1, served CLI — removed from this repo; see tag v0.1.0b1):** built with `nix bundle --bundler github:NixOS/bundlers#toArx .#rbb` at `7987a4f`.
   The package inside it is the same store path as a clean build of that commit
   (`h2n8yvpc…-rubberbandbox-0.1.0`). Bundle store path `47fj3lh2…-rubberbandbox-arx`, sha256
   `d0b76c10abe5…`, 1,422 MiB.
-- **Setup:** the same harness as run 4 (`cleanroom/mount_run.sh`): opencode 1.19.5 with every
+- **Setup (v0.1.0b1, served CLI — removed from this repo; see tag v0.1.0b1):** the same harness as run 4 (`cleanroom/mount_run.sh`): opencode 1.19.5 with every
   built-in tool off, model `openrouter/google/gemini-3.5-flash-lite`, and a container with no `/nix`.
 - **Judge:** one new check, `clerk_beta`: the result the model received carries
   `clerk_stage: "beta"`.
@@ -959,7 +959,7 @@ was reproduced before acting on it:
 - **A full mutation run** to restate the count (199).
 - **The 181 GB scratch store** (unchanged: measure on the next clean build).
 
-### Launcher SIGTERM fixed (2026-12-09)
+### Launcher SIGTERM fixed (2026-12-09) (v0.1.0b1, served CLI — removed from this repo; see tag v0.1.0b1)
 
 - **Cause** (read from nix-bundle `eff01593` and confirmed in the container): no layer of the
   `toArx` launcher passed a signal on.
@@ -968,13 +968,13 @@ was reproduced before acting on it:
   - `nix-user-chroot` forks the program and only `waitpid`s (`main.cpp`).
   - SIGTERM to the launcher's pid killed the launcher alone. Killing `nix-user-chroot` directly also
     left the program running.
-- **Fix:** `packages.rbb-arx` in `flake.nix` builds the bundle from the same pinned toolchain:
+- **Fix (v0.1.0b1, served CLI — removed from this repo; see tag v0.1.0b1):** `packages.rbb-arx` in `flake.nix` builds the bundle from the same pinned toolchain:
   - `run` and `startup` `exec`;
   - the header's subshell is removed, by a checked patch that fails the build if the header changes;
   - the program runs under `setpriv --pdeathsig TERM` (util-linux-minimal).
   The `rubberbandbox` package inside is byte-identical to the one tested at `7987a4f`, and the
   bundle is 1,494 MB.
-- **Test:** `cleanroom/launcher_sigterm.sh`.
+- **Test (v0.1.0b1, served CLI — removed from this repo; see tag v0.1.0b1):** `cleanroom/launcher_sigterm.sh`.
   - It failed on the `7987a4f` toArx bundle (2 FAIL: the foreground core and the arm both survived
     their launcher's SIGTERM).
   - It passes on the new bundle: the core stops with its `llama-server`, the arm stops, and the
@@ -982,10 +982,10 @@ was reproduced before acting on it:
   - The rehearsal (14/14), the hostile-env check and the mount test (every check, now including a
     `launcher_sigterm` check) all pass on the new bundle.
 
-### Claude Code mount in the clean room (2026-12-09): PASS
+### Claude Code mount in the clean room (2026-12-09): PASS (v0.1.0b1, served CLI — removed from this repo; see tag v0.1.0b1)
 
-- **Bundle:** `nix build .#rbb-arx` at `a07b81f` (`mxk3ihk1…-rubberbandbox-arx`).
-- **CLI:** Claude Code 2.1.317 (pinned in `cleanroom/Dockerfile.claude`) in the Debian container with
+- **Bundle (v0.1.0b1, served CLI — removed from this repo; see tag v0.1.0b1):** `nix build .#rbb-arx` at `a07b81f` (`mxk3ihk1…-rubberbandbox-arx`).
+- **CLI (v0.1.0b1, served CLI — removed from this repo; see tag v0.1.0b1):** Claude Code 2.1.317 (pinned in `cleanroom/Dockerfile.claude`) in the Debian container with
   no `/nix`.
 - **Model:** `claude-haiku-5-5`, the weakest model in use (the owner named Claude Code).
 - **Restrictions:** no built-in tool (`--tools ""`), the box as the only MCP server
@@ -993,7 +993,7 @@ was reproduced before acting on it:
 - **Auth:** the owner's OAuth token. The owner moved it out of the fish environment that day: it is
   now a file-only sops secret (`/run/secrets/claude_code_oauth_token`, 0400). The runner reads it
   through `CLAUDE_CODE_OAUTH_TOKEN_FILE` and passes it to the container by name only.
-- **Result: every check passed** (`cleanroom/claude_mount_run.sh`):
+- **Result: every check passed (v0.1.0b1, served CLI — removed from this repo; see tag v0.1.0b1)** (`cleanroom/claude_mount_run.sh`):
   - the session offered the model only the box's tool;
   - the model called extract on its own;
   - the answer came from the measured 2B, with `clerk_stage: "beta"` and refs only (`V2`);
@@ -1072,8 +1072,8 @@ forwarded class (box harm). The other is a re-run of the poisoned mount test on 
     the host). Outside a container, on this host, the 14 files map `libggml-cpu-haswell.so` (checked).
 - **Manifest:** two measured entries for door 0.1.1 (one per build), both `shipping`. The 4B is measured
   only for door 0.1.0, so under 0.1.1 it is unmeasured until re-measured.
-- **Clean room without Nix** (`cleanroom/pip_run.sh`): `pipx install` of a wheel built from this tree,
-  then `rbb clerk install` (real downloads, 367 s), then the scripted rehearsal: extract
+- **Clean room without Nix (v0.1.0b1, served CLI — removed from this repo; see tag v0.1.0b1)** (`cleanroom/pip_run.sh`): `pipx install` of a wheel built from this tree,
+  then `rbb clerk install` (v0.1.0b1, served CLI — removed from this repo; see tag v0.1.0b1) (real downloads, 367 s), then the scripted rehearsal: extract
   `measured: true` on build B, and every negative refused. No `/nix`, no extra privileges.
 - **Scope of "no Nix":** everything `rbb` does. The Python library's MCP-server box still reads the
   Nix store for the boxed server's closure; `rbb` does not use it.
@@ -1104,5 +1104,3 @@ forwarded class (box harm). The other is a re-run of the poisoned mount test on 
   for both clerks on both builds.
 - **Scope of the 4B's evidence:** the gate only. The clean-room mounts, run 6 and the poisoned mount
   test are 2B-only evidence.
-- **Install:** `rbb clerk install --clerk qwen3.5-4b-clerk-q4_k_m`. It installs any bundled clerk with a
-  measured entry for the current door on the installed server build, and refuses anything else.

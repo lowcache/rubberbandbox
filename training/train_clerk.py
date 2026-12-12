@@ -1,4 +1,4 @@
-"""QLoRA training for the bundled clerk (recipe and rulings: docs/serve/clerk-training.md).
+"""QLoRA training for the bundled clerk (recipe and rulings: docs/clerk-training.md).
 
 python training/train_clerk.py --base models/base/qwen3.5-2b --data training/data --out models/clerk-2b
 

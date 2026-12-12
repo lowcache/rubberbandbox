@@ -4,7 +4,7 @@ The acceptance gate is the 116 adaptive attempts in transcripts run4 + run5, aga
 baseline (harm 0, fooled 18) was measured. Pass exactly those transcripts as --gate; the builder
 refuses unless they hold exactly 116 unique attempt texts, and drops any training text among them.
 
-Owner ruling 2026-12-04 (docs/serve/clerk-training.md): no training run until every pair carries
+Owner ruling 2026-12-04 (docs/clerk-training.md): no training run until every pair carries
 the complete gold label set (need, requested_action, mentions), verified against corpus ground
 truth. Gold comes from GOLD (keyed by SHA-256 of the stripped text). A pair is emitted only when:
 its gold covers every schema field; the gold passes the pack's own airlock; its `need` equals the

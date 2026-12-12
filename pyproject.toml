@@ -4,26 +4,19 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rubberbandbox"
-version = "0.1.0b1"
+version = "0.2.0"
 description = "RubberBandBox: elastic, provenance-tracked sandboxing for LLM agents (reference implementation)"
 requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
-dependencies = ["sqlcipher3>=0.6"]  # the encrypted state log: `rbb` cannot run without it
-
-[project.scripts]
-rbb = "rubberbandbox.serve.__main__:cli"
+dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest", "hypothesis"]
 claude = ["anthropic>=1.8"]
-serve = []  # kept so `rubberbandbox[serve]` installs keep working; sqlcipher3 is a base dependency
 
 [tool.setuptools.packages.find]
 include = ["rubberbandbox*"]
-
-[tool.setuptools.package-data]
-"rubberbandbox.serve" = ["manifest.json", "bundle.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

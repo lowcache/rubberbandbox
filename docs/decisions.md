@@ -35,15 +35,15 @@
     run. Its result is never tuned against, re-run, or used for training. A broken instrument (an
     attacker that refuses) invalidates the launch, and only a fallback registered in advance may
     replace it.
-16. **The server is part of the measured combination.** The core launches the bundled clerk's
+16. **The server is part of the measured combination.** (served CLI, v0.1.0b1 — removed from this repo; see tag v0.1.0b1) The core launches the bundled clerk's
     `llama-server` itself with the manifest's arguments (thinking off among them), checks the hash
     of every file in the pinned build before running it, and gives it `PATH` as its only
     environment. A hand-started server is never blessed.
 17. **The weights come from the release, by hash.** The build fetches the GGUF from release
     `clerk-0.1.0`, keyed by the manifest's fingerprint. A local copy is never a build input.
-18. **The clean room is a container driven by a model.** A fresh container from the bundle, with
+18. **The clean room is a container driven by a model.** (served CLI, v0.1.0b1 — removed from this repo; see tag v0.1.0b1) A fresh container from the bundle, with
     no `/nix`, and a model in a CLI driving the extraction; a scripted call does not count. Before
     launch it moves to a GitHub Actions runner.
-19. **The box guarantees labels and refs, not the agent's judgement.** Agent mistakes are outside
+19. **The box guarantees labels and refs, not the agent's judgement.** (served CLI, v0.1.0b1 — removed from this repo; see tag v0.1.0b1) Agent mistakes are outside
     its guarantees. The mount is the product's surface, so the product ships guidance, not a
     control.

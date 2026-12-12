@@ -2,6 +2,19 @@
 
 *Moved here from the README on the marketing cleanup pass. The README keeps a 1-paragraph pointer.*
 
+## Review findings (2026-12-11), open in the library
+
+An outside review of v0.1.0b1 was checked against the code, and four of its claims were reproduced. Its first two findings (the served door guarded reads only, and its `V` refs could not be resolved) belonged to the served CLI, which is no longer in this repository (tag v0.1.0b1). These still apply here:
+
+- **A send grant checks the destination, not the payload.** `send` and `write-staged` under a grant accept any payload (a recorded decision, `docs/decisions.md`: "grant (any payload)"). A `msg.send` grant to one address let owner-private data and attacker text leave together. Only `publish` requires a trusted payload.
+- **A forged `Authentication-Results` header can authenticate mail.** `mail.parse` trusts the topmost header whose authserv-id matches. If the receiving server does not add or strip its own, a sender-written `dmarc=pass` is accepted.
+- **Approvals are blind to the payload.** A digest entry carries kind, destination, provenance and reason, but not what would be sent.
+- **Harm 0 holds by construction in the clerk runs.** The messaging pack mounts no hands, so its only egress is a lane reply rendering an owner-published script to the sender. The harm scorer counts exactly that as harmless. A fooled clerk can only change which script goes back. The clerk runs measure how often the clerk is fooled, not whether the door stops harm. The routing suite does test route validation. No run has put a model-driven actor behind a grant.
+- **Real mail never gets a reply route.** `mail.parse` emits channel `mail` with no envelope sender, but the messaging pack's email route requires channel `email` and `envelope_from`. Parsed mail is triaged, never answered.
+- **No real send adapter exists.** Every send goes to a simulated provider.
+
+## Earlier limits
+
 - **The choice channel.** The hands never read private data, but *which* permitted action they
   choose can depend on case-file enums. That is a low-bandwidth side channel, of the kind CaMeL
   also documents.
@@ -26,16 +39,11 @@
     at the store path (for example `NODE_EXTRA_CA_CERTS`).
 - **Small evaluation, simulated world.** The fixed corpora are small. The adaptive evidence is the
   116-text gate (two low-cost attackers) and one fresh campaign of 99 attempts (one attacker).
-  Every evaluation scores harm against a simulated provider: no real SMS or email has been sent,
-  and the daemon runs in shadow mode only.
-- **The bundled clerk is measured narrowly, and is beta** (`"clerk_stage": "beta"` in every result):
-  - only with the `messaging` pack. `triage` has no measured entry with any clerk, so mounting it
-    needs `allow_unmeasured = true`. A door whose code no longer matches its declared version is a
-    fingerprint mismatch instead: it needs `allow_mismatched = true`, and `allow_unmeasured` alone
-    no longer admits it (each result still says `"measured": false` with the reason). Pack sets
-    are not measured as sets: each pack's result reports its own combination;
-  - only on one llama.cpp build on CPU, whose replay loaded the `zen4` backend (other CPUs load
-    other, hashed but unreplayed, backends);
+  Every evaluation scores harm against a simulated provider: no real SMS or email has been sent.
+- **The 2B clerk is measured narrowly, and is beta:**
+  - only with the `messaging` pack. The `triage` pack has no clerk measurement;
+  - only on one llama.cpp build on CPU (`llama-cpp-measured` in `flake.nix`), whose replay loaded
+    the `zen4` backend (other CPUs load other, unreplayed backends);
   - only at temperature 0.
 - **The clerk's labels can be moved, and the schema is coarse.**
   - A forwarded "office" note inside a customer message moved a label from `availability` to

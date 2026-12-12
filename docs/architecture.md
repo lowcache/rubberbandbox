@@ -133,11 +133,10 @@ rubberbandbox/proxy.py   the door's CONNECT proxy
 rubberbandbox/runtime.py shadow-mode daemon · config.py · console.py (owner console) · mail.py (.eml, Thunderbird, IMAP)
 rubberbandbox/packs/     messaging/ (incl. adaptive attacker harness) · coding/ · triage/
 rubberbandbox/clerks/    claude.py · codex.py · openrouter.py · llamacpp.py · jsonschema.py
-rubberbandbox/serve/     rbb: core · arm (MCP) · door · state (encrypted event log) · versions + manifest.json
 corpus/                  attacks (32) · clean (40) · adversarial (60) · adaptive regressions (18) · mail_triage (12 .eml)
                          clerk_gold.json (owner labels) · adaptive_gate_116.sha256 (the pinned gate)
 scripts/                 clerk_data · clerk_pairs (training pairs) · gate_replay(_local) · adaptive_run6 · run6_probe
 training/                QLoRA recipe · GGUF build · rows as trained · logs (weights in ignored models/)
 tests/                   unit, corpus, property, composition, manifests, registry, MCP, box, proxy, runtime, mail,
-                         serve, clerk training
+                         clerk training
 ```
