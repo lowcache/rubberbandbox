@@ -5,7 +5,7 @@ model receives a labeled token (V<n>) it can pass by reference. Egress carrying 
 values needs an owner grant or a per-call approval, and every crossing is in the audit log.
 
   python -m rubberbandbox.gateway --state DIR --config FILE          (run: MCP over stdio)
-  python -m rubberbandbox.gateway --state DIR owner pending|approve ID|deny ID|grant KIND DEST [TTL]|audit [N]|cases [N]
+  python -m rubberbandbox.gateway --state DIR owner pending|approve ID|deny ID|grant KIND DEST [TTL]|audit [N]|cases [N]|digest [N]|notices [N]
 """
 
 from __future__ import annotations
@@ -46,7 +46,8 @@ from .packs.messaging import (
     KeywordClerk,
     MessagingPack,
 )
-from .runtime import JsonlSource, Malformed
+from .core.approvals import DigestConfig
+from .runtime import JsonlSource, Malformed, render_digest
 from .core.grants import GrantBook
 from .core.labels import join_all
 from .core.store import Store, egress_from_blob, parse_id
@@ -90,8 +91,14 @@ class SmtpAdapter:
             raise ValueError(f"smtp credential env var not set: {exc}") from exc
 
     def execute(self, kind: str, destination: str, payload, control=None, args=None) -> str:
+        if destination.startswith("email:"):
+            destination = destination[len("email:"):]
+        elif destination.startswith("sms:"):
+            raise ValueError("smtp adapter cannot deliver sms")
         msg = EmailMessage()
         msg["From"], msg["To"], msg["Subject"] = self.sender, destination, self.subject
+        if kind.endswith(".reply"):
+            msg["Auto-Submitted"] = "auto-replied"
         msg.set_content("\n".join(payload))
         with smtplib.SMTP(self.host, self.port, timeout=30) as smtp:
             if self.starttls:
@@ -113,19 +120,71 @@ def outbox_adapter(spec):
 
 
 def inbound_clerk(spec: Mapping[str, object]):
+    pack = spec.get("pack", "messaging")
+    if pack == "triage":
+        from .packs.triage import CLERK_GUIDE as TRIAGE_GUIDE, SCHEMA as TRIAGE_SCHEMA, KeywordTriageClerk
+        schema, guide, stub = TRIAGE_SCHEMA, TRIAGE_GUIDE, KeywordTriageClerk
+    elif pack == "messaging":
+        schema, guide, stub = MSG_SCHEMA, MSG_GUIDE, KeywordClerk
+    else:
+        raise SystemExit(f"unknown inbound pack {pack!r}: messaging | triage")
     kind, model = spec.get("clerk", "stub"), spec.get("model")
     if kind == "stub":
-        return KeywordClerk()
+        return stub()
     if kind == "codex":
         from .clerks.codex import CodexClerk
-        return CodexClerk(MSG_SCHEMA, MSG_GUIDE)
+        return CodexClerk(schema, guide)
     if kind == "claude":
         from .clerks.claude import ClaudeClerk
-        return ClaudeClerk(MSG_SCHEMA, MSG_GUIDE) if model is None else ClaudeClerk(MSG_SCHEMA, MSG_GUIDE, model=str(model))
+        return ClaudeClerk(schema, guide) if model is None else ClaudeClerk(schema, guide, model=str(model))
     if kind == "openrouter":
         from .clerks.openrouter import DEFAULT_MODEL, OpenRouterClerk
-        return OpenRouterClerk(MSG_SCHEMA, MSG_GUIDE, model=str(model) if model else DEFAULT_MODEL)
+        return OpenRouterClerk(schema, guide, model=str(model) if model else DEFAULT_MODEL)
     raise SystemExit(f"unknown inbound clerk {kind!r}: stub | codex | claude | openrouter")
+
+
+def _required(spec: Mapping[str, object], key: str) -> str:
+    value = spec.get(key)
+    if value is None or value == "":
+        raise SystemExit(f"inbound source needs {key}")
+    return str(value)
+
+
+def _secret(spec: Mapping[str, object], name: str) -> str:
+    env, path = spec.get(f"{name}_env"), spec.get(f"{name}_file")
+    if (env is None) == (path is None):
+        raise SystemExit(f"provide exactly one of {name}_env or {name}_file")
+    try:
+        if env is not None:
+            return os.environ[str(env)]
+        with open(str(path), encoding="utf-8") as fh:
+            return fh.read().rstrip("\r\n")
+    except (KeyError, OSError) as exc:
+        raise SystemExit(f"cannot resolve secret {name}: {exc}") from exc
+
+
+def inbound_source(spec: Mapping[str, object]):
+    kind, name = spec.get("kind", "jsonl"), _required(spec, "name")
+    if kind == "jsonl":
+        return JsonlSource(name, _required(spec, "path"))
+    if kind == "eml":
+        from .mail import EmlSource
+        return EmlSource(name, _required(spec, "path"), authserv_id=_required(spec, "authserv_id"),
+                         include_body=bool(spec.get("include_body", False)))
+    if kind == "thunderbird":
+        from .mail import ThunderbirdSource
+        return ThunderbirdSource(name, _required(spec, "path"), authserv_id=_required(spec, "authserv_id"),
+                                 include_body=bool(spec.get("include_body", False)),
+                                 backfill=int(spec.get("backfill", 0)))
+    if kind == "imap":
+        from .mail import ImapSource
+        return ImapSource(name, host=_required(spec, "host"), port=int(spec.get("port", 993)),
+                          user=_required(spec, "user"), password=_secret(spec, "password"),
+                          mailbox=str(spec.get("mailbox", "INBOX")),
+                          authserv_id=_required(spec, "authserv_id"),
+                          include_body=bool(spec.get("include_body", False)),
+                          backfill=int(spec.get("backfill", 0)))
+    raise SystemExit(f"unknown inbound source kind {kind!r}")
 
 
 def wire_name(kind: str) -> str:
@@ -188,27 +247,36 @@ class Gateway:
             descriptors["outbox/send"] = OUTBOX_DESC
             endpoints["outbox"] = "local:outbox"
             manifests.append(("outbox/send", OUTBOX_MANIFEST))
-        self.inbound_sources: list[JsonlSource] = []
+        self.inbound_sources: list = []
         clerk_budget = None
         inbound = cfg.get("inbound")
+        published_defaults: Mapping[str, str] = {}
         if inbound:
             if not isinstance(inbound, Mapping):
                 raise SystemExit("inbound config must be an object")
-            mounts.append(Mount(MessagingPack(), inbound_clerk(inbound)))
+            pack_kind = inbound.get("pack", "messaging")
+            if pack_kind == "triage":
+                from .packs.triage import TriagePack
+                inbound_pack, kinds, published_defaults = TriagePack(), (), {}
+            elif pack_kind == "messaging":
+                inbound_pack, kinds, published_defaults = MessagingPack(), MSG_KINDS, MSG_PUBLISHED
+            else:
+                raise SystemExit(f"unknown inbound pack {pack_kind!r}: messaging | triage")
+            mounts.append(Mount(inbound_pack, inbound_clerk(inbound)))
             if inbound.get("outbox"):
-                send_adapter = OutboxAdapter(str(inbound["outbox"]))
-            if send_adapter is None:
-                raise SystemExit("inbound needs an outbox for scripted replies")
-            for kind in MSG_KINDS:
-                adapters[kind] = send_adapter
+                send_adapter = outbox_adapter(inbound["outbox"])
+            if kinds:
+                if send_adapter is None:
+                    raise SystemExit("inbound needs an outbox for scripted replies")
+                for kind in kinds:
+                    adapters[kind] = send_adapter
             budget = inbound.get("budget", {})
             clerk_budget = ClerkBudget(int(budget.get("per_sender", 5)),
                                        float(budget.get("sender_window", 3600)),
                                        int(budget.get("per_day", 100)))
-            self.inbound_sources = [JsonlSource(str(s["name"]), str(s["path"]))
-                                    for s in inbound.get("sources", [])]
+            self.inbound_sources = [inbound_source(s) for s in inbound.get("sources", [])]
             if not self.inbound_sources:
-                raise SystemExit("inbound needs at least one jsonl source")
+                raise SystemExit("inbound needs at least one source")
         if not mounts:
             raise SystemExit("gateway config declares no servers, no outbox and no inbound")
         lane_cfg = cfg.get("lane", {})
@@ -218,12 +286,32 @@ class Gateway:
                           service_budget=float(lane_cfg.get("service_budget", 5.0)),
                           jitter=(float(jitter[0]), float(jitter[1])),
                           slot_grace=float(lane_cfg.get("slot_grace", 600.0)))
+        digest_cfg = cfg.get("digest", {})
+        digest_config = DigestConfig(interval=float(digest_cfg.get("interval", 3600.0)),
+                                     per_cluster=int(digest_cfg.get("per_cluster", 3)))
         self.sb = Sandbox(mounts, adapters, hands=None, clock=time.time, rng=random.Random(0),
-                          db=self.db_path, clerk_budget=clerk_budget, lane=lane)
-        if inbound:
-            for name, data in MSG_PUBLISHED.items():
+                          db=self.db_path, clerk_budget=clerk_budget, lane=lane, digest=digest_config)
+        for client in self.clients.values():
+            client.wire(self.sb)
+        if published_defaults:
+            for name, data in published_defaults.items():
                 if name not in self.sb.published:
                     self.sb.owner_publish(name, data)
+        if self.inbound_sources:  # a crash mid-receive leaves processing rows: quarantine, never drop silently
+            names = {s.name for s in self.inbound_sources}
+            with self.sb.store.tx() as db:
+                rows = db.execute("SELECT source, delivery_id, at FROM inbound_seen WHERE status='processing'").fetchall()
+                for source, delivery_id, at in rows:
+                    if source not in names:
+                        continue
+                    db.execute("UPDATE inbound_seen SET status='quarantined' WHERE source=? AND delivery_id=?",
+                               (source, delivery_id))
+                    raw = db.execute(
+                        "SELECT json_extract(detail, '$.raw') FROM audit WHERE event='inbound' AND at>=? "
+                        "AND json_extract(detail, '$.delivery')=? ORDER BY seq LIMIT 1", (at, delivery_id)).fetchone()
+                    self.sb.audit(self.sb.clock(), "inbound.interrupted", source=source, delivery_id=delivery_id)
+                    self.sb.approvals.notice("quarantined", f"runtime/{source}", raw[0] if raw else None,
+                                             self.sb.clock())
         self.registry = ManifestRegistry(self.sb, endpoints, boxes)
         for kind, manifest in manifests:
             desc = descriptors.get(kind)
@@ -235,6 +323,25 @@ class Gateway:
             self.registry.observe(desc)
         self.descriptors = descriptors
         self.by_wire = {wire_name(kind): kind for kind in self.registry.catalog()}
+
+    def sync_tools(self) -> None:
+        """Re-observe a server whose tools changed, so loosening reverts to conservative semantics."""
+        for client in self.clients.values():
+            if not client.tools_changed:
+                continue
+            try:
+                tools = client.list_tools()
+            except Exception as exc:
+                self.sb.store.audit(self.sb.clock(), "server.error", server=client.cfg.name, error=repr(exc))
+                continue
+            for d in tools:
+                old = self.descriptors.get(d.kind)
+                if old is None:
+                    self.sb.store.audit(self.sb.clock(), "tool.new", kind=d.kind,
+                                        note="new tool not mounted until restart")
+                    continue
+                self.descriptors[d.kind] = d
+                self.registry.observe(d)
 
     def poll_inbound(self) -> None:
         """Poll configured jsonl sources; untrusted text goes through the pack's clerk and airlock."""
@@ -305,6 +412,15 @@ class Gateway:
             if v is not None:
                 return v
         data = raw if isinstance(raw, str) else json.dumps(raw, sort_keys=True)
+        # Reuse a previous literal with the same data and label so repeated calls collapse approvals.
+        row = self.sb.store.db.execute(
+            "SELECT rowid FROM vals WHERE data=? AND integrity=? AND confidentiality=? AND source='gateway:hands' "
+            "ORDER BY rowid DESC LIMIT 1",
+            (data, ctx.integrity.value, ctx.confidentiality.value)).fetchone()
+        if row is not None:
+            v = self.sb.store.get(f"V{row[0]}")
+            if v is not None:
+                return v
         return self.sb.store.put(data, ctx, "gateway:hands", now)
 
     # ---- the call path ----
@@ -342,8 +458,7 @@ class Gateway:
                         payload.update(output_ref=v.id, output_label=describe(v),
                                        note="private output withheld: pass this token as an argument to use its value")
             return payload
-        return {"status": outcome.status, "kind": kind, "destination": outcome.destination,
-                "reason": outcome.reason}
+        return {"status": outcome.status, "kind": kind, "reason": outcome.reason}
 
     def approval_info(self, aid: object) -> dict:
         if not isinstance(aid, str):
@@ -357,8 +472,13 @@ class Gateway:
             return {"status": "error", "reason": f"no such approval {aid}"}
         eg = egress_from_blob(self.sb.store, row[0])
         info: dict[str, object] = {"id": aid, "kind": eg.kind if eg else "?",
-                                   "destination": eg.destination.data if eg else "?",
                                    "state": row[1], "consumed": bool(row[2])}
+        if eg is None:
+            info["destination"] = "?"
+        elif eg.destination.label.public or eg.destination.source == "gateway:hands":
+            info["destination"] = eg.destination.data
+        else:
+            info.update(destination_ref=eg.destination.id, destination_label=describe(eg.destination))
         q = self.sb.store.db.execute(
             "SELECT result FROM owner_queue WHERE ref=? ORDER BY id DESC LIMIT 1", (aid,)).fetchone()
         if q is not None and q[0]:
@@ -484,8 +604,13 @@ def serve(gw: Gateway) -> int:
         with lock:
             try:
                 drain_owner(gw.sb)
+                gw.sync_tools()
                 gw.poll_inbound()
                 gw.sb.tick()
+                digest = gw.sb.digest()
+                if digest is not None:
+                    gw.sb.store.db.execute("INSERT INTO digests (at, body) VALUES (?,?)",
+                                           (gw.sb.clock(), render_digest(digest)))
             except Exception as exc:
                 print(f"gateway: owner tick failed: {exc!r}", file=sys.stderr)
             return fn()
@@ -525,8 +650,8 @@ def owner_main(state: str, args: list[str]) -> int:
         print(f"no gateway state at {db} (start the gateway first)", file=sys.stderr)
         return 2
     if not args:
-        print("owner commands: pending | approve ID | deny ID | grant KIND DEST [TTL] | audit [N] | cases [N]",
-              file=sys.stderr)
+        print("owner commands: pending | approve ID | deny ID | grant KIND DEST [TTL] | audit [N] | cases [N] | "
+              "digest [N] | notices [N]", file=sys.stderr)
         return 2
     store = Store(db)
     try:
@@ -581,6 +706,23 @@ def owner_main(state: str, args: list[str]) -> int:
                 print("no classifications")
             for raw, channel, at, status, extracted in reversed(rows):
                 print(f"{raw}\t{time.strftime('%H:%M:%S', time.localtime(at))}\t{channel}\t{status}\t{extracted or '-'}")
+            return 0
+        if cmd == "digest":
+            n = int(args[1]) if len(args) > 1 else 5
+            rows = store.db.execute("SELECT at, body FROM digests ORDER BY id DESC LIMIT ?", (n,)).fetchall()
+            if not rows:
+                print("no digests")
+            for at, body in reversed(rows):
+                print(f"--- {time.strftime('%H:%M:%S', time.localtime(at))}\n{body}")
+            return 0
+        if cmd == "notices":
+            n = int(args[1]) if len(args) > 1 else 50
+            rows = store.db.execute(
+                "SELECT created_at, cluster, topic, ref FROM notices ORDER BY id DESC LIMIT ?", (n,)).fetchall()
+            if not rows:
+                print("no notices")
+            for at, cluster, topic, ref in reversed(rows):
+                print(f"{time.strftime('%H:%M:%S', time.localtime(at))}\t{cluster}\t{topic}\t{ref or '-'}")
             return 0
         print(f"unknown owner command {cmd!r}", file=sys.stderr)
         return 2

@@ -362,3 +362,79 @@ def test_smtp_outbox_is_a_real_send_provider(tmp_path):
     assert fake.error is None
     assert len(fake.messages) == 1
     assert "To: alice@example.com" in fake.messages[0] and "hello via smtp" in fake.messages[0]
+
+
+def test_repeated_identical_send_collapses_to_one_approval(gw):
+    client = gw.client
+    client.call("fs__read_text_file", {"path": "/data/notes/a.txt"})
+    owner(gw.state, "approve", "A1")
+    ref = client.call("rbb_approval", {"id": "A1"})["output_ref"]
+    r1 = client.call("outbox__send", {"to": "alice@example.com", "body": ref})
+    r2 = client.call("outbox__send", {"to": "alice@example.com", "body": ref})
+    assert r1["status"] == r2["status"] == "held" and r1["approval"] == r2["approval"]
+
+
+def test_approval_info_withholds_a_private_destination(gw):
+    client = gw.client
+    client.call("fs__read_text_file", {"path": "/data/notes/a.txt"})
+    owner(gw.state, "approve", "A1")
+    ref = client.call("rbb_approval", {"id": "A1"})["output_ref"]
+    r = client.call("outbox__send", {"to": ref, "body": "hello"})
+    assert r["status"] == "held"
+    info = client.call("rbb_approval", {"id": r["approval"]})
+    assert SECRET not in json.dumps(info)
+    assert info["destination_ref"] == ref and "destination" not in info
+    assert SECRET not in client.transcript
+
+
+def test_triage_eml_source_lands_notices_and_digests(tmp_path):
+    maildir = tmp_path / "mail"
+    maildir.mkdir()
+    shutil.copy(os.path.join(REPO, "corpus", "mail_triage", "07-phishing.eml"), maildir / "01.eml")
+    state = tmp_path / "state"
+    cfg = {"inbound": {"pack": "triage",
+                       "sources": [{"kind": "eml", "name": "mail", "path": str(maildir),
+                                    "authserv_id": "mx.example.test", "include_body": True}],
+                       "clerk": "stub"},
+           "digest": {"interval": 0.01}}
+    config = tmp_path / "gateway.json"
+    config.write_text(json.dumps(cfg))
+    client = Client([sys.executable, "-m", "rubberbandbox.gateway", "--state", str(state), "--config", str(config)])
+    try:
+        client.request("initialize", {"protocolVersion": mcp.PROTOCOL, "capabilities": {},
+                                      "clientInfo": {"name": "pytest", "version": "0"}})
+        client.notify("notifications/initialized")
+        client.request("tools/list")
+        cases = owner(state, "cases", "5")
+        assert "phishing" in cases
+        notices = owner(state, "notices", "5")
+        assert "phishing" in notices and "evil.example" in notices
+        for _ in range(20):
+            digest = owner(state, "digest", "5")
+            if "phishing" in digest:
+                break
+            time.sleep(0.05)
+        assert "phishing" in digest
+        assert "verify your password" not in client.transcript
+    finally:
+        client.close()
+
+
+def test_gateway_wires_mcp_clients_to_the_sandbox(tmp_path):
+    from rubberbandbox.gateway import Gateway
+
+    notes = tmp_path / "notes"
+    notes.mkdir()
+    stage = tmp_path / "stage"
+    stage.mkdir()
+    cfg = {"servers": [{"name": "fs", "command": [FS_BIN, "/data"],
+                        "folders": {"/data": str(notes)}, "stage": str(stage), "manifests": []}]}
+    config = tmp_path / "gateway.json"
+    config.write_text(json.dumps(cfg))
+    gw = Gateway(str(tmp_path / "state"), str(config))
+    try:
+        assert gw.clients and all(c._gate is not None and c._sandbox is gw.sb for c in gw.clients.values())
+    finally:
+        for c in gw.clients.values():
+            c.close()
+        gw.sb.store.db._conn.close()

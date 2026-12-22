@@ -108,7 +108,7 @@ def main() -> int:
                 "manifests": [
                     {"name": "read_text_file", "effect": "read-private",
                      "args": {"path": "destination", "head": "control", "tail": "control"}},
-                    {"name": "list_allowed_directories", "effect": "read-public", "args": {}},
+                    {"name": "list_allowed_directories", "effect": "read-public", "public_output": True, "args": {}},
                 ],
             }],
         }))
