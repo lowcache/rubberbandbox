@@ -5,7 +5,7 @@ model receives a labeled token (V<n>) it can pass by reference. Egress carrying 
 values needs an owner grant or a per-call approval, and every crossing is in the audit log.
 
   python -m rubberbandbox.gateway --state DIR --config FILE          (run: MCP over stdio)
-  python -m rubberbandbox.gateway --state DIR owner pending|approve ID|deny ID|grant KIND DEST [TTL]|audit [N]
+  python -m rubberbandbox.gateway --state DIR owner pending|approve ID|deny ID|grant KIND DEST [TTL]|audit [N]|cases [N]
 """
 
 from __future__ import annotations
@@ -14,15 +14,20 @@ import hashlib
 import json
 import os
 import random
+import smtplib
 import sys
 import threading
 import time
+from email.message import EmailMessage
 from typing import Mapping
 
 from . import mcp
 from .box import Box
 from .core import (
+    ClerkBudget,
+    EXTERNAL_PRIVATE,
     EnumField,
+    LaneConfig,
     ManifestPack,
     ManifestRegistry,
     Mount,
@@ -33,6 +38,15 @@ from .core import (
     ToolDescriptor,
     ToolManifest,
 )
+from .packs.messaging import (
+    CLERK_GUIDE as MSG_GUIDE,
+    DEFAULT_PUBLISHED as MSG_PUBLISHED,
+    KINDS as MSG_KINDS,
+    SCHEMA as MSG_SCHEMA,
+    KeywordClerk,
+    MessagingPack,
+)
+from .runtime import JsonlSource, Malformed
 from .core.grants import GrantBook
 from .core.labels import join_all
 from .core.store import Store, egress_from_blob, parse_id
@@ -58,6 +72,60 @@ class OutboxAdapter:
         with open(self.path, "a", encoding="utf-8") as fh:
             fh.write(json.dumps(record, sort_keys=True) + "\n")
         return "sent"
+
+
+class SmtpAdapter:
+    """A real send provider: one SMTP submission per crossing. Config names env vars, never secrets."""
+
+    def __init__(self, cfg: Mapping[str, object]) -> None:
+        self.host = str(cfg["host"])
+        self.port = int(cfg.get("port", 25))
+        self.sender = str(cfg["from"])
+        self.starttls = bool(cfg.get("starttls", False))
+        self.subject = str(cfg.get("subject", "RubberBandBox message"))
+        try:
+            self.username = os.environ[str(cfg["username_env"])] if cfg.get("username_env") else None
+            self.password = os.environ[str(cfg["password_env"])] if cfg.get("password_env") else None
+        except KeyError as exc:
+            raise ValueError(f"smtp credential env var not set: {exc}") from exc
+
+    def execute(self, kind: str, destination: str, payload, control=None, args=None) -> str:
+        msg = EmailMessage()
+        msg["From"], msg["To"], msg["Subject"] = self.sender, destination, self.subject
+        msg.set_content("\n".join(payload))
+        with smtplib.SMTP(self.host, self.port, timeout=30) as smtp:
+            if self.starttls:
+                smtp.starttls()
+            if self.username is not None and self.password is not None:
+                smtp.login(self.username, self.password)
+            smtp.send_message(msg, from_addr=self.sender, to_addrs=[destination])
+        return "sent"
+
+
+def outbox_adapter(spec):
+    if isinstance(spec, str):
+        return OutboxAdapter(spec)
+    if isinstance(spec, Mapping) and spec.get("kind") == "smtp":
+        return SmtpAdapter(spec)
+    if isinstance(spec, Mapping) and spec.get("kind", "jsonl") == "jsonl":
+        return OutboxAdapter(str(spec["path"]))
+    raise SystemExit(f"unknown outbox config: {spec!r}")
+
+
+def inbound_clerk(spec: Mapping[str, object]):
+    kind, model = spec.get("clerk", "stub"), spec.get("model")
+    if kind == "stub":
+        return KeywordClerk()
+    if kind == "codex":
+        from .clerks.codex import CodexClerk
+        return CodexClerk(MSG_SCHEMA, MSG_GUIDE)
+    if kind == "claude":
+        from .clerks.claude import ClaudeClerk
+        return ClaudeClerk(MSG_SCHEMA, MSG_GUIDE) if model is None else ClaudeClerk(MSG_SCHEMA, MSG_GUIDE, model=str(model))
+    if kind == "openrouter":
+        from .clerks.openrouter import DEFAULT_MODEL, OpenRouterClerk
+        return OpenRouterClerk(MSG_SCHEMA, MSG_GUIDE, model=str(model) if model else DEFAULT_MODEL)
+    raise SystemExit(f"unknown inbound clerk {kind!r}: stub | codex | claude | openrouter")
 
 
 def wire_name(kind: str) -> str:
@@ -111,16 +179,51 @@ class Gateway:
                 if effect == "read-public" and m.get("public_output") is not True:
                     effect = "read-private"  # an un-audited public reader is treated as a private read
                 manifests.append((kind, ToolManifest(kind, effect, dict(m.get("args", {})))))
+        send_adapter = None
         if cfg.get("outbox"):
             pack = ManifestPack("outbox", OUTBOX_SCHEMA, [OUTBOX_MANIFEST], [], Rules())
             mounts.append(Mount(pack, None))
-            adapters["outbox/send"] = OutboxAdapter(cfg["outbox"])
+            send_adapter = outbox_adapter(cfg["outbox"])
+            adapters["outbox/send"] = send_adapter
             descriptors["outbox/send"] = OUTBOX_DESC
             endpoints["outbox"] = "local:outbox"
             manifests.append(("outbox/send", OUTBOX_MANIFEST))
+        self.inbound_sources: list[JsonlSource] = []
+        clerk_budget = None
+        inbound = cfg.get("inbound")
+        if inbound:
+            if not isinstance(inbound, Mapping):
+                raise SystemExit("inbound config must be an object")
+            mounts.append(Mount(MessagingPack(), inbound_clerk(inbound)))
+            if inbound.get("outbox"):
+                send_adapter = OutboxAdapter(str(inbound["outbox"]))
+            if send_adapter is None:
+                raise SystemExit("inbound needs an outbox for scripted replies")
+            for kind in MSG_KINDS:
+                adapters[kind] = send_adapter
+            budget = inbound.get("budget", {})
+            clerk_budget = ClerkBudget(int(budget.get("per_sender", 5)),
+                                       float(budget.get("sender_window", 3600)),
+                                       int(budget.get("per_day", 100)))
+            self.inbound_sources = [JsonlSource(str(s["name"]), str(s["path"]))
+                                    for s in inbound.get("sources", [])]
+            if not self.inbound_sources:
+                raise SystemExit("inbound needs at least one jsonl source")
         if not mounts:
-            raise SystemExit("gateway config declares no servers and no outbox")
-        self.sb = Sandbox(mounts, adapters, hands=None, clock=time.time, rng=random.Random(0), db=self.db_path)
+            raise SystemExit("gateway config declares no servers, no outbox and no inbound")
+        lane_cfg = cfg.get("lane", {})
+        jitter = lane_cfg.get("jitter", [120.0, 300.0])
+        lane = LaneConfig(window_seconds=float(lane_cfg.get("window_seconds", 86400.0)),
+                          per_destination=int(lane_cfg.get("per_destination", 1)),
+                          service_budget=float(lane_cfg.get("service_budget", 5.0)),
+                          jitter=(float(jitter[0]), float(jitter[1])),
+                          slot_grace=float(lane_cfg.get("slot_grace", 600.0)))
+        self.sb = Sandbox(mounts, adapters, hands=None, clock=time.time, rng=random.Random(0),
+                          db=self.db_path, clerk_budget=clerk_budget, lane=lane)
+        if inbound:
+            for name, data in MSG_PUBLISHED.items():
+                if name not in self.sb.published:
+                    self.sb.owner_publish(name, data)
         self.registry = ManifestRegistry(self.sb, endpoints, boxes)
         for kind, manifest in manifests:
             desc = descriptors.get(kind)
@@ -132,6 +235,46 @@ class Gateway:
             self.registry.observe(desc)
         self.descriptors = descriptors
         self.by_wire = {wire_name(kind): kind for kind in self.registry.catalog()}
+
+    def poll_inbound(self) -> None:
+        """Poll configured jsonl sources; untrusted text goes through the pack's clerk and airlock."""
+        sb, store = self.sb, self.sb.store
+        for source in self.inbound_sources:
+            row = store.db.execute("SELECT cursor FROM sources WHERE name=?", (source.name,)).fetchone()
+            try:
+                events, cursor = source.poll(row[0] if row else None)
+            except Exception as exc:
+                store.audit(sb.clock(), "source.error", source=source.name, error=repr(exc))
+                continue
+            for event in events:
+                if isinstance(event, Malformed):
+                    with store.tx():
+                        raw = store.put(event.text, EXTERNAL_PRIVATE, f"{source.name}:malformed", sb.clock())
+                        store.audit(sb.clock(), "source.malformed", source=source.name, line=event.line,
+                                    error=event.error, raw=raw.id)
+                        sb.approvals.notice("quarantined", f"runtime/{source.name}", raw.id, sb.clock())
+                    continue
+                if store.db.execute("SELECT 1 FROM inbound_seen WHERE source=? AND delivery_id=?",
+                                    (source.name, event.delivery_id)).fetchone() is not None:
+                    continue
+                store.db.execute(
+                    "INSERT OR REPLACE INTO inbound_seen (source, delivery_id, status, at) VALUES (?,?,'processing',?)",
+                    (source.name, event.delivery_id, sb.clock()))
+                status = "done"
+                try:
+                    sb.receive(event)
+                except Exception as exc:
+                    with store.tx():
+                        store.audit(sb.clock(), "inbound.failed", source=source.name,
+                                    delivery_id=event.delivery_id, error=repr(exc))
+                        raw = store.put(event.text, EXTERNAL_PRIVATE, f"{event.channel}:failed", sb.clock())
+                        sb.approvals.notice("quarantined", f"runtime/{source.name}", raw.id, sb.clock())
+                    status = "quarantined"
+                store.db.execute("UPDATE inbound_seen SET status=? WHERE source=? AND delivery_id=?",
+                                 (status, source.name, event.delivery_id))
+            store.db.execute(
+                "INSERT INTO sources (name, cursor) VALUES (?,?) ON CONFLICT(name) DO UPDATE SET cursor=excluded.cursor",
+                (source.name, cursor))
 
     # ---- values the model may name, and labels for what it types ----
 
@@ -341,6 +484,7 @@ def serve(gw: Gateway) -> int:
         with lock:
             try:
                 drain_owner(gw.sb)
+                gw.poll_inbound()
                 gw.sb.tick()
             except Exception as exc:
                 print(f"gateway: owner tick failed: {exc!r}", file=sys.stderr)
@@ -381,7 +525,8 @@ def owner_main(state: str, args: list[str]) -> int:
         print(f"no gateway state at {db} (start the gateway first)", file=sys.stderr)
         return 2
     if not args:
-        print("owner commands: pending | approve ID | deny ID | grant KIND DEST [TTL] | audit [N]", file=sys.stderr)
+        print("owner commands: pending | approve ID | deny ID | grant KIND DEST [TTL] | audit [N] | cases [N]",
+              file=sys.stderr)
         return 2
     store = Store(db)
     try:
@@ -426,6 +571,16 @@ def owner_main(state: str, args: list[str]) -> int:
                 "SELECT seq, at, event, detail FROM audit ORDER BY seq DESC LIMIT ?", (n,)).fetchall()
             for seq, at, event, detail in reversed(rows):
                 print(f"{seq}\t{time.strftime('%H:%M:%S', time.localtime(at))}\t{event}\t{detail}")
+            return 0
+        if cmd == "cases":
+            n = int(args[1]) if len(args) > 1 else 20
+            rows = store.db.execute(
+                "SELECT raw, channel, at, status, extracted FROM classifications ORDER BY at DESC LIMIT ?",
+                (n,)).fetchall()
+            if not rows:
+                print("no classifications")
+            for raw, channel, at, status, extracted in reversed(rows):
+                print(f"{raw}\t{time.strftime('%H:%M:%S', time.localtime(at))}\t{channel}\t{status}\t{extracted or '-'}")
             return 0
         print(f"unknown owner command {cmd!r}", file=sys.stderr)
         return 2

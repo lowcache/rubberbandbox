@@ -20,6 +20,13 @@ length, sha256 prefix) without the bytes; on approval the adapter receives the p
 the model never does.
 - An owner-minted grant (`owner grant KIND DEST TTL`) replaces per-call approval inside its scope;
 whole path components only (`/data/notes` covers `/data/notes/a.txt`, never `/data/notes-secret`).
+- **Inbound clerk/airlock:** an optional `inbound` mount runs the messaging pack: records from a
+jsonl source are untrusted events, the clerk turns the text into typed case-file fields
+(`need`, `requested_action`, typed refs) which are validated and stored; replies are fixed
+owner-published scripts through the public lane; unauthenticated or malformed records produce
+nothing. `owner cases N` shows the typed fields (no raw text reaches the model).
+- **Real send adapter:** `outbox` accepts a jsonl sink or `{"kind": "smtp", ...}` (SMTP submission,
+secrets by env-var name only); the door authorizes before the adapter runs.
 - Every step lands in the hash-chained audit log (`owner audit N`).
 
 ## Run
@@ -27,7 +34,7 @@ whole path components only (`/data/notes` covers `/data/notes/a.txt`, never `/da
 Inside the dev shell (`nix develop`):
 
 ```sh
-python -m pytest tests/test_gateway.py -q      # 4 end-to-end tests, transcript assertions
+python -m pytest tests/test_gateway.py -q      # 6 end-to-end tests, transcript assertions
 python scripts/gateway_demo.py                 # narrated scripted-client walk
 python scripts/gateway_claude_smoke.py         # real Claude Code drives the gateway (costs a little)
 ```
@@ -36,14 +43,15 @@ Run mode (what a CLI launches):
 
 ```sh
 python -m rubberbandbox.gateway --state DIR --config gateway.json
-python -m rubberbandbox.gateway --state DIR owner pending|approve A1|deny A1|grant KIND DEST [TTL]|audit [N]
+python -m rubberbandbox.gateway --state DIR owner pending|approve A1|deny A1|grant KIND DEST [TTL]|audit [N]|cases [N]
 ```
 
 `gateway.json`:
 
 ```json
 {
-  "outbox": "/path/outbox.jsonl",
+  "outbox": {"kind": "smtp", "host": "smtp.example.net", "port": 587, "starttls": true,
+             "from": "owner@example.com", "username_env": "SMTP_USER", "password_env": "SMTP_PASS"},
   "servers": [{
     "name": "fs",
     "command": ["/nix/store/.../bin/mcp-server-filesystem", "/data"],
@@ -57,6 +65,28 @@ python -m rubberbandbox.gateway --state DIR owner pending|approve A1|deny A1|gra
   }]
 }
 ```
+
+`outbox` may be a jsonl path string, `{"kind": "jsonl", "path": ...}`, or `{"kind": "smtp",
+"host", "port", "from", optional "starttls", "subject", "username_env", "password_env"}`.
+
+Inbound (optional):
+
+```json
+{
+  "inbound": {
+    "sources": [{"name": "inbox", "path": "/path/inbox.jsonl"}],
+    "outbox": "/path/inbound-outbox.jsonl",
+    "clerk": "stub",
+    "budget": {"per_sender": 5, "sender_window": 3600, "per_day": 100}
+  },
+  "lane": {"jitter": [120, 300], "slot_grace": 600}
+}
+```
+
+`clerk` is `stub` (deterministic KeywordClerk), `codex`, `claude` or `openrouter` (optional `model`).
+Each inbox line is a JSON `InboundEvent`: `channel` (`sms`/`email`), `authenticated`, `origin`,
+`delivery_id`, `text`, `received_at`. The clerk budget is mandatory in effect (defaults shown);
+inbound needs an outbox for scripted replies unless the top-level outbox supplies the adapter.
 
 Claude Code MCP config entry:
 
@@ -90,12 +120,20 @@ Codex CLI 0.167.1: `codex exec --ephemeral --ignore-user-config --skip-git-repo-
 tool; the canary never appeared. (Codex's clerk path also fails closed on any event other than
 reasoning/agent_message.)
 
+## Grant semantics (decided)
+
+A grant is destination-scoped: an active grant for `outbox/send` to one address carries **any**
+payload to that address, matching the library decision (`docs/decisions.md`: "grant (any
+payload)"). The owner who wants per-content approval does not grant `send`; the door then holds
+each send with a `carries:` preview. Publish/spend/delete still require trusted payloads.
+
 ## What this PoC does not cover (open before any real exposure)
 
-- **Grants carry any payload** to the granted destination (by design for `send`; decide if that
-  is acceptable for the operator).
-- **No clerk/airlock path in the PoC** — inbound untrusted text is not classified into typed
-  fields here; the library's messaging pack does that and can be mounted into the gateway.
-- **The local outbox adapter** is an in-process stand-in; real send providers are still to be
-  wired (MCP servers with network get the box's proxy/door path).
+- **Inbound event trust comes from the source record.** The jsonl source is a fixture: real
+  mail/IMAP/Thunderbird sources and their authentication checks are in the library runtime, not
+  wired into this gateway; `authenticated: true` in a jsonl line is trusted as given.
+- **Only jsonl sources** are wired into the gateway inbound mount (the library's other sources are
+  not exposed here).
+- **The outbox jsonl sink** remains the default stand-in; SMTP is real, but provider-specific
+  APIs and bounce/delivery handling are not implemented.
 - **CLI drift** — the restriction recipe above is per CLI version; re-verify after CLI upgrades.
