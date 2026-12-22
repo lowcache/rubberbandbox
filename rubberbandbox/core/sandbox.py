@@ -347,6 +347,12 @@ class Sandbox:
                 outcomes.append(self._route(item, route, now))
         return outcomes
 
+    def act(self, proposals: Sequence[Proposal]) -> list[Outcome]:
+        """Route proposed egresses from outside the inbound flow (e.g. an MCP gateway's hands):
+        same grant, public-read and hold paths; the lane needs a route receipt, so never here."""
+        now = self.clock()
+        return [self._route(p, None, now) for p in proposals]
+
     def _route(self, prop: Proposal, route: RouteReceipt | None, now: float) -> Outcome:
         eg = prop.egress
         dest = eg.destination.data
