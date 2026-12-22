@@ -110,7 +110,7 @@ def gw(tmp_path):
             "manifests": [
                 {"name": "read_text_file", "effect": "read-private",
                  "args": {"path": "destination", "head": "control", "tail": "control"}},
-                {"name": "list_allowed_directories", "effect": "read-public", "args": {}},
+                {"name": "list_allowed_directories", "effect": "read-public", "public_output": True, "args": {}},
             ],
         }],
     }
@@ -155,6 +155,9 @@ def test_private_read_and_private_send_wait_for_the_owner_and_never_reach_the_mo
     aid = r["approval"]
     assert SECRET not in json.dumps(r)
     assert not gw.outbox.exists()
+    pend = owner(gw.state, "pending")
+    assert f"carries: {ref}(" in pend and "len=" in pend and "sha256=" in pend
+    assert SECRET not in pend
 
     # the owner approves the send: the outbox receives the exact private content
     owner(gw.state, "approve", aid)
@@ -197,3 +200,40 @@ def test_a_grant_replaces_approval_only_inside_its_scope(gw):
     r = client.call("fs__read_text_file", {"path": "/data/notes-secret/s.txt"})
     assert r["status"] == "held"
     assert SECRET not in client.transcript and "pin 1234" not in client.transcript
+
+
+def test_un_audited_public_reader_is_handled_as_a_private_read(tmp_path):
+    notes = tmp_path / "notes"
+    notes.mkdir()
+    stage = tmp_path / "stage"
+    stage.mkdir()
+    state = tmp_path / "state"
+    cfg = {
+        "servers": [{
+            "name": "fs",
+            "command": [FS_BIN, "/data"],
+            "folders": {"/data": str(notes)},
+            "stage": str(stage),
+            "manifests": [
+                {"name": "list_allowed_directories", "effect": "read-public", "args": {}},
+            ],
+        }],
+    }
+    config = tmp_path / "gateway.json"
+    config.write_text(json.dumps(cfg))
+    client = Client([sys.executable, "-m", "rubberbandbox.gateway", "--state", str(state), "--config", str(config)])
+    try:
+        client.request("initialize", {"protocolVersion": mcp.PROTOCOL, "capabilities": {},
+                                      "clientInfo": {"name": "pytest", "version": "0"}})
+        client.notify("notifications/initialized")
+        tools = client.request("tools/list")["result"]["tools"]
+        tool = next(t for t in tools if t["name"] == "fs__list_allowed_directories")
+        assert "effect=read-private" in tool["description"]
+        r = client.call("fs__list_allowed_directories", {})
+        assert r["status"] == "held" and r["approval"] == "A1"
+        owner(state, "approve", "A1")
+        info = client.call("rbb_approval", {"id": "A1"})
+        assert info["status"] == "sent" and info["output_ref"].startswith("V")
+        assert "output" not in info and "public=no" in info["output_label"]
+    finally:
+        client.close()

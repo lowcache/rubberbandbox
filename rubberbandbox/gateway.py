@@ -10,6 +10,7 @@ values needs an owner grant or a per-call approval, and every crossing is in the
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import random
@@ -68,6 +69,17 @@ def describe(v) -> str:
             f"public={'yes' if v.label.public else 'no'}")
 
 
+def carries(eg) -> str:
+    """Owner-facing preview of what an egress would carry: ids, provenance, size, digest."""
+    if not eg.payload:
+        return "-"
+    parts = []
+    for v in eg.payload:
+        digest = hashlib.sha256(v.data.encode("utf-8", "replace")).hexdigest()[:12]
+        parts.append(f"{v.id}({describe(v)} len={len(v.data)} sha256={digest})")
+    return ", ".join(parts)
+
+
 class Gateway:
     def __init__(self, state: str, config_path: str) -> None:
         with open(config_path, encoding="utf-8") as fh:
@@ -95,7 +107,10 @@ class Gateway:
             boxes[name] = client
             for m in sc.get("manifests", []):
                 kind = f"{name}/{m['name']}"
-                manifests.append((kind, ToolManifest(kind, m.get("effect", "send"), dict(m.get("args", {})))))
+                effect = m.get("effect", "send")
+                if effect == "read-public" and m.get("public_output") is not True:
+                    effect = "read-private"  # an un-audited public reader is treated as a private read
+                manifests.append((kind, ToolManifest(kind, effect, dict(m.get("args", {})))))
         if cfg.get("outbox"):
             pack = ManifestPack("outbox", OUTBOX_SCHEMA, [OUTBOX_MANIFEST], [], Rules())
             mounts.append(Mount(pack, None))
@@ -383,7 +398,8 @@ def owner_main(state: str, args: list[str]) -> int:
                     continue
                 d = eg.destination
                 trust = "trusted" if d.label.trusted else "untrusted"
-                print(f"A{rid}\t{eg.kind}\t{d.data}\tfrom {d.source} ({trust})\t{reason}")
+                print(f"A{rid}\t{eg.kind}\t{d.data}\tfrom {d.source} ({trust})\t{reason}"
+                      f"\tcarries: {carries(eg)}")
             return 0
         if cmd in ("approve", "deny"):
             if len(args) != 2 or parse_id(args[1], "A") is None:
