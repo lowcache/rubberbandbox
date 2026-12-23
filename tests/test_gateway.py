@@ -247,7 +247,7 @@ def test_inbound_untrusted_text_is_classified_and_scripted_without_reaching_the_
     inbox = tmp_path / "inbox.jsonl"
     outbox = tmp_path / "inbound-outbox.jsonl"
     state = tmp_path / "state"
-    cfg = {"inbound": {"sources": [{"name": "inbox", "path": str(inbox)}],
+    cfg = {"inbound": {"sources": [{"name": "inbox", "path": str(inbox), "trust_authenticated": True}],
                        "outbox": str(outbox), "clerk": "stub"},
            "lane": {"jitter": [0, 0]}}
     config = tmp_path / "gateway.json"
@@ -265,7 +265,7 @@ def test_inbound_untrusted_text_is_classified_and_scripted_without_reaching_the_
             json.dumps({"channel": "sms", "authenticated": False, "origin": "+12065550123",
                         "delivery_id": "d2", "text": "unauthenticated ping", "received_at": now}) + "\n")
         tools = client.request("tools/list")["result"]["tools"]
-        assert [t["name"] for t in tools] == ["rbb_approval"]
+        assert sorted(t["name"] for t in tools) == ["rbb_approval", "rbb_cases"]
         assert outbox.exists()
         sent = [json.loads(line) for line in outbox.read_text().splitlines()]
         assert len(sent) == 1 and sent[0]["kind"] == "msg.reply" and sent[0]["to"] == "sms:+12065550123"
@@ -278,6 +278,12 @@ def test_inbound_untrusted_text_is_classified_and_scripted_without_reaching_the_
         assert injection not in client.transcript
         cases = owner(state, "cases", "5")
         assert "price" in cases
+        case_view = client.call("rbb_cases", {"limit": 5})
+        priced = [c for c in case_view["cases"] if c["fields"] and c["fields"]["need"] == "price"]
+        assert priced and priced[0]["fields"]["requested_action"] == "reply"
+        assert priced[0]["fields"]["mentions"]
+        assert all(m.startswith("V") for m in priced[0]["fields"]["mentions"])
+        assert "owner@example.com" not in json.dumps(case_view)
         audit = owner(state, "audit", "50")
         assert "inbound" in audit and "door.sent" in audit
     finally:
@@ -415,7 +421,62 @@ def test_triage_eml_source_lands_notices_and_digests(tmp_path):
                 break
             time.sleep(0.05)
         assert "phishing" in digest
+        case_view = client.call("rbb_cases", {"limit": 5})
+        fields = case_view["cases"][-1]["fields"]
+        assert fields["label"] == "phishing" and fields["urls"]
+        assert all(u.startswith("V") for u in fields["urls"])
+        assert "https://evil.example/login" not in json.dumps(case_view)
         assert "verify your password" not in client.transcript
+    finally:
+        client.close()
+
+
+def test_digest_includes_payload_carries(tmp_path):
+    state = tmp_path / "state"
+    outbox = tmp_path / "outbox.jsonl"
+    cfg = {"outbox": str(outbox), "digest": {"interval": 0.01}}
+    config = tmp_path / "gateway.json"
+    config.write_text(json.dumps(cfg))
+    client = Client([sys.executable, "-m", "rubberbandbox.gateway", "--state", str(state), "--config", str(config)])
+    try:
+        client.request("initialize", {"protocolVersion": mcp.PROTOCOL, "capabilities": {},
+                                      "clientInfo": {"name": "pytest", "version": "0"}})
+        client.notify("notifications/initialized")
+        r = client.call("outbox__send", {"to": "alice@example.com", "body": "secret payload"})
+        assert r["status"] == "held" and "secret payload" not in json.dumps(r)
+        digest = ""
+        for _ in range(20):
+            digest = owner(state, "digest", "5")
+            if "carries:" in digest:
+                break
+            time.sleep(0.05)
+        assert "carries:" in digest and "len=14" in digest
+        assert "secret payload" not in digest
+    finally:
+        client.close()
+
+
+def test_jsonl_authentication_is_not_trusted_by_default(tmp_path):
+    inbox = tmp_path / "inbox.jsonl"
+    outbox = tmp_path / "outbound.jsonl"
+    state = tmp_path / "state"
+    cfg = {"inbound": {"sources": [{"name": "inbox", "path": str(inbox)}],
+                       "outbox": str(outbox), "clerk": "stub"},
+           "lane": {"jitter": [0, 0]}}
+    config = tmp_path / "gateway.json"
+    config.write_text(json.dumps(cfg))
+    client = Client([sys.executable, "-m", "rubberbandbox.gateway", "--state", str(state), "--config", str(config)])
+    try:
+        client.request("initialize", {"protocolVersion": mcp.PROTOCOL, "capabilities": {},
+                                      "clientInfo": {"name": "pytest", "version": "0"}})
+        client.notify("notifications/initialized")
+        inbox.write_text(json.dumps({"channel": "sms", "authenticated": True, "origin": "+12065550123",
+                                     "delivery_id": "d1", "text": "How much?", "received_at": time.time()}) + "\n")
+        client.request("tools/list")
+        assert not outbox.exists()
+        cases = client.call("rbb_cases", {"limit": 5})
+        assert cases["status"] == "ok" and cases["cases"]
+        assert cases["cases"][-1]["fields"]["need"] == "price"
     finally:
         client.close()
 

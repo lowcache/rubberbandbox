@@ -26,9 +26,13 @@ pack: records from a source (`jsonl`, `eml`, `thunderbird`, `imap`) are untruste
 clerk turns text into typed case-file fields (`need`/`requested_action`/refs, or mail
 `label`/`urls`) which are validated and stored; messaging replies are fixed owner-published
 scripts through the public lane; unauthenticated or malformed records produce nothing or are
-quarantined (notice). `owner cases N` shows typed fields, `owner notices N` and `owner digest N`
-show owner notices/digests (quarantines, clerk failures, phishing). A crash mid-receive
-quarantines the in-flight record on restart.
+quarantined (notice). `owner cases N` shows typed fields, the `rbb_cases` MCP tool gives the CLI
+the same typed fields and reference tokens (never raw text or span strings), `owner notices N`
+and `owner digest N` show owner notices/digests (quarantines, clerk failures, phishing); digest
+entries include the `carries:` preview. A crash mid-receive quarantines the in-flight record on
+restart. `jsonl` sources force `authenticated: false` unless the source sets
+`trust_authenticated: true`; parsed mail (`channel: mail`) is mapped to `email` for the messaging
+pack (classified/noticed, never auto-replied without an envelope route).
 - **Real send adapter:** `outbox` accepts a jsonl sink or `{"kind": "smtp", ...}` (SMTP submission,
 secrets by env-var name only); `email:` destinations are stripped for messaging-pack replies and
 `Auto-Submitted: auto-replied` is set for `.reply` kinds; the door authorizes before the adapter.
@@ -42,7 +46,7 @@ reverts to conservative semantics; new tools stay uncallable until restart, audi
 Inside the dev shell (`nix develop`):
 
 ```sh
-python -m pytest tests/test_gateway.py -q      # 10 end-to-end tests, transcript assertions
+python -m pytest tests/test_gateway.py -q      # 12 end-to-end tests, transcript assertions
 python scripts/gateway_demo.py                 # narrated scripted-client walk
 python scripts/gateway_claude_smoke.py         # real Claude Code drives the gateway (costs a little)
 ```
@@ -98,7 +102,7 @@ Inbound (optional):
 outbox provides one) or `triage` (mail triage; notices only). `inbound.outbox` may be a path or an
 outbox config object (jsonl or smtp). Source kinds: `jsonl` (a JSON
 `InboundEvent` per line: `channel`, `authenticated`, `origin`, `delivery_id`, `text`,
-`received_at`), `eml` (directory of `.eml`, needs `authserv_id`), `thunderbird` (mbox path,
+`received_at`; optional `trust_authenticated: true` to accept fixture claims), `eml` (directory of `.eml`, needs `authserv_id`), `thunderbird` (mbox path,
 `authserv_id`, optional `backfill`), `imap` (`host`, `port`, `user`, `authserv_id`, exactly one of
 `password_env`/`password_file`, optional `mailbox`, `backfill`). `clerk` is `stub`, `codex`,
 `claude` or `openrouter` (optional `model`). The clerk budget defaults are shown but always
@@ -145,18 +149,13 @@ each send with a `carries:` preview. Publish/spend/delete still require trusted 
 
 ## What this PoC does not cover (open before any real exposure)
 
-- **Inbound jsonl records are trusted as given.** `authenticated: true` in a jsonl line is taken
-at face value (fixture use only); real providers should use `eml`/`thunderbird`/`imap`, where
-`mail.parse` applies the topmost `Authentication-Results` rule keyed by `authserv_id`.
-- **Messaging-pack email parse gap (library):** `mail.parse` emits channel `mail`, while the
-messaging pack's email route expects channel `email`; parsed mail is triaged by the `triage`
-pack, never auto-replied by the messaging pack.
-- **Case files are owner-visible only.** Inbound classifications are shown by `owner cases`; they
-are not yet fed to the CLI model as typed case files (the model sees tokens/labels, not these
-fields).
-- **Approval digests are payload-blind.** Digest entries carry kind, destination, provenance and
-reason; the `carries:` preview (id, labels, length, digest) is in `owner pending`, not in the
-scheduled digest.
+- **Messaging-pack email has no reply route.** The gateway maps parsed mail (`channel: mail`) to
+`email` so it is classified and noticed, but `EmailChannel.route` requires `envelope_from`
+(absent from `mail.parse`), so parsed mail is never auto-replied by the messaging pack; the triage
+pack remains the read-only mail path.
+- **A jsonl source that sets `trust_authenticated: true` trusts the fixture's claims** (default
+is forced false). Real providers should use `eml`/`thunderbird`/`imap`, where `mail.parse`
+applies the topmost `Authentication-Results` rule keyed by `authserv_id`.
 - **Network MCP servers are untested end-to-end here.** Clients are wired to the sandbox's proxy
 gate, so a grant/approval for `net:<server>` `host:port` (and at least one approved tool manifest
 for that server) is the intended path; the gateway tests cover wiring, not a live proxied server.

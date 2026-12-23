@@ -18,6 +18,7 @@ import smtplib
 import sys
 import threading
 import time
+from dataclasses import replace
 from email.message import EmailMessage
 from typing import Mapping
 
@@ -47,7 +48,8 @@ from .packs.messaging import (
     MessagingPack,
 )
 from .core.approvals import DigestConfig
-from .runtime import JsonlSource, Malformed, render_digest
+from .core.casefile import IntField, RefList, TypedRefs
+from .runtime import JsonlSource, Malformed
 from .core.grants import GrantBook
 from .core.labels import join_all
 from .core.store import Store, egress_from_blob, parse_id
@@ -163,10 +165,23 @@ def _secret(spec: Mapping[str, object], name: str) -> str:
         raise SystemExit(f"cannot resolve secret {name}: {exc}") from exc
 
 
+class JsonlSourceWithTrust:
+    """jsonl has no provider authenticity: `authenticated` is forced false unless the owner opts in."""
+
+    def __init__(self, name: str, path: str, trust_authenticated: bool) -> None:
+        self.name, self.inner, self.trust = name, JsonlSource(name, path), trust_authenticated
+
+    def poll(self, cursor):
+        events, cursor = self.inner.poll(cursor)
+        if self.trust:
+            return events, cursor
+        return [e if isinstance(e, Malformed) else replace(e, authenticated=False) for e in events], cursor
+
+
 def inbound_source(spec: Mapping[str, object]):
     kind, name = spec.get("kind", "jsonl"), _required(spec, "name")
     if kind == "jsonl":
-        return JsonlSource(name, _required(spec, "path"))
+        return JsonlSourceWithTrust(name, _required(spec, "path"), bool(spec.get("trust_authenticated", False)))
     if kind == "eml":
         from .mail import EmlSource
         return EmlSource(name, _required(spec, "path"), authserv_id=_required(spec, "authserv_id"),
@@ -205,6 +220,25 @@ def carries(eg) -> str:
         digest = hashlib.sha256(v.data.encode("utf-8", "replace")).hexdigest()[:12]
         parts.append(f"{v.id}({describe(v)} len={len(v.data)} sha256={digest})")
     return ", ".join(parts)
+
+
+def _clean(v: object) -> str:
+    return str(v).replace("\n", " ").replace("\r", " ").replace("\t", " ")
+
+
+def render_digest(digest, sb) -> str:
+    lines = []
+    for e in digest.entries:
+        eg = sb.approvals.egress_of(e.id) if str(e.id).startswith("A") else None
+        line = "\t".join(_clean(x) for x in (e.id, e.kind, e.destination, e.provenance, e.reason))
+        if eg is not None:
+            line += f"\tcarries: {carries(eg)}"
+        lines.append(line)
+    lines.extend("\t".join(map(_clean, ("collapsed", cluster, count)))
+                 for cluster, count in sorted(digest.collapsed.items()))
+    lines.extend("\t".join(map(_clean, ("notice", topic, count)))
+                 for topic, count in sorted(digest.notices.items()))
+    return "\n".join(lines)
 
 
 class Gateway:
@@ -248,6 +282,8 @@ class Gateway:
             endpoints["outbox"] = "local:outbox"
             manifests.append(("outbox/send", OUTBOX_MANIFEST))
         self.inbound_sources: list = []
+        self.inbound_pack: str | None = None
+        self.inbound_schema: Schema | None = None
         clerk_budget = None
         inbound = cfg.get("inbound")
         published_defaults: Mapping[str, str] = {}
@@ -256,12 +292,15 @@ class Gateway:
                 raise SystemExit("inbound config must be an object")
             pack_kind = inbound.get("pack", "messaging")
             if pack_kind == "triage":
-                from .packs.triage import TriagePack
+                from .packs.triage import SCHEMA as TRIAGE_SCHEMA, TriagePack
                 inbound_pack, kinds, published_defaults = TriagePack(), (), {}
+                self.inbound_schema = TRIAGE_SCHEMA
             elif pack_kind == "messaging":
                 inbound_pack, kinds, published_defaults = MessagingPack(), MSG_KINDS, MSG_PUBLISHED
+                self.inbound_schema = MSG_SCHEMA
             else:
                 raise SystemExit(f"unknown inbound pack {pack_kind!r}: messaging | triage")
+            self.inbound_pack = pack_kind
             mounts.append(Mount(inbound_pack, inbound_clerk(inbound)))
             if inbound.get("outbox"):
                 send_adapter = outbox_adapter(inbound["outbox"])
@@ -361,6 +400,8 @@ class Gateway:
                                     error=event.error, raw=raw.id)
                         sb.approvals.notice("quarantined", f"runtime/{source.name}", raw.id, sb.clock())
                     continue
+                if self.inbound_pack == "messaging" and event.channel == "mail":
+                    event = replace(event, channel="email")  # parsed mail has no Reply route without envelope_from
                 if store.db.execute("SELECT 1 FROM inbound_seen WHERE source=? AND delivery_id=?",
                                     (source.name, event.delivery_id)).fetchone() is not None:
                     continue
@@ -392,6 +433,56 @@ class Gateway:
             "AND json_extract(detail, '$.output') IS NOT NULL").fetchall() if r[0]}
         out |= {r[0] for r in db.execute("SELECT vid FROM workspace").fetchall()}
         out |= {r[0] for r in db.execute("SELECT vid FROM published").fetchall()}
+        out |= {f"V{r[0]}" for r in db.execute("SELECT rowid FROM vals WHERE source LIKE '%:span'").fetchall()}
+        return out
+
+    def case_info(self, limit: object = 10) -> dict:
+        if self.inbound_schema is None:
+            return {"status": "error", "reason": "no inbound pack configured"}
+        try:
+            n = int(limit) if limit is not None else 10
+        except (TypeError, ValueError):
+            n = 10
+        n = max(1, min(n, 50))
+        rows = self.sb.store.db.execute(
+            "SELECT raw, channel, at, status, extracted FROM classifications ORDER BY at DESC, raw DESC LIMIT ?",
+            (n,)).fetchall()
+        cases = []
+        for raw, channel, at, status, extracted in reversed(rows):
+            fields = None
+            if status == "ok" and extracted:
+                try:
+                    data = json.loads(extracted)
+                except ValueError:
+                    data = None
+                origin = self.sb.store.get(raw)
+                if isinstance(data, dict) and origin is not None:
+                    fields = self._case_fields(data, channel, origin)
+            cases.append({"ref": raw, "channel": channel, "at": at, "state": status, "fields": fields})
+        return {"status": "ok", "cases": cases}
+
+    def _case_fields(self, data: Mapping[str, object], channel: str, origin) -> dict[str, object]:
+        out: dict[str, object] = {}
+        for name, spec in self.inbound_schema.fields.items():
+            val = data.get(name)
+            if isinstance(spec, EnumField):
+                out[name] = val if isinstance(val, str) and val in spec.choices else None
+            elif isinstance(spec, IntField):
+                out[name] = val if type(val) is int and spec.lo <= val <= spec.hi else None
+            elif isinstance(spec, (RefList, TypedRefs)):
+                refs = []
+                if isinstance(val, list):
+                    for span in val[: spec.max_items]:
+                        if not isinstance(span, str) or not 0 < len(span) <= spec.max_len:
+                            continue
+                        row = self.sb.store.db.execute(
+                            "SELECT rowid FROM vals WHERE data=? AND source=? AND integrity=? "
+                            "AND confidentiality=? ORDER BY rowid DESC LIMIT 1",
+                            (span, f"{channel}:span", origin.label.integrity.value,
+                             origin.label.confidentiality.value)).fetchone()
+                        if row is not None:
+                            refs.append(f"V{row[0]}")
+                out[name] = refs
         return out
 
     def context_label(self, visible: set[str]):
@@ -540,6 +631,14 @@ class Gateway:
             "inputSchema": {"type": "object", "properties": {"id": {"type": "string"}},
                             "required": ["id"]},
         })
+        if self.inbound_schema is not None:
+            out.append({
+                "name": "rbb_cases",
+                "description": "Read recent inbound case files as typed fields only (enum values, ints, and "
+                               "reference tokens V<n>). A reference token can be passed as an argument to use "
+                               "its value without seeing it.",
+                "inputSchema": {"type": "object", "properties": {"limit": {"type": "integer"}}},
+            })
         return out
 
 
@@ -588,6 +687,8 @@ def handle(gw: Gateway, msg: dict) -> dict | None:
         arguments = arguments if isinstance(arguments, dict) else {}
         if name == "rbb_approval":
             payload = gw.approval_info(arguments.get("id"))
+        elif name == "rbb_cases":
+            payload = gw.case_info(arguments.get("limit", 10))
         elif isinstance(name, str) and name in gw.by_wire:
             payload = gw.call_tool(gw.by_wire[name], arguments)
         else:
@@ -610,7 +711,7 @@ def serve(gw: Gateway) -> int:
                 digest = gw.sb.digest()
                 if digest is not None:
                     gw.sb.store.db.execute("INSERT INTO digests (at, body) VALUES (?,?)",
-                                           (gw.sb.clock(), render_digest(digest)))
+                                           (gw.sb.clock(), render_digest(digest, gw.sb)))
             except Exception as exc:
                 print(f"gateway: owner tick failed: {exc!r}", file=sys.stderr)
             return fn()
