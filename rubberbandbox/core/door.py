@@ -47,6 +47,17 @@ class Door:
             raise KeyError(f"no mounted kind {spec.name!r}")
         self._kinds[spec.name] = spec
 
+    def add_kind(self, spec: KindSpec, adapter: ToolAdapter) -> None:
+        """Mount a kind that did not exist at construction. The caller picks the semantics
+        (new tools arrive at the conservative default); an adapter is required, and a kind
+        already mounted is never silently replaced."""
+        if adapter is None:
+            raise ValueError(f"no adapter for kind {spec.name!r}")
+        if spec.name in self._kinds:
+            raise ValueError(f"kind {spec.name!r} already mounted")
+        self._kinds[spec.name] = spec
+        self._adapters[spec.name] = adapter
+
     def cross(self, egress: Egress, auth: Authorization, send_at: float | None = None) -> tuple[str, str]:
         """Return ('sent'|'scheduled'|'refused'|'failed', reason). For the lane, the slot comes
         from the receipt itself; the caller's send_at is ignored."""
