@@ -37,8 +37,15 @@ pack (classified/noticed, never auto-replied without an envelope route).
 secrets by env-var name only); `email:` destinations are stripped for messaging-pack replies and
 `Auto-Submitted: auto-replied` is set for `.reply` kinds; the door authorizes before the adapter.
 - **MCP clients are wired to its sandbox:** the box's proxy gate (network MCP servers) and stage
-notices are connected; servers signalling `tools/list_changed` are re-observed (loosening
-reverts to conservative semantics; new tools stay uncallable until restart, audited `tool.new`).
+notices are connected. Servers signalling `tools/list_changed` are reconciled live: existing
+tools are re-observed (loosening reverts to conservative semantics), new tools are mounted
+conservatively and unlisted (audited `tool.new` + notice) until a pre-declared config manifest
+auto-approves them or the owner queues `owner manifest KIND EFFECT [ARG=ROLE ...]`; dropped
+tools are tombstoned, invalidated and delisted. `tools.listChanged` is advertised and
+notifications are emitted under the serve lock.
+- **Inbound worker:** one dedicated worker polls inbound sources. Clerk extraction runs off the
+MCP request lock; only prepare/finalize touch sandbox state, so a slow clerk never stalls MCP
+requests. Start-up quarantines interrupted `processing` records.
 - Every step lands in the hash-chained audit log (`owner audit N`).
 
 ## Run
@@ -46,7 +53,7 @@ reverts to conservative semantics; new tools stay uncallable until restart, audi
 Inside the dev shell (`nix develop`):
 
 ```sh
-python -m pytest tests/test_gateway.py -q      # 12 end-to-end tests, transcript assertions
+python -m pytest tests/test_gateway*.py -q     # 32 gateway tests (e2e, worker, network, sources, smtp, dynamic)
 python scripts/gateway_demo.py                 # narrated scripted-client walk
 python scripts/gateway_claude_smoke.py         # real Claude Code drives the gateway (costs a little)
 ```
@@ -55,7 +62,7 @@ Run mode (what a CLI launches):
 
 ```sh
 python -m rubberbandbox.gateway --state DIR --config gateway.json
-python -m rubberbandbox.gateway --state DIR owner pending|approve A1|deny A1|grant KIND DEST [TTL]|audit [N]|cases [N]|digest [N]|notices [N]
+python -m rubberbandbox.gateway --state DIR owner pending|approve A1|deny A1|grant KIND DEST [TTL]|manifest KIND EFFECT [ARG=ROLE ...]|audit [N]|cases [N]|digest [N]|notices [N]
 ```
 
 `gateway.json`:
@@ -124,7 +131,7 @@ Verified on this box (Claude Code 2.1.317, Haiku):
 ```sh
 claude -p --restricted --strict-mcp-config --mcp-config mcp.json \
   --permission-prompts none --disable-slash-commands \
-  --allowedTools mcp__rbb__fs__read_text_file,mcp__rbb__outbox__send,mcp__rbb__rbb_approval
+  --allowedTools mcp__rbb__fs__read_text_file,mcp__rbb__outbox__send,mcp__rbb__rbb_approval,mcp__rbb__rbb_cases
 ```
 
 With that recipe, a canary file outside the workdir stayed unreachable: `Bash` and `WebFetch` were
@@ -156,11 +163,9 @@ pack remains the read-only mail path.
 - **A jsonl source that sets `trust_authenticated: true` trusts the fixture's claims** (default
 is forced false). Real providers should use `eml`/`thunderbird`/`imap`, where `mail.parse`
 applies the topmost `Authentication-Results` rule keyed by `authserv_id`.
-- **Network MCP servers are untested end-to-end here.** Clients are wired to the sandbox's proxy
-gate, so a grant/approval for `net:<server>` `host:port` (and at least one approved tool manifest
-for that server) is the intended path; the gateway tests cover wiring, not a live proxied server.
-- **Inbound clerk work runs under the gateway's request lock.** A slow LLM clerk blocks MCP
-responses while classifying; a separate inbound worker is the fix.
-- **The outbox jsonl sink** remains the default stand-in; SMTP is real, but provider-specific
-APIs, bounces and delivery handling are not implemented.
+- **Network MCP test scope:** the end-to-end gateway test proves the boxed proxy gate
+(refusal before a `net:<server>` grant, audited CONNECT after both tool and net grants); it does
+not test public-internet DNS/TLS destinations.
+- **The outbox jsonl sink** remains the default stand-in; SMTP is real (error paths tested), but
+provider-specific APIs and bounce delivery handling are not implemented.
 - **CLI drift** — the restriction recipe above is per CLI version; re-verify after CLI upgrades.

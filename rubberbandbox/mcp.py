@@ -308,6 +308,18 @@ class McpAdapter:
         self.client = client
         self._props = {d.kind: d.input_schema.get("properties", {}) for d in tools}
 
+    def add_tool(self, desc: ToolDescriptor) -> None:
+        """Register a tool the server gained after mount. Duplicates are refused."""
+        if desc.kind in self._props:
+            raise ValueError(f"tool {desc.kind!r} already registered")
+        self._props[desc.kind] = desc.input_schema.get("properties", {})
+
+    def remove_tool(self, kind: str) -> None:
+        """Forget a tool the server dropped: later calls to it fail at the adapter."""
+        if kind not in self._props:
+            raise KeyError(kind)
+        del self._props[kind]
+
     def execute(self, kind: str, destination: str, payload: Sequence[str], control: Sequence[str] | None = None,
                 args: Mapping[str, str] | None = None) -> str:
         if args is None or kind not in self._props:

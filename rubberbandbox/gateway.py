@@ -5,7 +5,7 @@ model receives a labeled token (V<n>) it can pass by reference. Egress carrying 
 values needs an owner grant or a per-call approval, and every crossing is in the audit log.
 
   python -m rubberbandbox.gateway --state DIR --config FILE          (run: MCP over stdio)
-  python -m rubberbandbox.gateway --state DIR owner pending|approve ID|deny ID|grant KIND DEST [TTL]|audit [N]|cases [N]|digest [N]|notices [N]
+  python -m rubberbandbox.gateway --state DIR owner pending|approve ID|deny ID|grant KIND DEST [TTL]|manifest KIND EFFECT [ARG=ROLE ...]|audit [N]|cases [N]|digest [N]|notices [N]
 """
 
 from __future__ import annotations
@@ -25,6 +25,8 @@ from typing import Mapping
 from . import mcp
 from .box import Box
 from .core import (
+    EFFECTS,
+    ROLES,
     ClerkBudget,
     EXTERNAL_PRIVATE,
     EnumField,
@@ -38,6 +40,8 @@ from .core import (
     Schema,
     ToolDescriptor,
     ToolManifest,
+    compile_kind,
+    conservative,
 )
 from .packs.messaging import (
     CLERK_GUIDE as MSG_GUIDE,
@@ -248,6 +252,10 @@ class Gateway:
         os.makedirs(state, exist_ok=True)
         self.state, self.db_path = state, os.path.join(state, "gateway.db")
         self.clients: dict[str, mcp.McpClient] = {}
+        self.server_packs: dict[str, ManifestPack] = {}
+        self.server_adapters: dict[str, mcp.McpAdapter] = {}
+        self.config_manifests: dict[str, ToolManifest] = {}
+        self.tombstones: dict[str, ToolDescriptor] = {}
         mounts, adapters, descriptors, endpoints, boxes = [], {}, {}, {}, {}
         manifests: list[tuple[str, ToolManifest]] = []
         for sc in cfg.get("servers", []):
@@ -262,6 +270,10 @@ class Gateway:
             mount, ad, tools = mcp.mount(client)
             mounts.append(mount)
             adapters.update(ad)
+            self.server_packs[name] = mount.pack  # type: ignore[attr-defined]
+            server_adapter = next((a for a in ad.values() if isinstance(a, mcp.McpAdapter)), None)
+            if server_adapter is not None:
+                self.server_adapters[name] = server_adapter
             for d in tools:
                 descriptors[d.kind] = d
             endpoints[name] = client.cfg.endpoint
@@ -271,7 +283,9 @@ class Gateway:
                 effect = m.get("effect", "send")
                 if effect == "read-public" and m.get("public_output") is not True:
                     effect = "read-private"  # an un-audited public reader is treated as a private read
-                manifests.append((kind, ToolManifest(kind, effect, dict(m.get("args", {})))))
+                declared = ToolManifest(kind, effect, dict(m.get("args", {})))
+                manifests.append((kind, declared))
+                self.config_manifests[kind] = declared
         send_adapter = None
         if cfg.get("outbox"):
             pack = ManifestPack("outbox", OUTBOX_SCHEMA, [OUTBOX_MANIFEST], [], Rules())
@@ -361,68 +375,129 @@ class Gateway:
                 self.registry.approve(manifest, desc)
             self.registry.observe(desc)
         self.descriptors = descriptors
-        self.by_wire = {wire_name(kind): kind for kind in self.registry.catalog()}
+        self._rebuild_by_wire()
+
+    def _rebuild_by_wire(self) -> None:
+        """The wire catalog is the owner-approved tools that are live right now: undeclared
+        new tools (mounted conservatively, never approved) and tombstoned tools stay unlisted."""
+        catalog = self.registry.catalog()
+        self.by_wire = {wire_name(kind): kind for kind in catalog
+                        if kind in self.descriptors and kind not in self.tombstones}
 
     def sync_tools(self) -> None:
-        """Re-observe a server whose tools changed, so loosening reverts to conservative semantics."""
-        for client in self.clients.values():
+        """Reconcile a server whose tools changed: existing tools are re-observed (loosening
+        reverts), new tools are mounted conservatively and approved at once only when the
+        owner pre-declared a manifest for them in config, and dropped tools are tombstoned."""
+        for client in list(self.clients.values()):
             if not client.tools_changed:
                 continue
+            server = client.cfg.name
             try:
                 tools = client.list_tools()
             except Exception as exc:
-                self.sb.store.audit(self.sb.clock(), "server.error", server=client.cfg.name, error=repr(exc))
+                self.sb.store.audit(self.sb.clock(), "server.error", server=server, error=repr(exc))
                 continue
+            adapter = self.server_adapters.get(server)
+            pack = self.server_packs.get(server)
+            live = {d.kind for d in tools}
             for d in tools:
-                old = self.descriptors.get(d.kind)
-                if old is None:
-                    self.sb.store.audit(self.sb.clock(), "tool.new", kind=d.kind,
-                                        note="new tool not mounted until restart")
+                self.tombstones.pop(d.kind, None)
+                if d.kind in self.descriptors:
+                    self.descriptors[d.kind] = d
+                    self.registry.observe(d)
                     continue
+                # a tool the server gained since mount
                 self.descriptors[d.kind] = d
+                if adapter is not None:
+                    adapter.add_tool(d)
+                if d.kind not in self.sb.kinds:
+                    if adapter is None:
+                        self.sb.store.audit(self.sb.clock(), "tool.new", kind=d.kind,
+                                            note="new tool has no adapter and was not mounted")
+                        continue
+                    self.sb.add_kind(compile_kind(conservative(d.kind, mcp._args(d))), adapter, pack)
                 self.registry.observe(d)
+                declared = self.config_manifests.get(d.kind)
+                if declared is not None:
+                    base = self.registry.approved(d.kind)
+                    if base is None or base.manifest != declared:
+                        self.registry.approve(declared, d)
+                    self.registry.observe(d)
+                else:
+                    now = self.sb.clock()
+                    self.sb.store.audit(now, "tool.new", kind=d.kind,
+                                        note="new tool mounted conservatively; approve a manifest to list it")
+                    self.sb.approvals.notice("tool.new", server, d.kind, now)
+            known = {k for k in self.descriptors if k.partition("/")[0] == server}
+            for kind in sorted(known - live):
+                self.tombstones[kind] = self.descriptors.pop(kind)
+                if adapter is not None:
+                    try:
+                        adapter.remove_tool(kind)
+                    except KeyError:
+                        pass
+                self.sb.invalidate_kind(kind)
+                self.sb.store.audit(self.sb.clock(), "tool.removed", kind=kind, server=server)
+            self._rebuild_by_wire()
 
-    def poll_inbound(self) -> None:
+    def poll_inbound(self, state_lock: threading.RLock) -> None:
         """Poll configured jsonl sources; untrusted text goes through the pack's clerk and airlock."""
         sb, store = self.sb, self.sb.store
         for source in self.inbound_sources:
-            row = store.db.execute("SELECT cursor FROM sources WHERE name=?", (source.name,)).fetchone()
+            with state_lock:
+                row = store.db.execute("SELECT cursor FROM sources WHERE name=?", (source.name,)).fetchone()
             try:
                 events, cursor = source.poll(row[0] if row else None)
             except Exception as exc:
-                store.audit(sb.clock(), "source.error", source=source.name, error=repr(exc))
+                with state_lock:
+                    store.audit(sb.clock(), "source.error", source=source.name, error=repr(exc))
                 continue
             for event in events:
-                if isinstance(event, Malformed):
-                    with store.tx():
-                        raw = store.put(event.text, EXTERNAL_PRIVATE, f"{source.name}:malformed", sb.clock())
-                        store.audit(sb.clock(), "source.malformed", source=source.name, line=event.line,
-                                    error=event.error, raw=raw.id)
-                        sb.approvals.notice("quarantined", f"runtime/{source.name}", raw.id, sb.clock())
+                with state_lock:
+                    if isinstance(event, Malformed):
+                        with store.tx():
+                            raw = store.put(event.text, EXTERNAL_PRIVATE, f"{source.name}:malformed", sb.clock())
+                            store.audit(sb.clock(), "source.malformed", source=source.name, line=event.line,
+                                        error=event.error, raw=raw.id)
+                            sb.approvals.notice("quarantined", f"runtime/{source.name}", raw.id, sb.clock())
+                        continue
+                    if self.inbound_pack == "messaging" and event.channel == "mail":
+                        event = replace(event, channel="email")  # parsed mail has no Reply route without envelope_from
+                    if store.db.execute("SELECT 1 FROM inbound_seen WHERE source=? AND delivery_id=?",
+                                        (source.name, event.delivery_id)).fetchone() is not None:
+                        continue
+                    store.db.execute(
+                        "INSERT OR REPLACE INTO inbound_seen (source, delivery_id, status, at) VALUES (?,?,'processing',?)",
+                        (source.name, event.delivery_id, sb.clock()))
+                    prepared = sb.receive_prepare(event)
+                if isinstance(prepared, list):
+                    with state_lock:
+                        store.db.execute("UPDATE inbound_seen SET status='done' WHERE source=? AND delivery_id=?",
+                                         (source.name, event.delivery_id))
                     continue
-                if self.inbound_pack == "messaging" and event.channel == "mail":
-                    event = replace(event, channel="email")  # parsed mail has no Reply route without envelope_from
-                if store.db.execute("SELECT 1 FROM inbound_seen WHERE source=? AND delivery_id=?",
-                                    (source.name, event.delivery_id)).fetchone() is not None:
-                    continue
-                store.db.execute(
-                    "INSERT OR REPLACE INTO inbound_seen (source, delivery_id, status, at) VALUES (?,?,'processing',?)",
-                    (source.name, event.delivery_id, sb.clock()))
-                status = "done"
                 try:
-                    sb.receive(event)
+                    extracted = prepared.mount.clerk.extract(event.text)  # type: ignore[union-attr]
                 except Exception as exc:
-                    with store.tx():
-                        store.audit(sb.clock(), "inbound.failed", source=source.name,
-                                    delivery_id=event.delivery_id, error=repr(exc))
-                        raw = store.put(event.text, EXTERNAL_PRIVATE, f"{event.channel}:failed", sb.clock())
-                        sb.approvals.notice("quarantined", f"runtime/{source.name}", raw.id, sb.clock())
-                    status = "quarantined"
-                store.db.execute("UPDATE inbound_seen SET status=? WHERE source=? AND delivery_id=?",
-                                 (status, source.name, event.delivery_id))
-            store.db.execute(
-                "INSERT INTO sources (name, cursor) VALUES (?,?) ON CONFLICT(name) DO UPDATE SET cursor=excluded.cursor",
-                (source.name, cursor))
+                    extracted, clerk_error = None, exc
+                else:
+                    clerk_error = None
+                with state_lock:
+                    status = "done"
+                    try:
+                        sb.receive_finish(prepared, extracted, clerk_error)
+                    except Exception as exc:
+                        with store.tx():
+                            store.audit(sb.clock(), "inbound.failed", source=source.name,
+                                        delivery_id=event.delivery_id, error=repr(exc))
+                            raw = store.put(event.text, EXTERNAL_PRIVATE, f"{event.channel}:failed", sb.clock())
+                            sb.approvals.notice("quarantined", f"runtime/{source.name}", raw.id, sb.clock())
+                            status = "quarantined"
+                    store.db.execute("UPDATE inbound_seen SET status=? WHERE source=? AND delivery_id=?",
+                                     (status, source.name, event.delivery_id))
+            with state_lock:
+                store.db.execute(
+                    "INSERT INTO sources (name, cursor) VALUES (?,?) ON CONFLICT(name) DO UPDATE SET cursor=excluded.cursor",
+                    (source.name, cursor))
 
     # ---- values the model may name, and labels for what it types ----
 
@@ -642,7 +717,7 @@ class Gateway:
         return out
 
 
-def drain_owner(sb: Sandbox) -> None:
+def drain_owner(sb: Sandbox, gw: Gateway | None = None) -> None:
     rows = sb.store.db.execute(
         "SELECT id, action, ref FROM owner_queue WHERE status='queued' ORDER BY id").fetchall()
     for row_id, action, ref in rows:
@@ -656,6 +731,18 @@ def drain_owner(sb: Sandbox) -> None:
             elif action == "stiffen":
                 sb.stiffen(ref)
                 status, result = "done", "stiffened"
+            elif action == "manifest":
+                if gw is None:
+                    raise ValueError("manifest action needs the gateway")
+                spec = json.loads(ref)
+                manifest = ToolManifest(str(spec["kind"]), str(spec["effect"]),
+                                        {str(a): str(r) for a, r in dict(spec.get("args", {})).items()})
+                desc = gw.descriptors.get(manifest.name)
+                if desc is None:
+                    raise ValueError(f"no live descriptor for {manifest.name!r}")
+                gw.registry.approve(manifest, desc)
+                gw._rebuild_by_wire()
+                status, result = "done", f"approved {manifest.name}"
             else:
                 raise ValueError(f"unknown owner action: {action!r}")
         except Exception as exc:
@@ -676,7 +763,7 @@ def handle(gw: Gateway, msg: dict) -> dict | None:
     if method == "initialize":
         pv = params.get("protocolVersion")
         return _ok(rid, {"protocolVersion": pv if pv in mcp.SUPPORTED else mcp.PROTOCOL,
-                         "capabilities": {"tools": {"listChanged": False}},
+                         "capabilities": {"tools": {"listChanged": True}},
                          "serverInfo": {"name": "rubberbandbox-gateway", "version": "0.1.0-poc"}})
     if method == "ping":
         return _ok(rid, {})
@@ -699,14 +786,14 @@ def handle(gw: Gateway, msg: dict) -> dict | None:
 
 
 def serve(gw: Gateway) -> int:
-    lock = threading.Lock()
+    state_lock = threading.RLock()
 
     def work(fn):
-        with lock:
+        with state_lock:
+            before = {t["name"] for t in gw.tools_list()}
             try:
-                drain_owner(gw.sb)
+                drain_owner(gw.sb, gw)
                 gw.sync_tools()
-                gw.poll_inbound()
                 gw.sb.tick()
                 digest = gw.sb.digest()
                 if digest is not None:
@@ -714,15 +801,31 @@ def serve(gw: Gateway) -> int:
                                            (gw.sb.clock(), render_digest(digest, gw.sb)))
             except Exception as exc:
                 print(f"gateway: owner tick failed: {exc!r}", file=sys.stderr)
-            return fn()
+            result = fn()
+            # still under the serve lock: a visible-catalog change is pushed, never raced
+            if {t["name"] for t in gw.tools_list()} != before:
+                sys.stdout.write(json.dumps(
+                    {"jsonrpc": "2.0", "method": "notifications/tools/list_changed"}) + "\n")
+                sys.stdout.flush()
+            return result
 
     stop = threading.Event()
+
+    def inbound_worker():
+        while not stop.wait(0.25):
+            try:
+                gw.poll_inbound(state_lock)
+            except Exception as exc:
+                with state_lock:
+                    gw.sb.store.audit(gw.sb.clock(), "inbound.worker_error", error=repr(exc))
 
     def ticker():
         while not stop.wait(0.25):
             work(lambda: None)
 
     threading.Thread(target=ticker, daemon=True).start()
+    worker = threading.Thread(target=inbound_worker, daemon=True)
+    worker.start()
     try:
         for line in sys.stdin:
             line = line.strip()
@@ -736,10 +839,12 @@ def serve(gw: Gateway) -> int:
                 continue
             response = work(lambda: handle(gw, msg))
             if response is not None:
-                sys.stdout.write(json.dumps(response) + "\n")
-                sys.stdout.flush()
+                with state_lock:  # serialize with list_changed notifications from the ticker
+                    sys.stdout.write(json.dumps(response) + "\n")
+                    sys.stdout.flush()
     finally:
         stop.set()
+        worker.join()
         for c in gw.clients.values():
             c.close()
     return 0
@@ -751,7 +856,8 @@ def owner_main(state: str, args: list[str]) -> int:
         print(f"no gateway state at {db} (start the gateway first)", file=sys.stderr)
         return 2
     if not args:
-        print("owner commands: pending | approve ID | deny ID | grant KIND DEST [TTL] | audit [N] | cases [N] | "
+        print("owner commands: pending | approve ID | deny ID | grant KIND DEST [TTL] | "
+              "manifest KIND EFFECT [ARG=ROLE ...] | audit [N] | cases [N] | "
               "digest [N] | notices [N]", file=sys.stderr)
         return 2
     store = Store(db)
@@ -790,6 +896,26 @@ def owner_main(state: str, args: list[str]) -> int:
             ttl = float(args[3]) if len(args) == 4 else 3600.0
             g = GrantBook(store).mint([args[1]], [args[2]], ttl, time.time())
             print(f"{g.id}\t{args[1]}\t{args[2]}\tttl={ttl:.0f}s")
+            return 0
+        if cmd == "manifest":
+            if len(args) < 3:
+                print("usage: owner manifest KIND EFFECT [ARG=ROLE ...]", file=sys.stderr)
+                return 2
+            kind, effect, roles = args[1], args[2], {}
+            for pair in args[3:]:
+                name, sep, role = pair.partition("=")
+                if not sep or not name or role not in ROLES:
+                    print("usage: owner manifest KIND EFFECT [ARG=ROLE ...] "
+                          f"(roles: {'|'.join(ROLES)})", file=sys.stderr)
+                    return 2
+                roles[name] = role
+            if effect not in EFFECTS:
+                print(f"unknown effect {effect!r} (effects: {'|'.join(EFFECTS)})", file=sys.stderr)
+                return 2
+            ref = json.dumps({"kind": kind, "effect": effect, "args": roles}, sort_keys=True)
+            store.db.execute("INSERT INTO owner_queue (at, action, ref) VALUES (?,?,?)",
+                             (time.time(), "manifest", ref))
+            print(f"manifest queued: {kind}")
             return 0
         if cmd == "audit":
             n = int(args[1]) if len(args) > 1 else 20

@@ -86,6 +86,15 @@ class Client:
         return out
 
 
+def _wait_until(predicate, timeout=5.0, interval=0.05):
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        if predicate():
+            return True
+        time.sleep(interval)
+    return bool(predicate())
+
+
 def owner(state, *args):
     r = subprocess.run([sys.executable, "-m", "rubberbandbox.gateway", "--state", str(state), "owner", *args],
                        cwd=REPO, env=_env(), capture_output=True, text=True, timeout=30)
@@ -266,6 +275,7 @@ def test_inbound_untrusted_text_is_classified_and_scripted_without_reaching_the_
                         "delivery_id": "d2", "text": "unauthenticated ping", "received_at": now}) + "\n")
         tools = client.request("tools/list")["result"]["tools"]
         assert sorted(t["name"] for t in tools) == ["rbb_approval", "rbb_cases"]
+        assert _wait_until(lambda: outbox.exists() and outbox.read_text().strip())
         assert outbox.exists()
         sent = [json.loads(line) for line in outbox.read_text().splitlines()]
         assert len(sent) == 1 and sent[0]["kind"] == "msg.reply" and sent[0]["to"] == "sms:+12065550123"
@@ -411,6 +421,7 @@ def test_triage_eml_source_lands_notices_and_digests(tmp_path):
                                       "clientInfo": {"name": "pytest", "version": "0"}})
         client.notify("notifications/initialized")
         client.request("tools/list")
+        assert _wait_until(lambda: "phishing" in owner(state, "cases", "5"))
         cases = owner(state, "cases", "5")
         assert "phishing" in cases
         notices = owner(state, "notices", "5")
@@ -473,8 +484,9 @@ def test_jsonl_authentication_is_not_trusted_by_default(tmp_path):
         inbox.write_text(json.dumps({"channel": "sms", "authenticated": True, "origin": "+12065550123",
                                      "delivery_id": "d1", "text": "How much?", "received_at": time.time()}) + "\n")
         client.request("tools/list")
+        cases = {}
+        assert _wait_until(lambda: (cases.update(client.call("rbb_cases", {"limit": 5})) or bool(cases.get("cases"))))
         assert not outbox.exists()
-        cases = client.call("rbb_cases", {"limit": 5})
         assert cases["status"] == "ok" and cases["cases"]
         assert cases["cases"][-1]["fields"]["need"] == "price"
     finally:

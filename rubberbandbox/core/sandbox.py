@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import random
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Callable, Mapping, Sequence
 
 from .approvals import Approvals, Digest, DigestConfig
@@ -59,6 +59,17 @@ class Outcome:
     destination: str
     status: str  # sent | scheduled | held | dropped | refused | failed | noticed
     reason: str
+
+
+@dataclass(frozen=True)
+class ReceiveJob:
+    """The state captured before an untrusted clerk is allowed to run."""
+
+    event: InboundEvent
+    mount: Mount
+    pack: Pack
+    raw: Value
+    now: float
 
 
 class ManualClock:
@@ -227,6 +238,20 @@ class Sandbox:
         self._door.set_kind(spec)
         self.kinds[spec.name] = spec
 
+    def add_kind(self, spec: KindSpec, adapter: ToolAdapter, pack: Pack | None = None) -> None:
+        """Mount a kind that did not exist at construction (e.g. a tool a server just gained).
+        The mount is conservative whatever the caller passes: the kind is never grantable
+        until the owner approves real semantics (the registry's approve path calls set_kind).
+        Duplicates are refused, never replaced, and an adapter is required."""
+        if adapter is None:
+            raise ValueError(f"no adapter for kind {spec.name!r}")
+        if spec.name in self.kinds:
+            raise ValueError(f"kind {spec.name!r} already mounted")
+        spec = replace(spec, grantable=False)
+        self._door.add_kind(spec, adapter)
+        self.kinds[spec.name] = spec
+        self._kind_owner[spec.name] = pack if pack is not None else self.mounts[0].pack
+
     def invalidate_kind(self, kind: str) -> None:
         """Fail closed: every grant, approval, lane receipt and scheduled send issued for `kind`
         under earlier semantics stops authorizing anything."""
@@ -249,7 +274,8 @@ class Sandbox:
 
     # ---- inbound ----
 
-    def receive(self, event: InboundEvent) -> list[Outcome]:
+    def receive_prepare(self, event: InboundEvent) -> ReceiveJob | list[Outcome]:
+        """Persist and budget an inbound event before running its clerk."""
         now = self.clock()
         mount = self._by_channel.get(event.channel)
         if mount is None:  # fail closed: no pack owns this channel
@@ -295,14 +321,30 @@ class Sandbox:
                     self.approvals.notice("quarantined", self._cluster(event.origin, pack), raw.id, now)
                     return [Outcome("airlock", event.origin, "quarantined", "clerk budget exhausted")]
                 db.execute("INSERT INTO clerk_calls (origin, at) VALUES (?,?)", (event.origin, now))
-        clerk_failed = False
-        try:
-            extracted = mount.clerk.extract(event.text)
-        except Exception as exc:  # a clerk that fails (API error, refusal) is just uncertain
+        return ReceiveJob(event, mount, pack, raw, now)
+
+    def receive_finish(self, job: ReceiveJob, extracted: object, clerk_error: Exception | None = None) -> list[Outcome]:
+        """Airlock and route a clerk result captured by receive_prepare()."""
+        event, mount, pack, raw = job.event, job.mount, job.pack, job.raw
+        now = self.clock()  # fresh decision time after a slow clerk
+
+        def record(status: str, extracted: object = None) -> None:
+            blob = None
+            if status in {"ok", "rejected"}:
+                try:
+                    blob = json.dumps(extracted, sort_keys=True)
+                except Exception:
+                    pass  # Recording must not alter routing for unserialisable clerk output.
+            self.store.db.execute(
+                "INSERT INTO classifications (raw, channel, at, extracted, status) VALUES (?,?,?,?,?)",
+                (raw.id, event.channel, now, blob, status),
+            )
+
+        clerk_failed = clerk_error is not None
+        if clerk_error is not None:
             extracted = None
-            clerk_failed = True
             record("error")
-            self.store.audit(now, "clerk.error", raw=raw.id, error=repr(exc))
+            self.store.audit(now, "clerk.error", raw=raw.id, error=repr(clerk_error))
         try:
             cf = validate(
                 pack.schema,
@@ -346,6 +388,17 @@ class Sandbox:
             else:
                 outcomes.append(self._route(item, route, now))
         return outcomes
+
+    def receive(self, event: InboundEvent) -> list[Outcome]:
+        """Synchronous compatibility wrapper around the two-phase inbound path."""
+        prepared = self.receive_prepare(event)
+        if isinstance(prepared, list):
+            return prepared
+        try:
+            extracted = prepared.mount.clerk.extract(event.text)  # type: ignore[union-attr]
+        except Exception as exc:  # a clerk that fails (API error, refusal) is just uncertain
+            return self.receive_finish(prepared, None, exc)
+        return self.receive_finish(prepared, extracted)
 
     def act(self, proposals: Sequence[Proposal]) -> list[Outcome]:
         """Route proposed egresses from outside the inbound flow (e.g. an MCP gateway's hands):
